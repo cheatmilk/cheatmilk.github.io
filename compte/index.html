@@ -122,26 +122,32 @@ function showTab(up){
 $('t-up').onclick = () => showTab(true);
 $('t-in').onclick = () => showTab(false);
 
-let pseudoFree = false, timer;
+let pseudoFree = null, timer, seq = 0;
 $('pseudo').addEventListener('input', () => {
-  clearTimeout(timer); pseudoFree = false;
+  clearTimeout(timer); pseudoFree = null;
+  const my = ++seq;
   const p = $('pseudo').value.trim(), h = $('pseudo-hint');
   if (!PSEUDO_RE.test(p)) { h.textContent = '3 à 20 caractères : lettres, chiffres, _ ou .'; h.className = 'hint'; return; }
   h.textContent = 'Vérification…'; h.className = 'hint';
   timer = setTimeout(async () => {
-    const { data, error } = await sb.from('profiles').select('id').ilike('pseudo', p.replace(/[_%\\]/g, '\\$&')).limit(1);
-    if (error) { h.textContent = 'Impossible de vérifier pour le moment'; h.className = 'hint ko'; return; }
-    pseudoFree = data.length === 0;
-    h.textContent = pseudoFree ? '✓ Pseudo disponible' : '✗ Déjà pris, essaie un autre';
-    h.className = 'hint ' + (pseudoFree ? 'ok' : 'ko');
-  }, 400);
+    let free = null;
+    try {
+      const { data, error } = await sb.rpc('pseudo_disponible', { p });
+      if (!error && typeof data === 'boolean') free = data;
+    } catch (_) {}
+    if (my !== seq) return;
+    pseudoFree = free;
+    if (free === null) { h.textContent = ''; h.className = 'hint'; return; }
+    h.textContent = free ? '✓ Pseudo disponible' : '✗ Déjà pris, essaie un autre';
+    h.className = 'hint ' + (free ? 'ok' : 'ko');
+  }, 350);
 });
 
 $('f-up').addEventListener('submit', async e => {
   e.preventDefault();
   const pseudo = $('pseudo').value.trim(), email = $('email').value.trim(), password = $('pass').value;
   if (!PSEUDO_RE.test(pseudo)) return msg('Choisis un pseudo valide');
-  if (!pseudoFree) return msg('Ce pseudo est déjà pris');
+  if (pseudoFree === false) return msg('Ce pseudo est déjà pris');
   if (!email.includes('@')) return msg('Entre un e-mail valide');
   if (password.length < 6) return msg('Mot de passe : 6 caractères minimum');
   if (!$('adult').checked) return msg('Cheat Milk est réservé aux 18 ans et plus');

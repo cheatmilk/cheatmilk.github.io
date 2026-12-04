@@ -5,6 +5,9 @@ on:
     - cron: "17 6 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   reveil:
     runs-on: ubuntu-latest
@@ -18,3 +21,18 @@ jobs:
             -d '{"p":"reveil"}')
           echo "Réponse de Supabase : $code"
           test "$code" = "200"
+
+      # GitHub coupe les tâches programmées d'un dépôt public sans activité depuis 60 jours.
+      # Le 1er de chaque mois, le robot note la date dans un petit fichier : le dépôt reste actif.
+      - name: Garder le dépôt actif (1er du mois)
+        if: github.event_name == 'workflow_dispatch' || format('{0}', github.event.schedule) != '' 
+        run: |
+          if [ "$(date -u +%d)" != "01" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then exit 0; fi
+          git clone --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" repo
+          cd repo
+          date -u +"%Y-%m-%d" > .github/dernier-reveil.txt
+          git config user.name "reveil-bot"
+          git config user.email "reveil-bot@users.noreply.github.com"
+          git add .github/dernier-reveil.txt
+          git commit -m "Réveil mensuel du dépôt" || exit 0
+          git push

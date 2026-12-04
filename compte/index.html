@@ -35,6 +35,11 @@ input:focus{border-color:var(--pink)}
 .badge{display:inline-block;margin:16px 0 6px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:#fff;background:var(--navy);padding:8px 18px;border-radius:999px}
 .small{font-size:13px;opacity:.85;margin-top:10px}
 .hide{display:none}
+.pw{position:relative}.pw input{padding-right:52px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;background:none;cursor:pointer;color:var(--navy);display:flex;align-items:center;justify-content:center}
+.eye svg{width:24px;height:24px}
+.code{letter-spacing:10px;text-align:center;font-family:'Fredoka',sans-serif;font-size:26px!important}
+.link{background:none;border:none;color:var(--navy);text-decoration:underline;font-weight:800;font-size:14px;margin-top:12px;cursor:pointer;width:100%}
 footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:#fff;font-size:15px}
 </style>
 </head>
@@ -54,17 +59,25 @@ footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:#f
     <label for="email">E-mail</label>
     <input type="email" id="email" autocomplete="email" placeholder="toi@email.com">
     <label for="pass">Mot de passe</label>
-    <input type="password" id="pass" autocomplete="new-password" placeholder="6 caractères minimum">
+    <div class="pw"><input type="password" id="pass" autocomplete="new-password" placeholder="6 caractères minimum"><button class="eye" type="button" aria-label="Afficher le mot de passe" data-for="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <label class="check"><input type="checkbox" id="adult"> J'ai 18 ans ou plus et j'accepte les règles de Cheat Milk</label>
     <button class="btn" id="b-up" type="submit">Créer mon compte</button>
   </form>
 
   <form id="f-in" class="hide" novalidate>
-    <label for="email2">E-mail</label>
-    <input type="email" id="email2" autocomplete="email">
+    <label for="email2">Pseudo ou e-mail</label>
+    <input type="text" id="email2" autocomplete="username" autocapitalize="none" placeholder="ton pseudo">
     <label for="pass2">Mot de passe</label>
-    <input type="password" id="pass2" autocomplete="current-password">
+    <div class="pw"><input type="password" id="pass2" autocomplete="current-password"><button class="eye" type="button" aria-label="Afficher le mot de passe" data-for="pass2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <button class="btn" id="b-in" type="submit">Me connecter</button>
+  </form>
+  <form id="f-code" class="hide" novalidate>
+    <p style="font-weight:800;text-align:center">On t'a envoyé un code par e-mail 📩</p>
+    <p class="small" style="text-align:center" id="code-mail"></p>
+    <label for="code">Code de confirmation</label>
+    <input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="······">
+    <button class="btn" id="b-code" type="submit">Valider mon compte</button>
+    <button class="link" id="b-resend" type="button">Je n'ai rien reçu, renvoyer le code</button>
   </form>
   <div class="msg" id="msg"></div>
 </div>
@@ -85,6 +98,22 @@ const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb
 const $ = id => document.getElementById(id);
 const msg = (t, ok) => { $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'ko'); };
 const PSEUDO_RE = /^[A-Za-z0-9_.]{3,20}$/;
+let pendingEmail = '';
+document.querySelectorAll('.eye').forEach(b => b.onclick = () => {
+  const i = $(b.dataset.for); const show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  b.setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+  b.style.opacity = show ? '1' : '.55';
+});
+document.querySelectorAll('.eye').forEach(b => b.style.opacity = '.55');
+function showCode(email){
+  pendingEmail = email;
+  ['f-up','f-in'].forEach(id => $(id).classList.add('hide'));
+  document.querySelector('.tabs').classList.add('hide');
+  $('f-code').classList.remove('hide');
+  $('code-mail').textContent = 'Envoyé à ' + email + ' (regarde aussi dans les spams)';
+  msg('');
+}
 
 function showTab(up){
   $('t-up').classList.toggle('on', up); $('t-in').classList.toggle('on', !up);
@@ -127,27 +156,49 @@ $('f-up').addEventListener('submit', async e => {
     return msg('Oups : ' + error.message);
   }
   if (data.session) return render();
-  msg('Presque fini ! Clique sur le lien reçu par e-mail pour activer ton compte.', true);
+  showCode(email);
 });
 
 $('f-in').addEventListener('submit', async e => {
   e.preventDefault();
+  const identifiant = $('email2').value.trim(), password = $('pass2').value;
+  if (!identifiant || !password) return msg('Remplis ton pseudo (ou e-mail) et ton mot de passe');
   $('b-in').disabled = true; msg('Connexion…', true);
-  const { error } = await sb.auth.signInWithPassword({ email: $('email2').value.trim(), password: $('pass2').value });
+  const { data, error } = await sb.functions.invoke('connexion', { body: { identifiant, password } });
   $('b-in').disabled = false;
-  if (error) {
-    const m = (error.message || '').toLowerCase();
-    if (m.includes('confirm')) return msg('Active d\'abord ton compte avec le lien reçu par e-mail');
-    return msg('E-mail ou mot de passe incorrect');
+  if (error || !data) return msg('Connexion impossible pour le moment, réessaie');
+  if (data.error === 'non_confirme') {
+    if (identifiant.includes('@')) { showCode(identifiant); return msg('Valide d\'abord ton compte avec le code reçu par e-mail'); }
+    return msg('Valide d\'abord ton compte avec le code reçu par e-mail');
   }
+  if (data.error === 'trop') return msg('Trop de tentatives, réessaie dans quelques minutes');
+  if (data.error) return msg('Pseudo, e-mail ou mot de passe incorrect');
+  const { error: e2 } = await sb.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
+  if (e2) return msg('Connexion impossible pour le moment, réessaie');
   render();
 });
+
+$('f-code').addEventListener('submit', async e => {
+  e.preventDefault();
+  const token = $('code').value.replace(/\D/g, '');
+  if (token.length < 6) return msg('Entre le code reçu par e-mail');
+  $('b-code').disabled = true; msg('Vérification…', true);
+  const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'signup' });
+  $('b-code').disabled = false;
+  if (error) return msg('Code incorrect ou expiré, vérifie ou demande un nouveau code');
+  render();
+});
+$('b-resend').onclick = async () => {
+  const { error } = await sb.auth.resend({ type: 'signup', email: pendingEmail, options: { emailRedirectTo: 'https://cheatmilk.com/compte/' } });
+  msg(error ? 'Attends un peu avant de redemander un code' : 'Nouveau code envoyé !', !error);
+};
 
 $('b-out').onclick = async () => { await sb.auth.signOut(); render(); };
 
 async function render(){
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { $('auth').classList.remove('hide'); $('me').classList.add('hide'); return; }
+  $('f-code').classList.add('hide'); document.querySelector('.tabs').classList.remove('hide'); showTab(true);
   const { data: p } = await sb.from('profiles').select('pseudo, numero, created_at').eq('id', session.user.id).single();
   $('auth').classList.add('hide'); $('me').classList.remove('hide');
   $('me-pseudo').textContent = p ? '@' + p.pseudo : '';

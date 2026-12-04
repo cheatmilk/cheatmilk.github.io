@@ -211,7 +211,7 @@ async function render(){
   $('me-num').textContent = p ? 'Membre n°' + p.numero : '';
   $('me-date').textContent = p ? 'Inscrit le ' + new Date(p.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 }
-sb.auth.onAuthStateChange(() => render());
+sb.auth.onAuthStateChange(() => { setTimeout(render, 0); });
 render();
 </script>
 </body>

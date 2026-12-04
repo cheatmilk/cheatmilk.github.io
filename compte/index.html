@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon compte — Cheat Milk</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#3a9be0;--bg2:#8fd6ff;--pink:#ff5fa8;--navy:#123a6b;--white:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:'Nunito',sans-serif;color:var(--navy);background:linear-gradient(180deg,var(--bg1),var(--bg2));display:flex;flex-direction:column;align-items:center;padding:28px 18px 40px}
+a{color:inherit}
+.logo{width:min(300px,80vw);margin:8px 0 18px}
+.card{width:100%;max-width:420px;background:#fff;border:3px solid var(--navy);border-radius:22px;padding:22px 20px;box-shadow:0 6px 0 var(--navy)}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tab{flex:1;font-family:'Fredoka',sans-serif;font-weight:600;font-size:17px;padding:10px;border-radius:12px;border:2px solid var(--navy);background:#eaf6ff;color:var(--navy);cursor:pointer}
+.tab.on{background:var(--pink);color:#fff}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}
+input[type=text],input[type=email],input[type=password]{width:100%;font-size:16px;font-family:inherit;padding:12px 14px;border:2px solid var(--navy);border-radius:12px;outline:none}
+input:focus{border-color:var(--pink)}
+.hint{font-size:13px;margin-top:6px;min-height:18px}
+.ok{color:#1a8a4a}.ko{color:#d6245f}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;font-weight:700}
+.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--pink)}
+.btn{width:100%;margin-top:18px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:19px;padding:13px;border:none;border-radius:14px;background:var(--pink);color:#fff;box-shadow:0 4px 0 var(--navy);cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--navy)}
+.btn:disabled{opacity:.6}
+.btn.ghost{background:#eaf6ff;color:var(--navy);border:2px solid var(--navy);box-shadow:none;font-size:16px}
+.msg{margin-top:14px;font-weight:700;font-size:15px;text-align:center;min-height:20px}
+.welcome{text-align:center}
+.welcome h1{font-family:'Fredoka',sans-serif;font-size:30px;line-height:1.1}
+.welcome .pseudo{color:var(--pink)}
+.badge{display:inline-block;margin:16px 0 6px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:#fff;background:var(--navy);padding:8px 18px;border-radius:999px}
+.small{font-size:13px;opacity:.85;margin-top:10px}
+.hide{display:none}
+footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:#fff;font-size:15px}
+</style>
+</head>
+<body>
+<a href="/"><img class="logo" src="/media/logo.png" alt="Cheat Milk"></a>
+
+<div class="card" id="auth">
+  <div class="tabs">
+    <button class="tab on" id="t-up" type="button">Inscription</button>
+    <button class="tab" id="t-in" type="button">Connexion</button>
+  </div>
+
+  <form id="f-up" novalidate>
+    <label for="pseudo">Ton pseudo</label>
+    <input type="text" id="pseudo" maxlength="20" autocomplete="username" placeholder="ex : milkboss">
+    <div class="hint" id="pseudo-hint">3 à 20 caractères : lettres, chiffres, _ ou .</div>
+    <label for="email">E-mail</label>
+    <input type="email" id="email" autocomplete="email" placeholder="toi@email.com">
+    <label for="pass">Mot de passe</label>
+    <input type="password" id="pass" autocomplete="new-password" placeholder="6 caractères minimum">
+    <label class="check"><input type="checkbox" id="adult"> J'ai 18 ans ou plus et j'accepte les règles de Cheat Milk</label>
+    <button class="btn" id="b-up" type="submit">Créer mon compte</button>
+  </form>
+
+  <form id="f-in" class="hide" novalidate>
+    <label for="email2">E-mail</label>
+    <input type="email" id="email2" autocomplete="email">
+    <label for="pass2">Mot de passe</label>
+    <input type="password" id="pass2" autocomplete="current-password">
+    <button class="btn" id="b-in" type="submit">Me connecter</button>
+  </form>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div class="card welcome hide" id="me">
+  <h1>Bienvenue<br><span class="pseudo" id="me-pseudo"></span></h1>
+  <div class="badge" id="me-num"></div>
+  <p class="small" id="me-date"></p>
+  <p class="small">Bientôt ici : noter les créatrices, le chat et les réactions.</p>
+  <button class="btn ghost" id="b-out" type="button">Se déconnecter</button>
+</div>
+
+<footer>cheatmilk.com</footer>
+
+<script src="/js/supabase.js"></script>
+<script>
+const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V');
+const $ = id => document.getElementById(id);
+const msg = (t, ok) => { $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'ko'); };
+const PSEUDO_RE = /^[A-Za-z0-9_.]{3,20}$/;
+
+function showTab(up){
+  $('t-up').classList.toggle('on', up); $('t-in').classList.toggle('on', !up);
+  $('f-up').classList.toggle('hide', !up); $('f-in').classList.toggle('hide', up); msg('');
+}
+$('t-up').onclick = () => showTab(true);
+$('t-in').onclick = () => showTab(false);
+
+let pseudoFree = false, timer;
+$('pseudo').addEventListener('input', () => {
+  clearTimeout(timer); pseudoFree = false;
+  const p = $('pseudo').value.trim(), h = $('pseudo-hint');
+  if (!PSEUDO_RE.test(p)) { h.textContent = '3 à 20 caractères : lettres, chiffres, _ ou .'; h.className = 'hint'; return; }
+  h.textContent = 'Vérification…'; h.className = 'hint';
+  timer = setTimeout(async () => {
+    const { data, error } = await sb.from('profiles').select('id').ilike('pseudo', p.replace(/[_%\\]/g, '\\$&')).limit(1);
+    if (error) { h.textContent = 'Impossible de vérifier pour le moment'; h.className = 'hint ko'; return; }
+    pseudoFree = data.length === 0;
+    h.textContent = pseudoFree ? '✓ Pseudo disponible' : '✗ Déjà pris, essaie un autre';
+    h.className = 'hint ' + (pseudoFree ? 'ok' : 'ko');
+  }, 400);
+});
+
+$('f-up').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pseudo = $('pseudo').value.trim(), email = $('email').value.trim(), password = $('pass').value;
+  if (!PSEUDO_RE.test(pseudo)) return msg('Choisis un pseudo valide');
+  if (!pseudoFree) return msg('Ce pseudo est déjà pris');
+  if (!email.includes('@')) return msg('Entre un e-mail valide');
+  if (password.length < 6) return msg('Mot de passe : 6 caractères minimum');
+  if (!$('adult').checked) return msg('Cheat Milk est réservé aux 18 ans et plus');
+  $('b-up').disabled = true; msg('Création…', true);
+  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { pseudo }, emailRedirectTo: 'https://cheatmilk.com/compte/' } });
+  $('b-up').disabled = false;
+  if (error) {
+    const m = (error.message || '').toLowerCase();
+    if (m.includes('database')) return msg('Ce pseudo vient d\'être pris, choisis-en un autre');
+    if (m.includes('registered')) return msg('Cet e-mail a déjà un compte, connecte-toi');
+    if (m.includes('rate')) return msg('Trop de tentatives, réessaie dans quelques minutes');
+    return msg('Oups : ' + error.message);
+  }
+  if (data.session) return render();
+  msg('Presque fini ! Clique sur le lien reçu par e-mail pour activer ton compte.', true);
+});
+
+$('f-in').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('b-in').disabled = true; msg('Connexion…', true);
+  const { error } = await sb.auth.signInWithPassword({ email: $('email2').value.trim(), password: $('pass2').value });
+  $('b-in').disabled = false;
+  if (error) {
+    const m = (error.message || '').toLowerCase();
+    if (m.includes('confirm')) return msg('Active d\'abord ton compte avec le lien reçu par e-mail');
+    return msg('E-mail ou mot de passe incorrect');
+  }
+  render();
+});
+
+$('b-out').onclick = async () => { await sb.auth.signOut(); render(); };
+
+async function render(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $('auth').classList.remove('hide'); $('me').classList.add('hide'); return; }
+  const { data: p } = await sb.from('profiles').select('pseudo, numero, created_at').eq('id', session.user.id).single();
+  $('auth').classList.add('hide'); $('me').classList.remove('hide');
+  $('me-pseudo').textContent = p ? '@' + p.pseudo : '';
+  $('me-num').textContent = p ? 'Membre n°' + p.numero : '';
+  $('me-date').textContent = p ? 'Inscrit le ' + new Date(p.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+}
+sb.auth.onAuthStateChange(() => render());
+render();
+</script>
+</body>
+</html>

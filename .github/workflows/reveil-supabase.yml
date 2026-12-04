@@ -1,0 +1,20 @@
+name: Réveil quotidien Supabase
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Petite requête pour garder la base éveillée
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+            "https://fvrmucnpjrxypwoepzqh.supabase.co/rest/v1/rpc/pseudo_disponible" \
+            -H "apikey: sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V" \
+            -H "Content-Type: application/json" \
+            -d '{"p":"reveil"}')
+          echo "Réponse de Supabase : $code"
+          test "$code" = "200"

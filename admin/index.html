@@ -77,12 +77,12 @@ async function charger(){
     const boutons = statut === 'en_attente'
       ? `<button class="ok" data-a="validee">✅ Valider</button><button class="non" data-a="refusee">❌ Refuser</button>`
       : statut === 'validee'
-        ? `<button class="att" data-a="en_attente">Retirer du site</button>`
+        ? `<button class="${f.label ? 'att' : 'ok'}" data-label="${f.label ? '0' : '1'}">${f.label ? 'Retirer de Milky Way' : '⭐ Ajouter à Milky Way'}</button><button class="att" data-a="en_attente">Retirer du site</button>`
         : `<button class="ok" data-a="validee">✅ Valider</button>`;
     return `<article class="f" data-id="${f.id}">
       ${f.photo_url ? `<a href="${esc(f.photo_url)}" target="_blank" rel="noopener"><img src="${esc(f.photo_url)}" alt=""></a>` : '<img alt="">'}
       <div class="d">
-        <h2>${esc(f.nom_scene)} <span style="font-size:14px">#${f.numero}</span></h2>
+        <h2>${esc(f.nom_scene)} <span style="font-size:14px">#${f.numero}</span>${f.label ? ' ⭐' : ''}</h2>
         <p>📧 ${esc(mails[f.id] || '—')}</p>
         <p>Envoyée le ${new Date(f.created_at).toLocaleDateString('fr-FR')}</p>
         ${f.bio ? `<p>${esc(f.bio)}</p>` : ''}
@@ -96,6 +96,15 @@ async function charger(){
 }
 
 liste.addEventListener('click', async e => {
+  const bl = e.target.closest('button[data-label]');
+  if (bl){
+    const on = bl.dataset.label === '1';
+    if (on && !confirm('Elle a signé le contrat d\'agence et a sa photo avec le vrai maillot ?')) return;
+    bl.disabled = true;
+    const { error } = await sb.from('creatrices').update({ label: on }).eq('id', bl.closest('.f').dataset.id);
+    if (error){ alert('Erreur, réessaie'); bl.disabled = false; return; }
+    return charger();
+  }
   const b = e.target.closest('button[data-a]'); if (!b) return;
   const id = b.closest('.f').dataset.id, a = b.dataset.a;
   if (a === 'validee' && !confirm('Tu as bien vérifié son âge (18 ans révolus) et que le visage correspond ? Ses papiers seront supprimés après validation.')) return;

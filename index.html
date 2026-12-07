@@ -57,6 +57,20 @@ header img{height:46px}
 .pulse{animation:pulse 1.4s ease-in-out 3}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 
+/* Milky Way */
+.bouteille{flex:0 0 auto;width:15px;height:20px}
+.mw-sous{max-width:1100px;margin:-4px auto 10px;padding:0 16px;font-size:14px;font-weight:800;color:var(--blue)}
+.mw-sous[hidden]{display:none}
+#vitrine{max-width:1100px;margin:14px auto 0;padding:0 16px}
+#vitrine[hidden]{display:none}
+#vitrine h2{font-family:'Fredoka',sans-serif;font-size:20px}
+#vitrine h2 span{color:var(--pink)}
+#vitrine p{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:8px}
+.rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.rail a{flex:0 0 120px;scroll-snap-align:start;text-decoration:none;position:relative;border-radius:14px;overflow:hidden;border:3px solid var(--navy);aspect-ratio:3/4;background:var(--cream)}
+.rail img{width:100%;height:100%;object-fit:cover}
+.rail b{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 5px;color:#fff;font-size:13px;background:linear-gradient(transparent,rgba(18,58,107,.8));display:flex;gap:3px;align-items:center}
+
 /* Barre de vote */
 .vote{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--navy);padding:8px 6px 10px;transform:translateY(105%);transition:transform .22s ease}
 .carte.ouvert .vote{transform:translateY(0)}
@@ -106,12 +120,20 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
   <p>Touche la note d'une créatrice pour voter.</p>
 </div>
 
+<section id="vitrine" hidden>
+  <h2>⭐ <span>Milky Way</span></h2>
+  <p>Les stars signées de l'agence Cheat Milk</p>
+  <div class="rail" id="rail"></div>
+</section>
+
 <div class="tabs" role="tablist">
   <button class="tab on" data-tri="tendance">🔥 Tendance</button>
+  <button class="tab" data-tri="milkyway">⭐ Milky Way</button>
   <button class="tab" data-tri="dix">💯 Les 10/10</button>
   <button class="tab" data-tri="nouvelles">✨ Nouvelles</button>
 </div>
 
+<p class="mw-sous" id="mwSous" hidden>Les stars signées de l'agence Cheat Milk 🥛</p>
 <main id="grille" aria-live="polite"></main>
 
 <section id="rejoindre">
@@ -138,6 +160,7 @@ if (store.get('cm18') !== '1') gate.hidden = false;
 document.getElementById('entrer').onclick = () => { store.set('cm18','1'); gate.hidden = true; };
 
 const COCHE = '<svg class="coche" viewBox="0 0 24 24" aria-label="Vérifiée"><circle cx="12" cy="12" r="11" fill="#2f7fe0" stroke="#fff" stroke-width="2"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BOUTEILLE = '<svg class="bouteille" viewBox="0 0 30 40" aria-label="Star Milky Way"><rect x="9" y="1" width="12" height="7" rx="2" fill="#ff4f8b" stroke="#2f7fe0" stroke-width="2"/><path d="M10 8h10v4l5 6v16a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V18l5-6z" fill="#fff" stroke="#2f7fe0" stroke-width="2.5"/><path d="M6.5 22h17v12a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 34z" fill="#fbefc8"/></svg>';
 const CRAYON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 
 let fiches = [], mesVotes = {}, user = null, tri = 'tendance';
@@ -151,6 +174,7 @@ function esc(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 function trier(liste){
   const l = liste.slice();
   if (tri === 'nouvelles') return l.sort((a,b) => new Date(b.validated_at||0) - new Date(a.validated_at||0));
+  if (tri === 'milkyway') return l.filter(f => f.label).sort((a,b) => a.numero - b.numero);
   if (tri === 'dix') return l.filter(f => f.nb_votes > 0).sort((a,b) => (moyenne(b)-moyenne(a)) || (b.nb_votes-a.nb_votes));
   // Tendance : moyenne pondérée par le nombre de votes (une note sur 1 vote ne passe pas devant 50 votes)
   const score = f => (3*7 + f.somme_notes) / (3 + f.nb_votes);
@@ -160,7 +184,9 @@ function trier(liste){
 function afficher(){
   const l = trier(fiches);
   if (!l.length){
-    grille.innerHTML = fiches.length
+    grille.innerHTML = tri === 'milkyway'
+      ? '<div class="vide"><b>Les premières stars Milky Way arrivent bientôt ⭐</b>Ce sont les créatrices signées de l\'agence Cheat Milk.</div>'
+      : fiches.length
       ? '<div class="vide"><b>Pas encore de 10/10</b>Vote pour tes préférées dans « Tendance » !</div>'
       : '<div class="vide"><b>Les premières stars arrivent très bientôt 🥛</b>Crée ton compte pour être prêt à voter.</div>';
     return;
@@ -171,7 +197,7 @@ function afficher(){
       ${f.photo_url ? `<img class="photo" src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}" loading="lazy">` : '<img class="photo" alt="">'}
       <span class="num">#${f.numero}</span>
       <div class="bas">
-        <div class="nom"><span>${esc(f.nom_scene)}</span>${COCHE}</div>
+        <div class="nom"><span>${esc(f.nom_scene)}</span>${COCHE}${f.label ? BOUTEILLE : ''}</div>
         <button class="note${m===null?' nv':''}" aria-label="Voter">${m===null ? 'Note-la' : fmt(m)} ${CRAYON}</button>
       </div>
       <div class="vote">
@@ -214,10 +240,15 @@ grille.addEventListener('click', async e => {
 
 function cacherAide(){ store.set('cmAide','1'); document.getElementById('aide').hidden = true; }
 document.getElementById('aideOk').onclick = cacherAide;
+document.getElementById('rail').addEventListener('click', e => {
+  const a = e.target.closest('[data-mw]'); if (!a) return; e.preventDefault();
+  const t = document.querySelector('.tab[data-tri="milkyway"]'); t.click();
+  setTimeout(() => { const c = grille.querySelector('[data-id="'+a.dataset.mw+'"]'); if (c) c.scrollIntoView({ behavior:'smooth', block:'center' }); }, 50);
+});
 
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  tri = t.dataset.tri; afficher();
+  tri = t.dataset.tri; document.getElementById('mwSous').hidden = tri !== 'milkyway'; afficher();
 });
 
 async function charger(){
@@ -231,10 +262,15 @@ async function charger(){
     (v||[]).forEach(x => mesVotes[x.creatrice_id] = x.note);
   }
   const { data, error } = await sb.from('creatrices')
-    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at')
+    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label')
     .eq('statut','validee');
   if (error){ grille.innerHTML = '<div class="vide"><b>Petit souci de chargement</b>Rafraîchis la page.</div>'; return; }
   fiches = data || [];
+  const stars = fiches.filter(f => f.label).sort((a,b) => a.numero - b.numero);
+  if (stars.length){
+    document.getElementById('rail').innerHTML = stars.map(f => `<a href="#" data-mw="${f.id}">${f.photo_url ? `<img src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}" loading="lazy">` : ''}<b>${esc(f.nom_scene)} ${BOUTEILLE}</b></a>`).join('');
+    document.getElementById('vitrine').hidden = false;
+  }
   afficher();
 }
 charger();

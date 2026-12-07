@@ -63,6 +63,14 @@ async function charger(){
     const { data: c } = await sb.from('creatrices_contact').select('creatrice_id,email').in('creatrice_id', ids);
     (c||[]).forEach(x => mails[x.creatrice_id] = x.email);
   }
+  const papiers = {};
+  await Promise.all((fiches||[]).map(async f => {
+    const { data: l } = await sb.storage.from('verifications').list(f.user_id);
+    const noms = (l||[]).map(x => x.name).filter(n => /^(recto|verso|selfie)\.jpg$/.test(n));
+    if (!noms.length) return;
+    const { data: u } = await sb.storage.from('verifications').createSignedUrls(noms.map(n => f.user_id + '/' + n), 600);
+    papiers[f.id] = (u||[]).map((x,i) => ({ nom: noms[i].replace('.jpg',''), url: x.signedUrl }));
+  }));
   if (!fiches.length){ liste.innerHTML = '<div class="vide">Rien ici pour le moment 🥛</div>'; return; }
   liste.innerHTML = fiches.map(f => {
     const L = Object.entries(f.liens||{}).map(([k,v]) => lien(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(k)}</a>` : `<span style="font-size:13px;margin-right:6px"><b>${esc(k)}</b> ${esc(v)}</span>`).join('');
@@ -79,6 +87,8 @@ async function charger(){
         <p>Envoyée le ${new Date(f.created_at).toLocaleDateString('fr-FR')}</p>
         ${f.bio ? `<p>${esc(f.bio)}</p>` : ''}
         <div class="liens">${L}</div>
+        <p>${f.verifiee_le ? '🔵 Identité vérifiée le ' + new Date(f.verifiee_le).toLocaleDateString('fr-FR')
+          : (papiers[f.id] ? '🔒 Papiers : ' + papiers[f.id].map(d => `<a href="${esc(d.url)}" target="_blank" rel="noopener" style="color:#2f7fe0;font-weight:800">${esc(d.nom)}</a>`).join(' · ') : '⚠️ Aucun papier d\'identité reçu')}</p>
         <div class="actions">${boutons}</div>
       </div>
     </article>`;
@@ -88,10 +98,16 @@ async function charger(){
 liste.addEventListener('click', async e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
   const id = b.closest('.f').dataset.id, a = b.dataset.a;
-  if (a === 'validee' && !confirm('Tu as bien vérifié son âge et son identité ?')) return;
+  if (a === 'validee' && !confirm('Tu as bien vérifié son âge (18 ans révolus) et que le visage correspond ? Ses papiers seront supprimés après validation.')) return;
   b.disabled = true;
-  const { error } = await sb.from('creatrices').update({ statut: a }).eq('id', id);
+  const champs = { statut: a };
+  if (a === 'validee') champs.verifiee_le = new Date().toISOString();
+  const { data: f, error } = await sb.from('creatrices').update(champs).eq('id', id).select('user_id').single();
   if (error){ alert('Erreur, réessaie'); b.disabled = false; return; }
+  if (a === 'validee'){
+    // Papiers vérifiés : on les supprime tout de suite
+    await sb.storage.from('verifications').remove(['recto','verso','selfie'].map(n => f.user_id + '/' + n + '.jpg'));
+  }
   charger();
 });
 

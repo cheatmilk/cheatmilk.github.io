@@ -39,6 +39,12 @@ textarea{min-height:90px;resize:vertical}
 .msg{margin-top:12px;font-weight:800;text-align:center;min-height:20px;font-size:14px}
 .msg.ko{color:#d6245f}.msg.ok{color:#1a8a4a}
 .info{font-size:13px;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:14px}
+.verif{margin-top:18px;border:2px dashed var(--blue);border-radius:14px;padding:12px}
+.verif h3{font-family:'Fredoka',sans-serif;font-size:17px}
+.verif .hint{margin-top:2px}
+.doc{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-weight:800;font-size:14px}
+.doc button{flex:0 0 auto;font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;padding:7px 10px;border:2px solid var(--navy);border-radius:10px;background:var(--bg);color:var(--navy);cursor:pointer}
+.doc button.ok{background:#d8f3e3}
 .hide{display:none!important}
 footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px}
 footer a{color:var(--navy)}
@@ -87,12 +93,22 @@ footer a{color:var(--navy)}
       <div class="lien"><span>MYM</span><input type="text" data-l="mym" placeholder="lien de ta page" autocapitalize="none"></div>
     </div>
 
+
+    <div class="verif">
+      <h3>🔒 Vérification d'identité</h3>
+      <div class="hint">Obligatoire. Visible uniquement par l'équipe Cheat Milk, jamais publié, supprimé dès que ton profil est vérifié.</div>
+      <div class="doc"><span>Carte d'identité — recto</span><button type="button" data-doc="recto">Ajouter</button></div>
+      <div class="doc"><span>Carte d'identité — verso</span><button type="button" data-doc="verso">Ajouter</button></div>
+      <div class="doc"><span>Selfie avec ta carte + un papier « Cheat Milk » et la date du jour</span><button type="button" data-doc="selfie">Ajouter</button></div>
+      <div class="hint" id="verif-etat"></div>
+      <input type="file" id="fdoc" accept="image/jpeg,image/png,image/webp" class="hide">
+    </div>
     <label class="check"><input type="checkbox" id="accord"> J'ai 18 ans ou plus, je suis bien la personne sur la photo, et j'accepte que Cheat Milk vérifie mon identité et mon âge avant de publier ma fiche.</label>
 
     <button class="btn" id="envoyer" type="submit">Envoyer ma fiche</button>
     <div class="msg" id="msg"></div>
   </form>
-  <div class="info">🔒 Ta fiche n'apparaît sur le site qu'après validation par notre équipe. On te contactera par e-mail pour vérifier ton identité. Si tu modifies ta fiche plus tard, elle repassera en validation.</div>
+  <div class="info">🔒 Ta fiche n'apparaît sur le site qu'après validation par notre équipe. Tes papiers d'identité sont vérifiés à la main puis supprimés. Si tu modifies ta fiche plus tard, elle repassera en validation.</div>
 </div>
 
 <footer><a href="/">← Retour aux créatrices</a></footer>
@@ -107,20 +123,39 @@ function msg(t, ok){ $('msg').textContent = t; $('msg').className = 'msg ' + (ok
 function montrer(id){ ['chargement','invite','fiche'].forEach(x => $(x).classList.toggle('hide', x !== id)); }
 
 // Réduit la photo (max 1200 px) pour un site rapide
-function reduire(file){
+function reduire(file, max = 1200, q = 0.85){
   return new Promise((res, rej) => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => {
-      const max = 1200, r = Math.min(1, max / Math.max(img.width, img.height));
+      const r = Math.min(1, max / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
-      c.toBlob(b => b ? res(b) : rej(new Error('photo')), 'image/jpeg', 0.85);
+      c.toBlob(b => b ? res(b) : rej(new Error('photo')), 'image/jpeg', q);
     };
     img.onerror = () => rej(new Error('photo'));
     img.src = url;
   });
+}
+
+
+// Papiers d'identité (coffre privé)
+const docs = { recto:null, verso:null, selfie:null }; let docsDeja = false, docCible = null;
+document.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => { docCible = b.dataset.doc; $('fdoc').value=''; $('fdoc').click(); });
+$('fdoc').onchange = async () => {
+  const f = $('fdoc').files[0]; if (!f || !docCible) return;
+  try { docs[docCible] = await reduire(f, 1800, 0.9); const b = document.querySelector('[data-doc="'+docCible+'"]'); b.textContent = '✅ Ajouté'; b.classList.add('ok'); }
+  catch(e){ msg('Ce fichier ne peut pas être lu, essaie une autre photo'); }
+};
+async function envoyerDocs(){
+  for (const k of Object.keys(docs)){
+    if (!docs[k]) continue;
+    const { error } = await sb.storage.from('verifications').upload(user.id + '/' + k + '.jpg', docs[k], { contentType:'image/jpeg', upsert:true });
+    if (error) return false;
+    docs[k] = null;
+  }
+  return true;
 }
 
 $('choisir').onclick = () => $('fichier').click();
@@ -139,10 +174,13 @@ $('form').addEventListener('submit', async e => {
   const nom = $('nom').value.trim();
   if (nom.length < 2) return msg('Ton nom de scène doit faire au moins 2 caractères');
   if (!fiche && !nouvellePhoto) return msg('Ajoute une photo');
+  const tousDocs = docs.recto && docs.verso && docs.selfie;
+  if (!docsDeja && !tousDocs) return msg('Ajoute les 3 photos de vérification d\'identité');
   if (!$('accord').checked) return msg('Coche la case pour confirmer');
   const liens = {};
   document.querySelectorAll('[data-l]').forEach(i => { const v = i.value.trim(); if (v) liens[i.dataset.l] = v.slice(0, 200); });
   $('envoyer').disabled = true; msg('Envoi…', true);
+  if (!(await envoyerDocs())){ $('envoyer').disabled = false; return msg('Les papiers d\'identité n\'ont pas pu être envoyés, réessaie'); }
   let photo_url = fiche ? fiche.photo_url : null;
   if (nouvellePhoto){
     const chemin = user.id + '/' + Date.now() + '.jpg';
@@ -180,6 +218,9 @@ async function charger(){
   if (!user) return montrer('invite');
   const { data } = await sb.from('creatrices').select('*').eq('user_id', user.id).maybeSingle();
   fiche = data || null;
+  const { data: l } = await sb.storage.from('verifications').list(user.id);
+  docsDeja = !!(l && l.filter(x => /^(recto|verso|selfie)\.jpg$/.test(x.name)).length === 3) || !!(fiche && fiche.verifiee_le);
+  $('verif-etat').textContent = fiche && fiche.verifiee_le ? '✅ Identité vérifiée' : (docsDeja ? '📨 Papiers bien reçus, en cours de vérification' : '');
   if (fiche) remplir();
   montrer('fiche');
 }

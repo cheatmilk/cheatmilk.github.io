@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ma fiche créatrice — Cheat Milk</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/media/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff4f8b;--blue:#2f7fe0;--bg:#e6f1ff;--cream:#fbefc8;--navy:#123a6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:'Nunito',sans-serif;color:var(--navy);background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:24px 18px 40px}
+.logo{width:240px;max-width:80%;margin-bottom:14px}
+.card{width:100%;max-width:440px;background:#fff;border:3px solid var(--navy);border-radius:22px;padding:22px 20px;box-shadow:0 6px 0 var(--navy)}
+h1{font-family:'Fredoka',sans-serif;font-size:24px;text-align:center;margin-bottom:6px}
+h1 span{color:var(--pink)}
+.sous{text-align:center;font-size:14px;margin-bottom:16px}
+label{display:block;font-weight:800;font-size:15px;margin:14px 0 6px}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--navy);border-radius:12px;background:#fff;color:var(--navy)}
+textarea{min-height:90px;resize:vertical}
+.hint{font-size:13px;margin-top:4px;opacity:.8}
+.photo-zone{display:flex;gap:12px;align-items:center}
+.apercu{width:96px;height:128px;border-radius:12px;border:2px solid var(--navy);background:var(--cream) center/cover no-repeat;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:28px}
+.choisir{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;padding:10px 14px;border:2px solid var(--navy);border-radius:12px;background:var(--bg);color:var(--navy);cursor:pointer}
+.liens{display:grid;gap:8px}
+.lien{display:flex;align-items:center;gap:8px}
+.lien span{flex:0 0 92px;font-weight:800;font-size:14px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:700;font-size:14px;margin-top:16px}
+.check input{width:22px;height:22px;flex:0 0 auto;margin-top:1px}
+.btn{display:block;width:100%;margin-top:18px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:19px;padding:13px;border:none;border-radius:14px;background:var(--pink);color:#fff;box-shadow:0 4px 0 var(--navy);cursor:pointer;text-decoration:none;text-align:center}
+.btn:disabled{opacity:.6}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy);box-shadow:none;font-size:16px;margin-top:10px}
+.statut{border-radius:14px;padding:12px 14px;font-weight:800;font-size:15px;text-align:center;margin-bottom:14px}
+.statut.attente{background:var(--cream)}
+.statut.ok{background:#d8f3e3}
+.statut.non{background:#ffe0ea}
+.msg{margin-top:12px;font-weight:800;text-align:center;min-height:20px;font-size:14px}
+.msg.ko{color:#d6245f}.msg.ok{color:#1a8a4a}
+.info{font-size:13px;background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:14px}
+.hide{display:none!important}
+footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px}
+footer a{color:var(--navy)}
+</style>
+</head>
+<body>
+<a href="/"><img class="logo" src="/media/logo.png" alt="Cheat Milk"></a>
+
+<div class="card" id="chargement"><p class="sous">Chargement…</p></div>
+
+<div class="card hide" id="invite">
+  <h1>Deviens une <span>star</span> Cheat Milk</h1>
+  <p class="sous">Crée ta fiche gratuitement : les membres pourront te découvrir, te noter et te suivre.</p>
+  <p class="sous"><b>Étape 1 :</b> crée ton compte Cheat Milk (gratuit).<br><b>Étape 2 :</b> reviens ici pour créer ta fiche.</p>
+  <a class="btn" href="/compte/?retour=/creatrice/">Créer mon compte</a>
+  <a class="btn ghost" href="/compte/?retour=/creatrice/">J'ai déjà un compte</a>
+</div>
+
+<div class="card hide" id="fiche">
+  <h1 id="titre">Crée ta <span>fiche</span></h1>
+  <div class="statut hide" id="statut"></div>
+  <form id="form" novalidate>
+    <label for="nom">Ton nom de scène</label>
+    <input type="text" id="nom" maxlength="30" placeholder="ex : Lola">
+
+    <label>Ta photo</label>
+    <div class="photo-zone">
+      <div class="apercu" id="apercu">📷</div>
+      <div>
+        <button type="button" class="choisir" id="choisir">Choisir une photo</button>
+        <div class="hint">Une belle photo verticale. Pas de nudité.</div>
+      </div>
+    </div>
+    <input type="file" id="fichier" accept="image/jpeg,image/png,image/webp" class="hide">
+
+    <label for="bio">Ta présentation <span style="font-weight:500">(facultatif)</span></label>
+    <textarea id="bio" maxlength="300" placeholder="Quelques mots sur toi…"></textarea>
+    <div class="hint"><span id="bio-n">0</span>/300</div>
+
+    <label>Tes réseaux <span style="font-weight:500">(facultatif)</span></label>
+    <div class="liens">
+      <div class="lien"><span>Instagram</span><input type="text" data-l="instagram" placeholder="lien ou @pseudo" autocapitalize="none"></div>
+      <div class="lien"><span>TikTok</span><input type="text" data-l="tiktok" placeholder="lien ou @pseudo" autocapitalize="none"></div>
+      <div class="lien"><span>X</span><input type="text" data-l="x" placeholder="lien ou @pseudo" autocapitalize="none"></div>
+      <div class="lien"><span>OnlyFans</span><input type="text" data-l="onlyfans" placeholder="lien de ta page" autocapitalize="none"></div>
+      <div class="lien"><span>MYM</span><input type="text" data-l="mym" placeholder="lien de ta page" autocapitalize="none"></div>
+    </div>
+
+    <label class="check"><input type="checkbox" id="accord"> J'ai 18 ans ou plus, je suis bien la personne sur la photo, et j'accepte que Cheat Milk vérifie mon identité et mon âge avant de publier ma fiche.</label>
+
+    <button class="btn" id="envoyer" type="submit">Envoyer ma fiche</button>
+    <div class="msg" id="msg"></div>
+  </form>
+  <div class="info">🔒 Ta fiche n'apparaît sur le site qu'après validation par notre équipe. On te contactera par e-mail pour vérifier ton identité. Si tu modifies ta fiche plus tard, elle repassera en validation.</div>
+</div>
+
+<footer><a href="/">← Retour aux créatrices</a></footer>
+
+<script src="/js/supabase.js"></script>
+<script>
+const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V');
+const $ = id => document.getElementById(id);
+let user = null, fiche = null, nouvellePhoto = null;
+
+function msg(t, ok){ $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'ko'); }
+function montrer(id){ ['chargement','invite','fiche'].forEach(x => $(x).classList.toggle('hide', x !== id)); }
+
+// Réduit la photo (max 1200 px) pour un site rapide
+function reduire(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 1200, r = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res(b) : rej(new Error('photo')), 'image/jpeg', 0.85);
+    };
+    img.onerror = () => rej(new Error('photo'));
+    img.src = url;
+  });
+}
+
+$('choisir').onclick = () => $('fichier').click();
+$('fichier').onchange = async () => {
+  const f = $('fichier').files[0]; if (!f) return;
+  try {
+    nouvellePhoto = await reduire(f);
+    $('apercu').style.backgroundImage = 'url(' + URL.createObjectURL(nouvellePhoto) + ')';
+    $('apercu').textContent = '';
+  } catch(e){ msg('Cette photo ne peut pas être lue, essaie une autre'); }
+};
+$('bio').oninput = () => $('bio-n').textContent = $('bio').value.length;
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nom = $('nom').value.trim();
+  if (nom.length < 2) return msg('Ton nom de scène doit faire au moins 2 caractères');
+  if (!fiche && !nouvellePhoto) return msg('Ajoute une photo');
+  if (!$('accord').checked) return msg('Coche la case pour confirmer');
+  const liens = {};
+  document.querySelectorAll('[data-l]').forEach(i => { const v = i.value.trim(); if (v) liens[i.dataset.l] = v.slice(0, 200); });
+  $('envoyer').disabled = true; msg('Envoi…', true);
+  let photo_url = fiche ? fiche.photo_url : null;
+  if (nouvellePhoto){
+    const chemin = user.id + '/' + Date.now() + '.jpg';
+    const { error: eUp } = await sb.storage.from('photos-creatrices').upload(chemin, nouvellePhoto, { contentType: 'image/jpeg' });
+    if (eUp){ $('envoyer').disabled = false; return msg('La photo n\'a pas pu être envoyée, réessaie'); }
+    photo_url = sb.storage.from('photos-creatrices').getPublicUrl(chemin).data.publicUrl;
+  }
+  const champs = { nom_scene: nom, bio: $('bio').value.trim() || null, photo_url, liens };
+  const { error } = fiche
+    ? await sb.from('creatrices').update(champs).eq('id', fiche.id)
+    : await sb.from('creatrices').insert({ ...champs, user_id: user.id });
+  $('envoyer').disabled = false;
+  if (error) return msg('Oups, ta fiche n\'a pas pu être enregistrée. Réessaie.');
+  nouvellePhoto = null;
+  await charger();
+  msg(fiche && fiche.statut === 'en_attente' ? 'Fiche envoyée ! On la vérifie très vite 🥛' : 'Fiche enregistrée !', true);
+});
+
+function remplir(){
+  $('titre').innerHTML = 'Ta <span>fiche</span>';
+  $('nom').value = fiche.nom_scene || '';
+  $('bio').value = fiche.bio || ''; $('bio-n').textContent = $('bio').value.length;
+  if (fiche.photo_url){ $('apercu').style.backgroundImage = 'url(' + fiche.photo_url + ')'; $('apercu').textContent = ''; }
+  document.querySelectorAll('[data-l]').forEach(i => i.value = (fiche.liens || {})[i.dataset.l] || '');
+  $('envoyer').textContent = 'Enregistrer les modifications';
+  const s = $('statut'); s.classList.remove('hide');
+  if (fiche.statut === 'validee'){ s.className = 'statut ok'; s.textContent = '✅ Ta fiche est en ligne — star n°' + fiche.numero; }
+  else if (fiche.statut === 'refusee'){ s.className = 'statut non'; s.textContent = 'Ta fiche n\'a pas été validée. Modifie-la et renvoie-la.'; }
+  else { s.className = 'statut attente'; s.textContent = '⏳ Ta fiche est en cours de vérification'; }
+}
+
+async function charger(){
+  const { data: { session } } = await sb.auth.getSession();
+  user = session ? session.user : null;
+  if (!user) return montrer('invite');
+  const { data } = await sb.from('creatrices').select('*').eq('user_id', user.id).maybeSingle();
+  fiche = data || null;
+  if (fiche) remplir();
+  montrer('fiche');
+}
+charger();
+</script>
+</body>
+</html>

@@ -34,7 +34,8 @@ input:focus{border-color:var(--pink)}
 .welcome .pseudo{color:var(--pink)}
 .badge{display:inline-block;margin:16px 0 6px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:#fff;background:var(--navy);padding:8px 18px;border-radius:999px}
 .small{font-size:13px;opacity:.85;margin-top:10px}
-.hide{display:none}
+.hide{display:none!important}
+a.btn{display:block;text-decoration:none;text-align:center}
 .pw{position:relative}.pw input{padding-right:52px}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;background:none;cursor:pointer;color:var(--navy);display:flex;align-items:center;justify-content:center}
 .eye svg{width:24px;height:24px}
@@ -86,8 +87,10 @@ footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:va
   <h1>Bienvenue<br><span class="pseudo" id="me-pseudo"></span></h1>
   <div class="badge" id="me-num"></div>
   <p class="small" id="me-date"></p>
-  <p class="small">Bientôt ici : noter les créatrices, le chat et les réactions.</p>
-  <button class="btn ghost" id="b-out" type="button">Se déconnecter</button>
+  <a class="btn" href="/">Voir les créatrices et voter</a>
+  <a class="btn ghost" href="/creatrice/">Je suis créatrice : ma fiche</a>
+  <a class="btn ghost hide" id="b-admin" href="/admin/">👑 Valider les fiches</a>
+  <button class="link" id="b-out" type="button">Se déconnecter</button>
 </div>
 
 <footer>cheatmilk.com</footer>
@@ -181,7 +184,7 @@ $('f-in').addEventListener('submit', async e => {
   if (data.error) return msg('Pseudo, e-mail ou mot de passe incorrect');
   const { error: e2 } = await sb.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
   if (e2) return msg('Connexion impossible pour le moment, réessaie');
-  render();
+  partir();
 });
 
 $('f-code').addEventListener('submit', async e => {
@@ -192,7 +195,7 @@ $('f-code').addEventListener('submit', async e => {
   const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'signup' });
   $('b-code').disabled = false;
   if (error) return msg('Code incorrect ou expiré, vérifie ou demande un nouveau code');
-  render();
+  partir();
 });
 $('b-resend').onclick = async () => {
   const { error } = await sb.auth.resend({ type: 'signup', email: pendingEmail, options: { emailRedirectTo: 'https://cheatmilk.com/compte/' } });
@@ -201,14 +204,19 @@ $('b-resend').onclick = async () => {
 
 $('b-out').onclick = async () => { await sb.auth.signOut(); render(); };
 
+function partir(){
+  const r = new URLSearchParams(location.search).get('retour');
+  location.href = (r && r.startsWith('/') && !r.startsWith('//')) ? r : '/';
+}
 async function render(){
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { $('auth').classList.remove('hide'); $('me').classList.add('hide'); return; }
   $('f-code').classList.add('hide'); document.querySelector('.tabs').classList.remove('hide'); showTab(true);
-  const { data: p } = await sb.from('profiles').select('pseudo, numero, created_at').eq('id', session.user.id).single();
+  const { data: p } = await sb.from('profiles').select('pseudo, numero, created_at, role').eq('id', session.user.id).single();
   $('auth').classList.add('hide'); $('me').classList.remove('hide');
   $('me-pseudo').textContent = p ? '@' + p.pseudo : '';
   $('me-num').textContent = p ? 'Membre n°' + p.numero : '';
+  $('b-admin').classList.toggle('hide', !(p && p.role === 'admin'));
   $('me-date').textContent = p ? 'Inscrit le ' + new Date(p.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 }
 sb.auth.onAuthStateChange(() => { setTimeout(render, 0); });

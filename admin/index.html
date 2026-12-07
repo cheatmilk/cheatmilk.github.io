@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin — Cheat Milk</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/media/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff4f8b;--blue:#2f7fe0;--bg:#e6f1ff;--cream:#fbefc8;--navy:#123a6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:'Nunito',sans-serif;color:var(--navy);background:var(--bg);padding:18px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;max-width:700px;margin:0 auto 12px}
+header img{height:40px}
+h1{font-family:'Fredoka',sans-serif;font-size:22px}
+.tabs{display:flex;gap:8px;max-width:700px;margin:0 auto 14px;overflow-x:auto}
+.tab{flex:0 0 auto;font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;padding:8px 14px;border-radius:999px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.tab.on{background:var(--pink);color:#fff}
+#liste{max-width:700px;margin:0 auto;display:grid;gap:14px}
+.f{background:#fff;border:3px solid var(--navy);border-radius:18px;box-shadow:0 4px 0 var(--navy);padding:12px;display:flex;gap:12px}
+.f img{width:110px;height:146px;object-fit:cover;border-radius:12px;border:2px solid var(--navy);background:var(--cream);flex:0 0 auto}
+.f .d{min-width:0;flex:1}
+.f h2{font-family:'Fredoka',sans-serif;font-size:19px}
+.f p{font-size:13px;margin-top:4px;word-break:break-word}
+.f .liens a{display:inline-block;margin:4px 6px 0 0;font-size:13px;font-weight:800;color:var(--blue)}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.actions button{font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;padding:8px 12px;border-radius:12px;border:2px solid var(--navy);cursor:pointer}
+.ok{background:#2fbf71;color:#fff}.non{background:#fff;color:#d6245f}.att{background:var(--cream);color:var(--navy)}
+.vide{text-align:center;background:#fff;border:3px dashed var(--blue);border-radius:18px;padding:26px 16px;font-weight:800}
+a.retour{color:var(--navy);font-weight:800}
+</style>
+</head>
+<body>
+<header><a href="/"><img src="/media/logo.png" alt="Cheat Milk"></a><h1>👑 Validation</h1></header>
+<div class="tabs">
+  <button class="tab on" data-s="en_attente">⏳ En attente</button>
+  <button class="tab" data-s="validee">✅ En ligne</button>
+  <button class="tab" data-s="refusee">❌ Refusées</button>
+</div>
+<main id="liste"><div class="vide">Chargement…</div></main>
+
+<script src="/js/supabase.js"></script>
+<script>
+const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V');
+const liste = document.getElementById('liste');
+let statut = 'en_attente';
+function esc(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function lien(v){ return /^https?:\/\//i.test(v) ? v : null; }
+
+async function charger(){
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session){ liste.innerHTML = '<div class="vide">Connecte-toi d\'abord : <a class="retour" href="/compte/?retour=/admin/">Mon compte</a></div>'; return; }
+  const { data: p } = await sb.from('profiles').select('role').eq('id', session.user.id).single();
+  if (!p || p.role !== 'admin'){ liste.innerHTML = '<div class="vide">Page réservée à l\'administrateur.</div>'; return; }
+  liste.innerHTML = '<div class="vide">Chargement…</div>';
+  const { data: fiches, error } = await sb.from('creatrices').select('*').eq('statut', statut).order('created_at', { ascending: false });
+  if (error){ liste.innerHTML = '<div class="vide">Erreur de chargement, rafraîchis.</div>'; return; }
+  const ids = (fiches||[]).map(f => f.id);
+  const mails = {};
+  if (ids.length){
+    const { data: c } = await sb.from('creatrices_contact').select('creatrice_id,email').in('creatrice_id', ids);
+    (c||[]).forEach(x => mails[x.creatrice_id] = x.email);
+  }
+  if (!fiches.length){ liste.innerHTML = '<div class="vide">Rien ici pour le moment 🥛</div>'; return; }
+  liste.innerHTML = fiches.map(f => {
+    const L = Object.entries(f.liens||{}).map(([k,v]) => lien(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(k)}</a>` : `<span style="font-size:13px;margin-right:6px"><b>${esc(k)}</b> ${esc(v)}</span>`).join('');
+    const boutons = statut === 'en_attente'
+      ? `<button class="ok" data-a="validee">✅ Valider</button><button class="non" data-a="refusee">❌ Refuser</button>`
+      : statut === 'validee'
+        ? `<button class="att" data-a="en_attente">Retirer du site</button>`
+        : `<button class="ok" data-a="validee">✅ Valider</button>`;
+    return `<article class="f" data-id="${f.id}">
+      ${f.photo_url ? `<a href="${esc(f.photo_url)}" target="_blank" rel="noopener"><img src="${esc(f.photo_url)}" alt=""></a>` : '<img alt="">'}
+      <div class="d">
+        <h2>${esc(f.nom_scene)} <span style="font-size:14px">#${f.numero}</span></h2>
+        <p>📧 ${esc(mails[f.id] || '—')}</p>
+        <p>Envoyée le ${new Date(f.created_at).toLocaleDateString('fr-FR')}</p>
+        ${f.bio ? `<p>${esc(f.bio)}</p>` : ''}
+        <div class="liens">${L}</div>
+        <div class="actions">${boutons}</div>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+liste.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const id = b.closest('.f').dataset.id, a = b.dataset.a;
+  if (a === 'validee' && !confirm('Tu as bien vérifié son âge et son identité ?')) return;
+  b.disabled = true;
+  const { error } = await sb.from('creatrices').update({ statut: a }).eq('id', id);
+  if (error){ alert('Erreur, réessaie'); b.disabled = false; return; }
+  charger();
+});
+
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  statut = t.dataset.s; charger();
+});
+charger();
+</script>
+</body>
+</html>

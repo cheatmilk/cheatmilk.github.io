@@ -118,7 +118,7 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
   <div class="rej">
     <h2>Tu es <span>créatrice</span> ?</h2>
     <p>Crée ta fiche sur Cheat Milk et fais-toi connaître. Chaque profil est vérifié par notre équipe avant d'être publié.</p>
-    <a class="btn" href="/compte/">Rejoindre Cheat Milk</a>
+    <a class="btn" href="/creatrice/">Créer ma fiche</a>
   </div>
 </section>
 
@@ -190,7 +190,7 @@ function afficher(){
 grille.addEventListener('click', async e => {
   const carte = e.target.closest('.carte'); if (!carte) return;
   if (e.target.closest('.note')){
-    if (!user){ toast('Crée ton compte gratuit pour voter 🥛'); setTimeout(()=>location.href='/compte/',1200); return; }
+    if (!user){ toast('Crée ton compte gratuit pour voter 🥛'); setTimeout(()=>location.href='/compte/?retour=/',1200); return; }
     grille.querySelectorAll('.carte.ouvert').forEach(c => c !== carte && c.classList.remove('ouvert'));
     carte.classList.toggle('ouvert');
     cacherAide();

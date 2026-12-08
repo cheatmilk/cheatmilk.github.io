@@ -48,82 +48,86 @@ textarea{min-height:90px;resize:vertical}
 .hide{display:none!important}
 footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px}
 footer a{color:var(--navy)}
+.langue select{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;padding:8px 12px;border:2px solid var(--navy);border-radius:999px;background:#fff;color:var(--navy);-webkit-appearance:none;appearance:none}
 </style>
 </head>
 <body>
 <a href="/"><img class="logo" src="/media/logo.png" alt="Cheat Milk"></a>
 
-<div class="card" id="chargement"><p class="sous">Chargement…</p></div>
+<div class="card" id="chargement"><p class="sous" data-t="loading">Chargement…</p></div>
 
 <div class="card hide" id="invite">
-  <h1>Deviens une <span>star</span> Cheat Milk</h1>
-  <p class="sous">Crée ta fiche gratuitement : les membres pourront te découvrir, te noter et te suivre.</p>
-  <p class="sous"><b>Étape 1 :</b> crée ton compte Cheat Milk (gratuit).<br><b>Étape 2 :</b> reviens ici pour créer ta fiche.</p>
-  <a class="btn" href="/compte/?retour=/creatrice/">Créer mon compte</a>
-  <a class="btn ghost" href="/compte/?retour=/creatrice/">J'ai déjà un compte</a>
+  <h1 data-th="cr_h1">Deviens une <span>star</span> Cheat Milk</h1>
+  <p class="sous" data-t="cr_sous">Crée ta fiche gratuitement : les membres pourront te découvrir, te noter et te suivre.</p>
+  <p class="sous" data-th="cr_steps"><b>Étape 1 :</b> crée ton compte Cheat Milk (gratuit).<br><b>Étape 2 :</b> reviens ici pour créer ta fiche.</p>
+  <a class="btn" href="/compte/?retour=/creatrice/" data-t="b_up">Créer mon compte</a>
+  <a class="btn ghost" href="/compte/?retour=/creatrice/" data-t="cr_have">J'ai déjà un compte</a>
 </div>
 
 <div class="card hide" id="fiche">
-  <h1 id="titre">Crée ta <span>fiche</span></h1>
+  <h1 id="titre" data-th="cr_t_new">Crée ta <span>fiche</span></h1>
   <div class="statut hide" id="statut"></div>
   <form id="form" novalidate>
-    <label for="nom">Ton nom de scène</label>
-    <input type="text" id="nom" maxlength="30" placeholder="ex : Lola">
+    <label for="nom" data-t="cr_nom">Ton nom de scène</label>
+    <input type="text" id="nom" maxlength="30" placeholder="ex : Lola" data-tp="cr_nom_ph">
 
-    <label>Ta photo</label>
+    <label data-t="cr_photo">Ta photo</label>
     <div class="photo-zone">
       <div class="apercu" id="apercu">📷</div>
       <div>
-        <button type="button" class="choisir" id="choisir">Choisir une photo</button>
-        <div class="hint">Une belle photo verticale. Pas de nudité.<br>😎 Pas obligée de montrer ton visage.</div>
+        <button type="button" class="choisir" id="choisir" data-t="cr_choose">Choisir une photo</button>
+        <div class="hint" data-th="cr_photo_hint">Une belle photo verticale. Pas de nudité.<br>😎 Pas obligée de montrer ton visage.</div>
       </div>
     </div>
     <input type="file" id="fichier" accept="image/jpeg,image/png,image/webp" class="hide">
 
-    <label for="bio">Ta présentation <span style="font-weight:500">(facultatif)</span></label>
-    <textarea id="bio" maxlength="300" placeholder="Quelques mots sur toi…"></textarea>
+    <label for="bio"><span data-t="cr_bio">Ta présentation</span> <span style="font-weight:500" data-t="opt">(facultatif)</span></label>
+    <textarea id="bio" maxlength="300" placeholder="Quelques mots sur toi…" data-tp="cr_bio_ph"></textarea>
     <div class="hint"><span id="bio-n">0</span>/300</div>
 
-    <label>Tes réseaux <span style="font-weight:500">(facultatif)</span></label>
+    <label><span data-t="cr_net">Tes réseaux</span> <span style="font-weight:500" data-t="opt">(facultatif)</span></label>
     <div class="liens">
-      <div class="lien"><span>Instagram</span><input type="text" data-l="instagram" placeholder="lien ou @pseudo" autocapitalize="none"></div>
-      <div class="lien"><span>TikTok</span><input type="text" data-l="tiktok" placeholder="lien ou @pseudo" autocapitalize="none"></div>
-      <div class="lien"><span>Snapchat</span><input type="text" data-l="snapchat" placeholder="lien ou pseudo" autocapitalize="none"></div>
-      <div class="lien"><span>X</span><input type="text" data-l="x" placeholder="lien ou @pseudo" autocapitalize="none"></div>
-      <div class="lien"><span>Telegram</span><input type="text" data-l="telegram" placeholder="lien ou @pseudo" autocapitalize="none"></div>
-      <div class="lien"><span>YouTube</span><input type="text" data-l="youtube" placeholder="lien ou @chaîne" autocapitalize="none"></div>
-      <div class="lien"><span>Twitch</span><input type="text" data-l="twitch" placeholder="lien ou pseudo" autocapitalize="none"></div>
-      <div class="lien"><span>Reddit</span><input type="text" data-l="reddit" placeholder="lien ou pseudo" autocapitalize="none"></div>
-      <div class="lien"><span>OnlyFans</span><input type="text" data-l="onlyfans" placeholder="lien de ta page" autocapitalize="none"></div>
-      <div class="lien"><span>MYM</span><input type="text" data-l="mym" placeholder="lien de ta page" autocapitalize="none"></div>
-      <div class="lien"><span>Fansly</span><input type="text" data-l="fansly" placeholder="lien de ta page" autocapitalize="none"></div>
-      <div class="lien"><span>Fanvue</span><input type="text" data-l="fanvue" placeholder="lien de ta page" autocapitalize="none"></div>
-      <div class="lien"><span>Autre lien</span><input type="text" data-l="autre" placeholder="lien complet (https://…)" autocapitalize="none"></div>
+      <div class="lien"><span>Instagram</span><input type="text" data-l="instagram" placeholder="lien ou @pseudo" data-tp="ph_at" autocapitalize="none"></div>
+      <div class="lien"><span>TikTok</span><input type="text" data-l="tiktok" placeholder="lien ou @pseudo" data-tp="ph_at" autocapitalize="none"></div>
+      <div class="lien"><span>Snapchat</span><input type="text" data-l="snapchat" placeholder="lien ou pseudo" data-tp="ph_user" autocapitalize="none"></div>
+      <div class="lien"><span>X</span><input type="text" data-l="x" placeholder="lien ou @pseudo" data-tp="ph_at" autocapitalize="none"></div>
+      <div class="lien"><span>Telegram</span><input type="text" data-l="telegram" placeholder="lien ou @pseudo" data-tp="ph_at" autocapitalize="none"></div>
+      <div class="lien"><span>YouTube</span><input type="text" data-l="youtube" placeholder="lien ou @chaîne" data-tp="ph_ch" autocapitalize="none"></div>
+      <div class="lien"><span>Twitch</span><input type="text" data-l="twitch" placeholder="lien ou pseudo" data-tp="ph_user" autocapitalize="none"></div>
+      <div class="lien"><span>Reddit</span><input type="text" data-l="reddit" placeholder="lien ou pseudo" data-tp="ph_user" autocapitalize="none"></div>
+      <div class="lien"><span>OnlyFans</span><input type="text" data-l="onlyfans" placeholder="lien de ta page" data-tp="ph_page" autocapitalize="none"></div>
+      <div class="lien"><span>MYM</span><input type="text" data-l="mym" placeholder="lien de ta page" data-tp="ph_page" autocapitalize="none"></div>
+      <div class="lien"><span>Fansly</span><input type="text" data-l="fansly" placeholder="lien de ta page" data-tp="ph_page" autocapitalize="none"></div>
+      <div class="lien"><span>Fanvue</span><input type="text" data-l="fanvue" placeholder="lien de ta page" data-tp="ph_page" autocapitalize="none"></div>
+      <div class="lien"><span data-t="other_lbl">Autre lien</span><input type="text" data-l="autre" placeholder="lien complet (https://…)" data-tp="ph_full" autocapitalize="none"></div>
     </div>
 
 
     <div class="verif">
-      <h3>🔒 Vérification d'identité</h3>
-      <div class="hint">Obligatoire. Visible uniquement par l'équipe Cheat Milk, jamais publié, supprimé dès que ton profil est vérifié.</div>
-      <div class="doc"><span>Carte d'identité — recto</span><button type="button" data-doc="recto">Ajouter</button></div>
-      <div class="doc"><span>Carte d'identité — verso</span><button type="button" data-doc="verso">Ajouter</button></div>
-      <div class="doc"><span>Selfie avec ta carte + un papier « Cheat Milk » et la date du jour</span><button type="button" data-doc="selfie">Ajouter</button></div>
+      <h3 data-t="cr_verif">🔒 Vérification d'identité</h3>
+      <div class="hint" data-t="cr_verif_hint">Obligatoire. Visible uniquement par l'équipe Cheat Milk, jamais publié, supprimé dès que ton profil est vérifié.</div>
+      <div class="doc"><span data-t="cr_recto">Carte d'identité — recto</span><button type="button" data-doc="recto" data-t="cr_add">Ajouter</button></div>
+      <div class="doc"><span data-t="cr_verso">Carte d'identité — verso</span><button type="button" data-doc="verso" data-t="cr_add">Ajouter</button></div>
+      <div class="doc"><span data-t="cr_selfie">Selfie avec ta carte + un papier « Cheat Milk » et la date du jour</span><button type="button" data-doc="selfie" data-t="cr_add">Ajouter</button></div>
       <div class="hint" id="verif-etat"></div>
       <input type="file" id="fdoc" accept="image/jpeg,image/png,image/webp" class="hide">
     </div>
-    <label class="check"><input type="checkbox" id="accord"> J'ai 18 ans ou plus, je suis bien la personne sur la photo, et j'accepte que Cheat Milk vérifie mon identité et mon âge avant de publier ma fiche.</label>
+    <label class="check"><input type="checkbox" id="accord"> <span data-t="cr_accord">J'ai 18 ans ou plus, je suis bien la personne sur la photo, et j'accepte que Cheat Milk vérifie mon identité et mon âge avant de publier ma fiche.</span></label>
 
-    <button class="btn" id="envoyer" type="submit">Envoyer ma fiche</button>
+    <button class="btn" id="envoyer" type="submit" data-t="cr_send">Envoyer ma fiche</button>
     <div class="msg" id="msg"></div>
   </form>
-  <div class="info">🔒 Ta fiche n'apparaît sur le site qu'après validation par notre équipe. Tes papiers d'identité sont vérifiés à la main puis supprimés. Si tu modifies ta fiche plus tard, elle repassera en validation.</div>
+  <div class="info" data-t="cr_info">🔒 Ta fiche n'apparaît sur le site qu'après validation par notre équipe. Tes papiers d'identité sont vérifiés à la main puis supprimés. Si tu modifies ta fiche plus tard, elle repassera en validation.</div>
 </div>
 
-<footer><a href="/">← Retour aux créatrices</a></footer>
+<div class="langue" style="text-align:center;margin-top:16px"></div>
+<footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
 
+<script src="/js/langue.js"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V');
+const t = CM.t;
 const $ = id => document.getElementById(id);
 let user = null, fiche = null, nouvellePhoto = null;
 
@@ -153,8 +157,8 @@ const docs = { recto:null, verso:null, selfie:null }; let docsDeja = false, docC
 document.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => { docCible = b.dataset.doc; $('fdoc').value=''; $('fdoc').click(); });
 $('fdoc').onchange = async () => {
   const f = $('fdoc').files[0]; if (!f || !docCible) return;
-  try { docs[docCible] = await reduire(f, 1800, 0.9); const b = document.querySelector('[data-doc="'+docCible+'"]'); b.textContent = '✅ Ajouté'; b.classList.add('ok'); }
-  catch(e){ msg('Ce fichier ne peut pas être lu, essaie une autre photo'); }
+  try { docs[docCible] = await reduire(f, 1800, 0.9); const b = document.querySelector('[data-doc="'+docCible+'"]'); b.textContent = t('cr_added'); b.classList.add('ok'); }
+  catch(e){ msg(t('cr_e_file')); }
 };
 async function envoyerDocs(){
   for (const k of Object.keys(docs)){
@@ -173,27 +177,27 @@ $('fichier').onchange = async () => {
     nouvellePhoto = await reduire(f);
     $('apercu').style.backgroundImage = 'url(' + URL.createObjectURL(nouvellePhoto) + ')';
     $('apercu').textContent = '';
-  } catch(e){ msg('Cette photo ne peut pas être lue, essaie une autre'); }
+  } catch(e){ msg(t('cr_e_file')); }
 };
 $('bio').oninput = () => $('bio-n').textContent = $('bio').value.length;
 
 $('form').addEventListener('submit', async e => {
   e.preventDefault();
   const nom = $('nom').value.trim();
-  if (nom.length < 2) return msg('Ton nom de scène doit faire au moins 2 caractères');
-  if (!fiche && !nouvellePhoto) return msg('Ajoute une photo');
+  if (nom.length < 2) return msg(t('cr_e_nom'));
+  if (!fiche && !nouvellePhoto) return msg(t('cr_e_addphoto'));
   const tousDocs = docs.recto && docs.verso && docs.selfie;
-  if (!docsDeja && !tousDocs) return msg('Ajoute les 3 photos de vérification d\'identité');
-  if (!$('accord').checked) return msg('Coche la case pour confirmer');
+  if (!docsDeja && !tousDocs) return msg(t('cr_e_docs'));
+  if (!$('accord').checked) return msg(t('cr_e_check'));
   const liens = {};
   document.querySelectorAll('[data-l]').forEach(i => { const v = i.value.trim(); if (v) liens[i.dataset.l] = v.slice(0, 200); });
-  $('envoyer').disabled = true; msg('Envoi…', true);
-  if (!(await envoyerDocs())){ $('envoyer').disabled = false; return msg('Les papiers d\'identité n\'ont pas pu être envoyés, réessaie'); }
+  $('envoyer').disabled = true; msg(t('cr_sending'), true);
+  if (!(await envoyerDocs())){ $('envoyer').disabled = false; return msg(t('cr_e_docsup')); }
   let photo_url = fiche ? fiche.photo_url : null;
   if (nouvellePhoto){
     const chemin = user.id + '/' + Date.now() + '.jpg';
     const { error: eUp } = await sb.storage.from('photos-creatrices').upload(chemin, nouvellePhoto, { contentType: 'image/jpeg' });
-    if (eUp){ $('envoyer').disabled = false; return msg('La photo n\'a pas pu être envoyée, réessaie'); }
+    if (eUp){ $('envoyer').disabled = false; return msg(t('cr_e_photoup')); }
     photo_url = sb.storage.from('photos-creatrices').getPublicUrl(chemin).data.publicUrl;
   }
   const champs = { nom_scene: nom, bio: $('bio').value.trim() || null, photo_url, liens };
@@ -201,23 +205,23 @@ $('form').addEventListener('submit', async e => {
     ? await sb.from('creatrices').update(champs).eq('id', fiche.id)
     : await sb.from('creatrices').insert({ ...champs, user_id: user.id });
   $('envoyer').disabled = false;
-  if (error) return msg('Oups, ta fiche n\'a pas pu être enregistrée. Réessaie.');
+  if (error) return msg(t('cr_e_save'));
   nouvellePhoto = null;
   await charger();
-  msg(fiche && fiche.statut === 'en_attente' ? 'Fiche envoyée ! On la vérifie très vite 🥛' : 'Fiche enregistrée !', true);
+  msg(fiche && fiche.statut === 'en_attente' ? t('cr_sent') : t('cr_saved'), true);
 });
 
 function remplir(){
-  $('titre').innerHTML = 'Ta <span>fiche</span>';
+  $('titre').innerHTML = t('cr_t_edit');
   $('nom').value = fiche.nom_scene || '';
   $('bio').value = fiche.bio || ''; $('bio-n').textContent = $('bio').value.length;
   if (fiche.photo_url){ $('apercu').style.backgroundImage = 'url(' + fiche.photo_url + ')'; $('apercu').textContent = ''; }
   document.querySelectorAll('[data-l]').forEach(i => i.value = (fiche.liens || {})[i.dataset.l] || '');
-  $('envoyer').textContent = 'Enregistrer les modifications';
+  $('envoyer').textContent = t('cr_save');
   const s = $('statut'); s.classList.remove('hide');
-  if (fiche.statut === 'validee'){ s.className = 'statut ok'; s.textContent = '✅ Ta fiche est en ligne — star n°' + fiche.numero; }
-  else if (fiche.statut === 'refusee'){ s.className = 'statut non'; s.textContent = 'Ta fiche n\'a pas été validée. Modifie-la et renvoie-la.'; }
-  else { s.className = 'statut attente'; s.textContent = '⏳ Ta fiche est en cours de vérification'; }
+  if (fiche.statut === 'validee'){ s.className = 'statut ok'; s.textContent = t('cr_online',{n:fiche.numero}); }
+  else if (fiche.statut === 'refusee'){ s.className = 'statut non'; s.textContent = t('cr_refused'); }
+  else { s.className = 'statut attente'; s.textContent = t('cr_pending'); }
 }
 
 async function charger(){
@@ -228,7 +232,7 @@ async function charger(){
   fiche = data || null;
   const { data: l } = await sb.storage.from('verifications').list(user.id);
   docsDeja = !!(l && l.filter(x => /^(recto|verso|selfie)\.jpg$/.test(x.name)).length === 3) || !!(fiche && fiche.verifiee_le);
-  $('verif-etat').textContent = fiche && fiche.verifiee_le ? '✅ Identité vérifiée' : (docsDeja ? '📨 Papiers bien reçus, en cours de vérification' : '');
+  $('verif-etat').textContent = fiche && fiche.verifiee_le ? t('cr_verified') : (docsDeja ? t('cr_docs_ok') : '');
   if (fiche) remplir();
   montrer('fiche');
 }

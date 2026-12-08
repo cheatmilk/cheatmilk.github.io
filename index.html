@@ -29,10 +29,13 @@ a{color:inherit}
 /* En-tête */
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 6px;max-width:1100px;margin:0 auto}
 header img{height:46px}
+@media(max-width:420px){header img{height:36px}.moncompte{font-size:14px;padding:7px 10px;max-width:130px;overflow:hidden;text-overflow:ellipsis}}
+.droite{display:flex;align-items:center;gap:8px}
+.langue select{font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;padding:7px 8px;border:2px solid var(--navy);border-radius:999px;background:#fff;color:var(--navy);max-width:104px;-webkit-appearance:none;appearance:none}
 .moncompte{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;padding:8px 14px;border:2px solid var(--navy);border-radius:999px;background:#fff;text-decoration:none;white-space:nowrap}
 .intro{max-width:1100px;margin:6px auto 0;padding:0 16px}
 .intro h1{font-family:'Fredoka',sans-serif;font-size:24px;line-height:1.15}
-.intro h1 span{color:var(--pink)}
+.intro h1 span{color:var(--pink)}.intro h1 span.a{color:inherit}
 .intro p{font-size:14px;margin-top:4px;opacity:.85}
 
 /* Tris */
@@ -125,53 +128,54 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
 <div id="gate" hidden>
   <div class="gate-card">
     <img src="/media/logo.png" alt="Cheat Milk">
-    <h1>Réservé aux 18 ans et plus</h1>
-    <p>Cheat Milk présente des créatrices de contenu pour adultes. En entrant, tu confirmes avoir au moins 18 ans.</p>
-    <button class="btn" id="entrer">J'ai 18 ans ou plus — Entrer</button>
-    <a class="btn ghost" href="https://www.google.com">Sortir</a>
+    <h1 data-t="gate_title">Réservé aux 18 ans et plus</h1>
+    <p data-t="gate_text">Cheat Milk présente des créatrices de contenu pour adultes. En entrant, tu confirmes avoir au moins 18 ans.</p>
+    <button class="btn" id="entrer" data-t="gate_btn">J'ai 18 ans ou plus — Entrer</button>
+    <a class="btn ghost" href="https://www.google.com" data-t="gate_out">Sortir</a>
   </div>
 </div>
 
 <header>
   <a href="/"><img src="/media/logo.png" alt="Cheat Milk"></a>
-  <a class="moncompte" id="moncompte" href="/compte/">Mon compte</a>
+  <div class="droite"><span class="langue"></span><a class="moncompte" id="moncompte" href="/compte/" data-t="moncompte">Mon compte</a></div>
 </header>
 
 <div class="intro">
-  <h1>Note-les sur 10.<br><span>Fais monter tes préférées.</span></h1>
-  <p>Touche la note d'une créatrice pour voter.</p>
+  <h1><span class="a" data-t="intro_a">Note-les sur 10.</span><br><span data-t="intro_b">Fais monter tes préférées.</span></h1>
+  <p data-t="intro_p">Touche la note d'une créatrice pour voter.</p>
 </div>
 
 <section id="vitrine" hidden>
   <h2>⭐ <span>Milky Way</span></h2>
-  <p>Les stars signées de l'agence Cheat Milk</p>
+  <p data-t="mw_sub">Les stars signées de l'agence Cheat Milk</p>
   <div class="rail" id="rail"></div>
 </section>
 
 <div class="tabs" role="tablist">
-  <button class="tab on" data-tri="tendance">🔥 Tendance</button>
+  <button class="tab on" data-tri="tendance" data-t="tab_trend">🔥 Tendance</button>
   <button class="tab" data-tri="milkyway">⭐ Milky Way</button>
-  <button class="tab" data-tri="dix">💯 Les 10/10</button>
-  <button class="tab" data-tri="nouvelles">✨ Nouvelles</button>
+  <button class="tab" data-tri="dix" data-t="tab_10">💯 Les 10/10</button>
+  <button class="tab" data-tri="nouvelles" data-t="tab_new">✨ Nouvelles</button>
 </div>
 
-<p class="mw-sous" id="mwSous" hidden>Les stars signées de l'agence Cheat Milk 🥛</p>
+<p class="mw-sous" id="mwSous" hidden><span data-t="mw_sub">Les stars signées de l'agence Cheat Milk</span> 🥛</p>
 <main id="grille" aria-live="polite"></main>
 
 <section id="rejoindre">
   <div class="rej">
-    <h2>Tu es <span>créatrice</span> ?</h2>
-    <p>Crée ta fiche sur Cheat Milk et fais-toi connaître. Chaque profil est vérifié par notre équipe avant d'être publié.</p>
-    <a class="btn" href="/creatrice/">Créer ma fiche</a>
+    <h2 data-th="rej_h2">Tu es <span>créatrice</span> ?</h2>
+    <p data-t="rej_p">Crée ta fiche sur Cheat Milk et fais-toi connaître. Chaque profil est vérifié par notre équipe avant d'être publié.</p>
+    <a class="btn" href="/creatrice/" data-t="rej_btn">Créer ma fiche</a>
   </div>
 </section>
 
-<footer>Cheat Milk — the cheat code for creators · Réservé aux 18 ans et plus</footer>
+<footer>Cheat Milk — the cheat code for creators · <span data-t="gate_title">Réservé aux 18 ans et plus</span></footer>
 
 <div id="fiche" hidden><div class="feuille" id="feuille"></div></div>
-<div id="aide" hidden>✏️ Touche la note pour voter de 1 à 10 <button id="aideOk">OK</button></div>
+<div id="aide" hidden><span data-t="aide">✏️ Touche la note pour voter de 1 à 10</span> <button id="aideOk">OK</button></div>
 <div id="toast"></div>
 
+<script src="/js/langue.js"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V');
@@ -191,7 +195,7 @@ const grille = document.getElementById('grille');
 
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',2200); }
 function moyenne(f){ return f.nb_votes ? f.somme_notes / f.nb_votes : null; }
-function fmt(m){ return m.toFixed(1).replace('.', ','); }
+const t = CM.t, fmt = CM.nombre;
 function esc(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 function trier(liste){
@@ -208,10 +212,10 @@ function afficher(){
   const l = trier(fiches);
   if (!l.length){
     grille.innerHTML = tri === 'milkyway'
-      ? '<div class="vide"><b>Les premières stars Milky Way arrivent bientôt ⭐</b>Ce sont les créatrices signées de l\'agence Cheat Milk.</div>'
+      ? `<div class="vide"><b>${t('empty_mw_b')}</b>${t('empty_mw')}</div>`
       : fiches.length
-      ? '<div class="vide"><b>Pas encore de 10/10</b>Vote pour tes préférées dans « Tendance » !</div>'
-      : '<div class="vide"><b>Les premières stars arrivent très bientôt 🥛</b>Crée ton compte pour être prêt à voter.</div>';
+      ? `<div class="vide"><b>${t('empty_10_b')}</b>${t('empty_10')}</div>`
+      : `<div class="vide"><b>${t('empty_b')}</b>${t('empty')}</div>`;
     return;
   }
   grille.innerHTML = l.map(f => {
@@ -221,11 +225,11 @@ function afficher(){
       <span class="num">#${f.numero}</span>
       <div class="bas">
         <div class="nom"><span>${esc(f.nom_scene)}</span>${COCHE}${f.label ? BOUTEILLE : ''}</div>
-        <button class="note${m===null?' nv':''}" aria-label="Voter">${m===null ? 'Note-la' : fmt(m)} ${CRAYON}</button>
+        <button class="note${m===null?' nv':''}" aria-label="Voter">${m===null ? t('rate_it') : fmt(m)} ${CRAYON}</button>
       </div>
       <div class="vote">
         <button class="fermer" aria-label="Fermer">×</button>
-        <p>${mien ? 'Ta note : '+mien+' — change-la ?' : 'Ta note sur 10'}</p>
+        <p>${mien ? t('your_note_change',{n:mien}) : t('your_note10')}</p>
         <div class="chiffres">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
       </div>
     </article>`;
@@ -239,7 +243,7 @@ function afficher(){
 grille.addEventListener('click', async e => {
   const carte = e.target.closest('.carte'); if (!carte) return;
   if (e.target.closest('.note')){
-    if (!user){ toast('Crée ton compte gratuit pour voter 🥛'); setTimeout(()=>location.href='/compte/?retour=/',1200); return; }
+    if (!user){ toast(t('need_account')); setTimeout(()=>location.href='/compte/?retour=/',1200); return; }
     grille.querySelectorAll('.carte.ouvert').forEach(c => c !== carte && c.classList.remove('ouvert'));
     carte.classList.toggle('ouvert');
     cacherAide();
@@ -257,11 +261,11 @@ async function voter(id, n){
     const { error } = avant
       ? await sb.from('votes').update({ note:n }).eq('membre_id', user.id).eq('creatrice_id', id)
       : await sb.from('votes').insert({ membre_id:user.id, creatrice_id:id, note:n });
-    if (error){ toast('Oups, le vote n\'est pas passé. Réessaie.'); return; }
+    if (error){ toast(t('vote_err')); return; }
     mesVotes[id] = n;
     const { data } = await sb.from('creatrices').select('id,nb_votes,somme_notes').eq('id', id).single();
     if (data){ const f = fiches.find(x => x.id === id); Object.assign(f, data); }
-    toast(avant ? 'Note changée : '+n+'/10' : 'Merci ! Tu as mis '+n+'/10');
+    toast(t(avant ? 'note_changed' : 'thanks', {n}));
     afficher();
   }
 }
@@ -280,7 +284,7 @@ const RESEAUX = {
   mym: ['MYM', h => 'https://mym.fans/' + h],
   fansly: ['Fansly', h => 'https://fansly.com/' + h],
   fanvue: ['Fanvue', h => 'https://www.fanvue.com/' + h],
-  autre: ['Son lien', h => null]
+  autre: [t('other_link'), h => null]
 };
 const PAYANTS = ['onlyfans','mym','fansly','fanvue'];
 function lienSur(cle, v){
@@ -298,8 +302,8 @@ function ouvrirFiche(id){
     ${f.photo_url ? `<img class="grande" src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}">` : '<div class="grande"></div>'}
     <div class="corps">
       <h2>${esc(f.nom_scene)} ${COCHE}${f.label ? BOUTEILLE : ''}</h2>
-      <div class="meta">Star n°${f.numero}${f.label ? ' · ⭐ Milky Way' : ''}</div>
-      <div class="score"><b>${m===null ? '–' : fmt(m)}</b><span>${f.nb_votes} vote${f.nb_votes>1?'s':''}${mien ? '<br>Ta note : '+mien+'/10' : ''}</span><button class="voter">${mien ? 'Changer ma note' : 'Voter'}</button></div>
+      <div class="meta">${t('star_n',{n:f.numero})}${f.label ? ' · ⭐ Milky Way' : ''}</div>
+      <div class="score"><b>${m===null ? '–' : fmt(m)}</b><span>${t(f.nb_votes>1?'vote_n':'vote_1',{n:f.nb_votes})}${mien ? '<br>'+t('your_note',{n:mien}) : ''}</span><button class="voter">${mien ? t('change_note') : t('vote')}</button></div>
       <div class="chiffres" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
       ${f.bio ? `<p class="bio">${esc(f.bio)}</p>` : ''}
       ${liens ? `<div class="reseaux">${liens}</div>` : ''}
@@ -312,7 +316,7 @@ function fermerFiche(){ fiche.hidden = true; document.body.style.overflow = ''; 
 fiche.addEventListener('click', async e => {
   if (e.target === fiche || e.target.closest('.x')) return fermerFiche();
   if (e.target.closest('.voter')){
-    if (!user){ toast('Crée ton compte gratuit pour voter 🥛'); setTimeout(()=>location.href='/compte/?retour=/',1200); return; }
+    if (!user){ toast(t('need_account')); setTimeout(()=>location.href='/compte/?retour=/',1200); return; }
     feuille.querySelector('.chiffres').hidden = false; return;
   }
   const b = e.target.closest('.chiffres button');
@@ -332,7 +336,7 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
 });
 
 async function charger(){
-  grille.innerHTML = '<div class="vide"><b>Chargement…</b></div>';
+  grille.innerHTML = `<div class="vide"><b>${t('loading')}</b></div>`;
   const { data: s } = await sb.auth.getSession();
   user = s.session ? s.session.user : null;
   if (user){
@@ -344,7 +348,7 @@ async function charger(){
   const { data, error } = await sb.from('creatrices')
     .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens')
     .eq('statut','validee');
-  if (error){ grille.innerHTML = '<div class="vide"><b>Petit souci de chargement</b>Rafraîchis la page.</div>'; return; }
+  if (error){ grille.innerHTML = `<div class="vide"><b>${t('load_err_b')}</b>${t('load_err')}</div>`; return; }
   fiches = data || [];
   const stars = fiches.filter(f => f.label).sort((a,b) => a.numero - b.numero);
   if (stars.length){

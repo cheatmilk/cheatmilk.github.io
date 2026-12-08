@@ -41,6 +41,7 @@ a.btn{display:block;text-decoration:none;text-align:center}
 .eye svg{width:24px;height:24px}
 .code{letter-spacing:10px;text-align:center;font-family:'Fredoka',sans-serif;font-size:26px!important}
 .link{background:none;border:none;color:var(--navy);text-decoration:underline;font-weight:800;font-size:14px;margin-top:12px;cursor:pointer;width:100%}
+.langue select{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;padding:8px 12px;border:2px solid var(--navy);border-radius:999px;background:#fff;color:var(--navy);-webkit-appearance:none;appearance:none}
 footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:var(--navy);font-size:15px}
 </style>
 </head>
@@ -49,55 +50,58 @@ footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:va
 
 <div class="card" id="auth">
   <div class="tabs">
-    <button class="tab on" id="t-up" type="button">Inscription</button>
-    <button class="tab" id="t-in" type="button">Connexion</button>
+    <button class="tab on" id="t-up" type="button" data-t="signup">Inscription</button>
+    <button class="tab" id="t-in" type="button" data-t="login">Connexion</button>
   </div>
 
   <form id="f-up" novalidate>
-    <label for="pseudo">Ton pseudo</label>
-    <input type="text" id="pseudo" maxlength="20" autocomplete="username" placeholder="ex : milkboss">
-    <div class="hint" id="pseudo-hint">3 à 20 caractères : lettres, chiffres, _ ou .</div>
-    <label for="email">E-mail</label>
-    <input type="email" id="email" autocomplete="email" placeholder="toi@email.com">
-    <label for="pass">Mot de passe</label>
-    <div class="pw"><input type="password" id="pass" autocomplete="new-password" placeholder="6 caractères minimum"><button class="eye" type="button" aria-label="Afficher le mot de passe" data-for="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-    <label class="check"><input type="checkbox" id="adult"> J'ai 18 ans ou plus et j'accepte les règles de Cheat Milk</label>
-    <button class="btn" id="b-up" type="submit">Créer mon compte</button>
+    <label for="pseudo" data-t="pseudo_lbl">Ton pseudo</label>
+    <input type="text" id="pseudo" maxlength="20" autocomplete="username" placeholder="ex : milkboss" data-tp="pseudo_ph">
+    <div class="hint" id="pseudo-hint" data-t="pseudo_hint">3 à 20 caractères : lettres, chiffres, _ ou .</div>
+    <label for="email" data-t="email_lbl">E-mail</label>
+    <input type="email" id="email" autocomplete="email" placeholder="toi@email.com" data-tp="email_ph">
+    <label for="pass" data-t="pass_lbl">Mot de passe</label>
+    <div class="pw"><input type="password" id="pass" autocomplete="new-password" placeholder="6 caractères minimum" data-tp="pass_ph"><button class="eye" type="button" aria-label="Afficher le mot de passe" data-for="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <label class="check"><input type="checkbox" id="adult"> <span data-t="adult_chk">J'ai 18 ans ou plus et j'accepte les règles de Cheat Milk</span></label>
+    <button class="btn" id="b-up" type="submit" data-t="b_up">Créer mon compte</button>
   </form>
 
   <form id="f-in" class="hide" novalidate>
-    <label for="email2">Pseudo ou e-mail</label>
-    <input type="text" id="email2" autocomplete="username" autocapitalize="none" placeholder="ton pseudo">
-    <label for="pass2">Mot de passe</label>
+    <label for="email2" data-t="id_lbl">Pseudo ou e-mail</label>
+    <input type="text" id="email2" autocomplete="username" autocapitalize="none" placeholder="ton pseudo" data-tp="id_ph">
+    <label for="pass2" data-t="pass_lbl">Mot de passe</label>
     <div class="pw"><input type="password" id="pass2" autocomplete="current-password"><button class="eye" type="button" aria-label="Afficher le mot de passe" data-for="pass2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-    <button class="btn" id="b-in" type="submit">Me connecter</button>
+    <button class="btn" id="b-in" type="submit" data-t="b_in">Me connecter</button>
   </form>
   <form id="f-code" class="hide" novalidate>
-    <p style="font-weight:800;text-align:center">On t'a envoyé un code par e-mail 📩</p>
+    <p style="font-weight:800;text-align:center" data-t="code_sent">On t'a envoyé un code par e-mail 📩</p>
     <p class="small" style="text-align:center" id="code-mail"></p>
-    <label for="code">Code de confirmation</label>
+    <label for="code" data-t="code_lbl">Code de confirmation</label>
     <input type="text" id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="········">
-    <button class="btn" id="b-code" type="submit">Valider mon compte</button>
-    <button class="link" id="b-resend" type="button">Je n'ai rien reçu, renvoyer le code</button>
+    <button class="btn" id="b-code" type="submit" data-t="b_code">Valider mon compte</button>
+    <button class="link" id="b-resend" type="button" data-t="resend">Je n'ai rien reçu, renvoyer le code</button>
   </form>
   <div class="msg" id="msg"></div>
 </div>
 
 <div class="card welcome hide" id="me">
-  <h1>Bienvenue<br><span class="pseudo" id="me-pseudo"></span></h1>
+  <h1><span data-t="welcome">Bienvenue</span><br><span class="pseudo" id="me-pseudo"></span></h1>
   <div class="badge" id="me-num"></div>
   <p class="small" id="me-date"></p>
-  <a class="btn" href="/">Voir les créatrices et voter</a>
-  <a class="btn ghost" href="/creatrice/">Je suis créatrice : ma fiche</a>
+  <a class="btn" href="/" data-t="see_btn">Voir les créatrices et voter</a>
+  <a class="btn ghost" href="/creatrice/" data-t="creator_btn">Je suis créatrice : ma fiche</a>
   <a class="btn ghost hide" id="b-admin" href="/admin/">👑 Valider les fiches</a>
-  <button class="link" id="b-out" type="button">Se déconnecter</button>
+  <button class="link" id="b-out" type="button" data-t="logout">Se déconnecter</button>
 </div>
 
+<div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer>cheatmilk.com</footer>
 
+<script src="/js/langue.js"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V');
+const t = CM.t;
 const $ = id => document.getElementById(id);
 const msg = (t, ok) => { $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'ko'); };
 const PSEUDO_RE = /^[A-Za-z0-9_.]{3,20}$/;
@@ -114,7 +118,7 @@ function showCode(email){
   ['f-up','f-in'].forEach(id => $(id).classList.add('hide'));
   document.querySelector('.tabs').classList.add('hide');
   $('f-code').classList.remove('hide');
-  $('code-mail').textContent = 'Envoyé à ' + email + ' (regarde aussi dans les spams)';
+  $('code-mail').textContent = t('sent_to',{e:email});
   msg('');
 }
 
@@ -130,8 +134,8 @@ $('pseudo').addEventListener('input', () => {
   clearTimeout(timer); pseudoFree = null;
   const my = ++seq;
   const p = $('pseudo').value.trim(), h = $('pseudo-hint');
-  if (!PSEUDO_RE.test(p)) { h.textContent = '3 à 20 caractères : lettres, chiffres, _ ou .'; h.className = 'hint'; return; }
-  h.textContent = 'Vérification…'; h.className = 'hint';
+  if (!PSEUDO_RE.test(p)) { h.textContent = t('pseudo_hint'); h.className = 'hint'; return; }
+  h.textContent = t('checking'); h.className = 'hint';
   timer = setTimeout(async () => {
     let free = null;
     try {
@@ -141,7 +145,7 @@ $('pseudo').addEventListener('input', () => {
     if (my !== seq) return;
     pseudoFree = free;
     if (free === null) { h.textContent = ''; h.className = 'hint'; return; }
-    h.textContent = free ? '✓ Pseudo disponible' : '✗ Déjà pris, essaie un autre';
+    h.textContent = free ? t('pseudo_free') : t('pseudo_taken');
     h.className = 'hint ' + (free ? 'ok' : 'ko');
   }, 350);
 });
@@ -149,20 +153,20 @@ $('pseudo').addEventListener('input', () => {
 $('f-up').addEventListener('submit', async e => {
   e.preventDefault();
   const pseudo = $('pseudo').value.trim(), email = $('email').value.trim(), password = $('pass').value;
-  if (!PSEUDO_RE.test(pseudo)) return msg('Choisis un pseudo valide');
-  if (pseudoFree === false) return msg('Ce pseudo est déjà pris');
-  if (!email.includes('@')) return msg('Entre un e-mail valide');
-  if (password.length < 6) return msg('Mot de passe : 6 caractères minimum');
-  if (!$('adult').checked) return msg('Cheat Milk est réservé aux 18 ans et plus');
-  $('b-up').disabled = true; msg('Création…', true);
+  if (!PSEUDO_RE.test(pseudo)) return msg(t('e_pseudo'));
+  if (pseudoFree === false) return msg(t('e_taken'));
+  if (!email.includes('@')) return msg(t('e_email'));
+  if (password.length < 6) return msg(t('e_pass'));
+  if (!$('adult').checked) return msg(t('e_adult'));
+  $('b-up').disabled = true; msg(t('creating'), true);
   const { data, error } = await sb.auth.signUp({ email, password, options: { data: { pseudo }, emailRedirectTo: 'https://cheatmilk.com/compte/' } });
   $('b-up').disabled = false;
   if (error) {
     const m = (error.message || '').toLowerCase();
-    if (m.includes('database')) return msg('Ce pseudo vient d\'être pris, choisis-en un autre');
-    if (m.includes('registered')) return msg('Cet e-mail a déjà un compte, connecte-toi');
-    if (m.includes('rate')) return msg('Trop de tentatives, réessaie dans quelques minutes');
-    return msg('Oups : ' + error.message);
+    if (m.includes('database')) return msg(t('e_justtaken'));
+    if (m.includes('registered')) return msg(t('e_registered'));
+    if (m.includes('rate')) return msg(t('e_rate'));
+    return msg(t('e_oops') + error.message);
   }
   if (data.session) return render();
   showCode(email);
@@ -171,35 +175,35 @@ $('f-up').addEventListener('submit', async e => {
 $('f-in').addEventListener('submit', async e => {
   e.preventDefault();
   const identifiant = $('email2').value.trim(), password = $('pass2').value;
-  if (!identifiant || !password) return msg('Remplis ton pseudo (ou e-mail) et ton mot de passe');
-  $('b-in').disabled = true; msg('Connexion…', true);
+  if (!identifiant || !password) return msg(t('e_fill'));
+  $('b-in').disabled = true; msg(t('connecting'), true);
   const { data, error } = await sb.functions.invoke('connexion', { body: { identifiant, password } });
   $('b-in').disabled = false;
-  if (error || !data) return msg('Connexion impossible pour le moment, réessaie');
+  if (error || !data) return msg(t('e_conn'));
   if (data.error === 'non_confirme') {
-    if (identifiant.includes('@')) { showCode(identifiant); return msg('Valide d\'abord ton compte avec le code reçu par e-mail'); }
-    return msg('Valide d\'abord ton compte avec le code reçu par e-mail');
+    if (identifiant.includes('@')) { showCode(identifiant); return msg(t('e_confirm')); }
+    return msg(t('e_confirm'));
   }
-  if (data.error === 'trop') return msg('Trop de tentatives, réessaie dans quelques minutes');
-  if (data.error) return msg('Pseudo, e-mail ou mot de passe incorrect');
+  if (data.error === 'trop') return msg(t('e_rate'));
+  if (data.error) return msg(t('e_wrong'));
   const { error: e2 } = await sb.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
-  if (e2) return msg('Connexion impossible pour le moment, réessaie');
+  if (e2) return msg(t('e_conn'));
   partir();
 });
 
 $('f-code').addEventListener('submit', async e => {
   e.preventDefault();
   const token = $('code').value.replace(/\D/g, '');
-  if (token.length < 6) return msg('Entre le code reçu par e-mail');
-  $('b-code').disabled = true; msg('Vérification…', true);
+  if (token.length < 6) return msg(t('e_code'));
+  $('b-code').disabled = true; msg(t('checking'), true);
   const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: 'signup' });
   $('b-code').disabled = false;
-  if (error) return msg('Code incorrect ou expiré, vérifie ou demande un nouveau code');
+  if (error) return msg(t('e_code_bad'));
   partir();
 });
 $('b-resend').onclick = async () => {
   const { error } = await sb.auth.resend({ type: 'signup', email: pendingEmail, options: { emailRedirectTo: 'https://cheatmilk.com/compte/' } });
-  msg(error ? 'Attends un peu avant de redemander un code' : 'Nouveau code envoyé !', !error);
+  msg(error ? t('e_wait') : t('resent'), !error);
 };
 
 $('b-out').onclick = async () => { await sb.auth.signOut(); render(); };
@@ -215,9 +219,9 @@ async function render(){
   const { data: p } = await sb.from('profiles').select('pseudo, numero, created_at, role').eq('id', session.user.id).single();
   $('auth').classList.add('hide'); $('me').classList.remove('hide');
   $('me-pseudo').textContent = p ? '@' + p.pseudo : '';
-  $('me-num').textContent = p ? 'Membre n°' + p.numero : '';
+  $('me-num').textContent = p ? t('member_n',{n:p.numero}) : '';
   $('b-admin').classList.toggle('hide', !(p && p.role === 'admin'));
-  $('me-date').textContent = p ? 'Inscrit le ' + new Date(p.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  $('me-date').textContent = p ? t('joined',{d:CM.date(p.created_at)}) : '';
 }
 sb.auth.onAuthStateChange(() => { setTimeout(render, 0); });
 render();

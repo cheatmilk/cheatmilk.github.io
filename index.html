@@ -270,10 +270,19 @@ async function voter(id, n){
 const RESEAUX = {
   instagram: ['Instagram', h => 'https://instagram.com/' + h],
   tiktok: ['TikTok', h => 'https://www.tiktok.com/@' + h],
+  snapchat: ['Snapchat', h => 'https://www.snapchat.com/add/' + h],
   x: ['X', h => 'https://x.com/' + h],
+  telegram: ['Telegram', h => 'https://t.me/' + h],
+  youtube: ['YouTube', h => 'https://www.youtube.com/@' + h],
+  twitch: ['Twitch', h => 'https://www.twitch.tv/' + h],
+  reddit: ['Reddit', h => 'https://www.reddit.com/user/' + h],
   onlyfans: ['OnlyFans', h => 'https://onlyfans.com/' + h],
-  mym: ['MYM', h => 'https://mym.fans/' + h]
+  mym: ['MYM', h => 'https://mym.fans/' + h],
+  fansly: ['Fansly', h => 'https://fansly.com/' + h],
+  fanvue: ['Fanvue', h => 'https://www.fanvue.com/' + h],
+  autre: ['Son lien', h => null]
 };
+const PAYANTS = ['onlyfans','mym','fansly','fanvue'];
 function lienSur(cle, v){
   v = String(v || '').trim(); if (!v) return null;
   if (/^https?:\/\//i.test(v)) return v;
@@ -284,7 +293,7 @@ const fiche = document.getElementById('fiche'), feuille = document.getElementByI
 function ouvrirFiche(id){
   const f = fiches.find(x => x.id === id); if (!f) return;
   const m = moyenne(f), mien = mesVotes[f.id];
-  const liens = Object.keys(RESEAUX).map(k => { const u = lienSur(k, (f.liens||{})[k]); return u ? `<a class="${k==='onlyfans'||k==='mym'?'fan':''}" href="${esc(u)}" target="_blank" rel="noopener nofollow">${RESEAUX[k][0]}</a>` : ''; }).join('');
+  const liens = Object.keys(RESEAUX).map(k => { const u = lienSur(k, (f.liens||{})[k]); return u ? `<a class="${PAYANTS.includes(k)?'fan':''}" href="${esc(u)}" target="_blank" rel="noopener nofollow">${RESEAUX[k][0]}</a>` : ''; }).join('');
   feuille.innerHTML = `<button class="x" aria-label="Fermer">×</button>
     ${f.photo_url ? `<img class="grande" src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}">` : '<div class="grande"></div>'}
     <div class="corps">

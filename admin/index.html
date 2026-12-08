@@ -30,6 +30,15 @@ h1{font-family:'Fredoka',sans-serif;font-size:22px}
 .ok{background:#2fbf71;color:#fff}.non{background:#fff;color:#d6245f}.att{background:var(--cream);color:var(--navy)}
 .vide{text-align:center;background:#fff;border:3px dashed var(--blue);border-radius:18px;padding:26px 16px;font-weight:800}
 a.retour{color:var(--navy);font-weight:800}
+.nouvelle{max-width:700px;margin:0 auto 14px}
+.nouvelle>button{width:100%;font-family:'Fredoka',sans-serif;font-weight:700;font-size:16px;padding:10px;border-radius:14px;border:2px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.nf{background:#fff;border:3px solid var(--navy);border-radius:18px;padding:14px;margin-top:10px}
+.nf label{display:block;font-weight:800;font-size:14px;margin:10px 0 4px}
+.nf input[type=text],.nf textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--navy);border-radius:10px}
+.nf .ck{display:flex;gap:8px;align-items:flex-start;font-weight:700;font-size:14px;margin-top:12px}
+.nf .ck input{width:20px;height:20px;flex:0 0 auto}
+.nf .go{width:100%;margin-top:12px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;padding:11px;border:none;border-radius:12px;background:var(--pink);color:#fff;cursor:pointer}
+.hide{display:none!important}
 </style>
 </head>
 <body>
@@ -38,6 +47,23 @@ a.retour{color:var(--navy);font-weight:800}
   <button class="tab on" data-s="en_attente">⏳ En attente</button>
   <button class="tab" data-s="validee">✅ En ligne</button>
   <button class="tab" data-s="refusee">❌ Refusées</button>
+</div>
+<div class="nouvelle hide" id="nouvelle">
+  <button type="button" id="ouvrirNF">➕ Créer une fiche moi-même</button>
+  <form class="nf hide" id="nf">
+    <label>Nom de scène</label><input type="text" id="nfNom" maxlength="30">
+    <label>Photo</label><input type="file" id="nfPhoto" accept="image/jpeg,image/png,image/webp">
+    <label>Présentation (facultatif)</label><textarea id="nfBio" maxlength="300" rows="3"></textarea>
+    <label>Instagram / TikTok / X / OnlyFans / MYM (facultatif)</label>
+    <input type="text" data-l="instagram" placeholder="Instagram">
+    <input type="text" data-l="tiktok" placeholder="TikTok" style="margin-top:6px">
+    <input type="text" data-l="x" placeholder="X" style="margin-top:6px">
+    <input type="text" data-l="onlyfans" placeholder="OnlyFans" style="margin-top:6px">
+    <input type="text" data-l="mym" placeholder="MYM" style="margin-top:6px">
+    <label class="ck"><input type="checkbox" id="nfAge"> J'ai vérifié qu'elle a 18 ans ou plus.</label>
+    <label class="ck"><input type="checkbox" id="nfAccord"> Elle est d'accord pour apparaître sur Cheat Milk avec cette photo et être notée par les membres.</label>
+    <button class="go" type="submit" id="nfGo">Mettre sa fiche en ligne</button>
+  </form>
 </div>
 <main id="liste"><div class="vide">Chargement…</div></main>
 
@@ -54,6 +80,7 @@ async function charger(){
   if (!session){ liste.innerHTML = '<div class="vide">Connecte-toi d\'abord : <a class="retour" href="/compte/?retour=/admin/">Mon compte</a></div>'; return; }
   const { data: p } = await sb.from('profiles').select('role').eq('id', session.user.id).single();
   if (!p || p.role !== 'admin'){ liste.innerHTML = '<div class="vide">Page réservée à l\'administrateur.</div>'; return; }
+  document.getElementById('nouvelle').classList.remove('hide');
   liste.innerHTML = '<div class="vide">Chargement…</div>';
   const { data: fiches, error } = await sb.from('creatrices').select('*').eq('statut', statut).order('created_at', { ascending: false });
   if (error){ liste.innerHTML = '<div class="vide">Erreur de chargement, rafraîchis.</div>'; return; }
@@ -65,6 +92,7 @@ async function charger(){
   }
   const papiers = {};
   await Promise.all((fiches||[]).map(async f => {
+    if (!f.user_id) return;
     const { data: l } = await sb.storage.from('verifications').list(f.user_id);
     const noms = (l||[]).map(x => x.name).filter(n => /^(recto|verso|selfie)\.jpg$/.test(n));
     if (!noms.length) return;
@@ -83,7 +111,7 @@ async function charger(){
       ${f.photo_url ? `<a href="${esc(f.photo_url)}" target="_blank" rel="noopener"><img src="${esc(f.photo_url)}" alt=""></a>` : '<img alt="">'}
       <div class="d">
         <h2>${esc(f.nom_scene)} <span style="font-size:14px">#${f.numero}</span>${f.label ? ' ⭐' : ''}</h2>
-        <p>📧 ${esc(mails[f.id] || '—')}</p>
+        <p>📧 ${f.user_id ? esc(mails[f.id] || '—') : 'Fiche créée par toi'}</p>
         <p>Envoyée le ${new Date(f.created_at).toLocaleDateString('fr-FR')}</p>
         ${f.bio ? `<p>${esc(f.bio)}</p>` : ''}
         <div class="liens">${L}</div>
@@ -113,7 +141,7 @@ liste.addEventListener('click', async e => {
   if (a === 'validee') champs.verifiee_le = new Date().toISOString();
   const { data: f, error } = await sb.from('creatrices').update(champs).eq('id', id).select('user_id').single();
   if (error){ alert('Erreur, réessaie'); b.disabled = false; return; }
-  if (a === 'validee'){
+  if (a === 'validee' && f.user_id){
     // Papiers vérifiés : on les supprime tout de suite
     await sb.storage.from('verifications').remove(['recto','verso','selfie'].map(n => f.user_id + '/' + n + '.jpg'));
   }
@@ -123,6 +151,41 @@ liste.addEventListener('click', async e => {
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
   statut = t.dataset.s; charger();
+});
+function reduire(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const r = Math.min(1, 1200 / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+      c.width = Math.round(img.width*r); c.height = Math.round(img.height*r); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); c.toBlob(b => b ? res(b) : rej(new Error('photo')), 'image/jpeg', 0.85); };
+    img.onerror = () => rej(new Error('photo')); img.src = url;
+  });
+}
+document.getElementById('ouvrirNF').onclick = () => document.getElementById('nf').classList.toggle('hide');
+document.getElementById('nf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const $ = id => document.getElementById(id);
+  const nom = $('nfNom').value.trim(), f = $('nfPhoto').files[0];
+  if (nom.length < 2) return alert('Nom de scène trop court');
+  if (!f) return alert('Ajoute une photo');
+  if (!$('nfAge').checked || !$('nfAccord').checked) return alert('Coche les deux cases : âge vérifié et accord de la créatrice');
+  $('nfGo').disabled = true; $('nfGo').textContent = 'Envoi…';
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const blob = await reduire(f);
+    const chemin = session.user.id + '/fiche-' + Date.now() + '.jpg';
+    const { error: eUp } = await sb.storage.from('photos-creatrices').upload(chemin, blob, { contentType: 'image/jpeg' });
+    if (eUp) throw eUp;
+    const photo_url = sb.storage.from('photos-creatrices').getPublicUrl(chemin).data.publicUrl;
+    const liens = {}; document.querySelectorAll('#nf [data-l]').forEach(i => { const v = i.value.trim(); if (v) liens[i.dataset.l] = v.slice(0,200); });
+    const { data: c, error } = await sb.from('creatrices').insert({ user_id: null, nom_scene: nom, bio: $('nfBio').value.trim() || null, photo_url, liens }).select('id').single();
+    if (error) throw error;
+    const { error: e2 } = await sb.from('creatrices').update({ statut: 'validee', verifiee_le: new Date().toISOString() }).eq('id', c.id);
+    if (e2) throw e2;
+    $('nf').reset(); $('nf').classList.add('hide'); alert('Fiche en ligne ! 🥛');
+    document.querySelector('.tab[data-s="validee"]').click();
+  } catch(err){ alert('Erreur, réessaie'); }
+  $('nfGo').disabled = false; $('nfGo').textContent = 'Mettre sa fiche en ligne';
 });
 charger();
 </script>

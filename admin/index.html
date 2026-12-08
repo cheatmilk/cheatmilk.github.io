@@ -136,6 +136,7 @@ liste.addEventListener('click', async e => {
   if (bl){
     const on = bl.dataset.label === '1';
     if (on && !confirm('Elle a signé le contrat d\'agence et a sa photo avec le vrai maillot ?')) return;
+    if (!on && !confirm('Retirer cette fille de Milky Way ?')) return;
     bl.disabled = true;
     const { error } = await sb.from('creatrices').update({ label: on }).eq('id', bl.closest('.f').dataset.id);
     if (error){ alert('Erreur, réessaie'); bl.disabled = false; return; }

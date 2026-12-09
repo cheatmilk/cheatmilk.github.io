@@ -172,7 +172,10 @@ clan_joined:["You support {c}! 🔥", "Tu soutiens {c} ! 🔥", "¡Apoyas a {c}!
 clan_need:["Create your free account to join a clan 🥛", "Crée ton compte gratuit pour rejoindre un clan 🥛", "Crea tu cuenta gratis para unirte a un clan 🥛", "Crie sua conta grátis para entrar num clã 🥛", "Erstelle dein kostenloses Konto, um einem Clan beizutreten 🥛", "Crea il tuo account gratuito per entrare in un clan 🥛", "أنشئ حسابك المجاني للانضمام إلى عشيرة 🥛", "Создай бесплатный аккаунт, чтобы вступить в клан 🥛", "Bir klana katılmak için ücretsiz hesabını oluştur 🥛", "無料アカウントを作成してクランに参加しよう 🥛"],
 clan_mine:["your clan", "ton clan", "tu clan", "seu clã", "dein Clan", "il tuo clan", "عشيرتك", "твой клан", "klanın", "あなたのクラン"],
 cr_clan:["Your clan", "Ton clan", "Tu clan", "Seu clã", "Dein Clan", "Il tuo clan", "عشيرتك", "Твой клан", "Klanın", "あなたのクラン"],
-cr_clan_hint:["Pick the one that suits you best. Every point you get makes your whole clan climb.", "Choisis celui qui te ressemble le plus. Chaque point que tu reçois fait monter tout ton clan.", "Elige el que más se te parezca. Cada punto que recibes hace subir a todo tu clan.", "Escolha o que mais combina com você. Cada ponto que você recebe faz todo o seu clã subir.", "Wähl den, der am besten zu dir passt. Jeder Punkt, den du bekommst, bringt deinen ganzen Clan nach oben.", "Scegli quello che ti somiglia di più. Ogni punto che ricevi fa salire tutto il tuo clan.", "اختاري العشيرة الأقرب إليكِ. كل نقطة تحصلين عليها ترفع عشيرتك كلها.", "Выбери тот, что подходит тебе больше всего. Каждый твой балл поднимает весь клан.", "Sana en çok benzeyeni seç. Aldığın her puan tüm klanını yükseltir.", "自分に一番合うクランを選ぼう。あなたが得たポイントでクラン全体が上がります。"]
+cr_clan_hint:["Pick the one that suits you best. Every point you get makes your whole clan climb.", "Choisis celui qui te ressemble le plus. Chaque point que tu reçois fait monter tout ton clan.", "Elige el que más se te parezca. Cada punto que recibes hace subir a todo tu clan.", "Escolha o que mais combina com você. Cada ponto que você recebe faz todo o seu clã subir.", "Wähl den, der am besten zu dir passt. Jeder Punkt, den du bekommst, bringt deinen ganzen Clan nach oben.", "Scegli quello che ti somiglia di più. Ogni punto che ricevi fa salire tutto il tuo clan.", "اختاري العشيرة الأقرب إليكِ. كل نقطة تحصلين عليها ترفع عشيرتك كلها.", "Выбери тот, что подходит тебе больше всего. Каждый твой балл поднимает весь клан.", "Sana en çok benzeyeni seç. Aldığın her puan tüm klanını yükseltir.", "自分に一番合うクランを選ぼう。あなたが得たポイントでクラン全体が上がります。"],
+cl_nature:["Natural", "Nature", "Natural", "Natural", "Natur", "Naturale", "طبيعية", "Натуральная", "Doğal", "ナチュラル"],
+cl_cerise:["Cherry", "Cerise", "Cereza", "Cereja", "Kirsche", "Ciliegia", "كرز", "Вишня", "Kiraz", "チェリー"],
+cl_peche:["Peach", "Pêche", "Melocotón", "Pêssego", "Pfirsich", "Pesca", "خوخ", "Персик", "Şeftali", "ピーチ"]
 };
 
 function detecter(){
@@ -210,9 +213,9 @@ function appliquer(){
 }
 // Les 3 clans (noms de marque, non traduits)
 const CLANS = {
-  nature:    { nom:'Nature',    emoji:'🔵', devise:'Angel Face', couleur:'#2f7fe0' },
-  framboise: { nom:'Framboise', emoji:'🍓', devise:'Front Row',  couleur:'#ff4f8b' },
-  banana:    { nom:'Banana',    emoji:'🍌', devise:'Back Row',   couleur:'#f2b705' }
+  nature:    { nom:t('cl_nature'), emoji:'🔵', devise:'Angel Face', couleur:'#2f7fe0' },
+  framboise: { nom:t('cl_cerise'), emoji:'🍒', devise:'Front Row',  couleur:'#e0245e' },
+  banana:    { nom:t('cl_peche'),  emoji:'🍑', devise:'Back Row',   couleur:'#ff9a52' }
 };
 window.CM = { LANG, t, nombre, date, appliquer, CLANS };
 appliquer();

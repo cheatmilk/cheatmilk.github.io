@@ -61,19 +61,16 @@ header img{height:46px}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 
 /* Guerre des clans */
-#guerre{max-width:1100px;margin:20px auto 0;padding:0 16px}
-.g-tete{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.g-tete b{font-family:'Fredoka',sans-serif;font-size:18px}
-.g-tete span{font-size:12px;font-weight:700;opacity:.7}
-.g-clans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
-.g-clan{position:relative;border:3px solid var(--c);border-radius:16px;background:#fff;padding:12px 4px 7px;text-align:center;font-family:'Fredoka',sans-serif;color:var(--navy);box-shadow:0 3px 0 var(--c)}
+#guerre{max-width:1100px;margin:12px auto 0;padding:0 16px}
+.g-tete{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.g-tete b{font-family:'Fredoka',sans-serif;font-size:15px}
+.g-tete span{font-size:11px;font-weight:700;opacity:.65;text-align:right}
+.g-clans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:5px}
+.g-clan{position:relative;border:2px solid var(--c);border-radius:12px;background:#fff;padding:5px 4px;text-align:center;font-family:'Fredoka',sans-serif;color:var(--navy);line-height:1.1}
 .g-clan.mien{background:var(--c);color:#fff}
-.g-clan .e{font-size:20px;line-height:1}
-.g-clan .n{font-weight:700;font-size:15px;line-height:1.1}
-.g-clan .d{font-family:'Nunito',sans-serif;font-weight:800;font-size:10px;opacity:.75;text-transform:uppercase;letter-spacing:.5px}
-.g-clan .p{font-weight:700;font-size:20px;line-height:1.1;margin-top:2px}
-.g-clan .f{font-family:'Nunito',sans-serif;font-weight:700;font-size:11px;opacity:.8}
-.g-clan .cr{position:absolute;top:-17px;font-size:17px!important;left:50%;transform:translateX(-50%);font-size:20px}
+.g-clan .l1{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-clan .l2{font-family:'Nunito',sans-serif;font-weight:800;font-size:10px;opacity:.75;white-space:nowrap}
+.g-clan .cr{position:absolute;top:-11px;right:-4px;font-size:15px}
 .carte.cl{border-color:var(--c);box-shadow:0 4px 0 var(--c)}
 .pastille{z-index:2;position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:15px}
 
@@ -81,15 +78,17 @@ header img{height:46px}
 .bouteille{flex:0 0 auto;width:15px;height:20px}
 .mw-sous{max-width:1100px;margin:-4px auto 10px;padding:0 16px;font-size:14px;font-weight:800;color:var(--blue)}
 .mw-sous[hidden]{display:none}
-#vitrine{max-width:1100px;margin:14px auto 0;padding:0 16px}
+#vitrine{max-width:1100px;margin:12px auto 0;padding:0 16px}
 #vitrine[hidden]{display:none}
-#vitrine h2{font-family:'Fredoka',sans-serif;font-size:20px}
+#vitrine h2{font-family:'Fredoka',sans-serif;font-size:15px}
 #vitrine h2 span{color:var(--pink)}
-#vitrine p{font-size:13px;font-weight:700;color:var(--blue);margin-bottom:8px}
-.rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
-.rail a{flex:0 0 120px;scroll-snap-align:start;text-decoration:none;position:relative;border-radius:14px;overflow:hidden;border:3px solid var(--navy);aspect-ratio:3/4;background:var(--cream)}
-.rail img{width:100%;height:100%;object-fit:cover}
-.rail b{position:absolute;left:0;right:0;bottom:0;padding:18px 6px 5px;color:#fff;font-size:13px;background:linear-gradient(transparent,rgba(18,58,107,.8));display:flex;gap:3px;align-items:center}
+#vitrine h2 small{font-family:'Nunito',sans-serif;font-size:11px;font-weight:700;color:var(--blue);margin-left:4px}
+.rail{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 4px}
+.rail a{flex:0 0 66px;text-decoration:none;text-align:center;color:var(--navy)}
+.rail .rond{display:block;width:62px;height:62px;border-radius:50%;padding:2px;background:linear-gradient(135deg,var(--pink),var(--blue));margin:0 auto}
+.rail img,.rail .rond i{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid #fff;background:var(--cream)}
+.rail b{display:flex;justify-content:center;align-items:center;gap:2px;font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden}
+.rail b .bouteille{width:9px;height:12px}
 
 /* Fiche détaillée */
 #fiche{position:fixed;inset:0;z-index:40;background:rgba(18,58,107,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -168,8 +167,7 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
 </section>
 
 <section id="vitrine" hidden>
-  <h2>⭐ <span>Milky Way</span></h2>
-  <p data-t="mw_sub">Les stars signées de l'agence Cheat Milk</p>
+  <h2>⭐ <span>Milky Way</span><small data-t="mw_sub">Les stars signées de l'agence Cheat Milk</small></h2>
   <div class="rail" id="rail"></div>
 </section>
 
@@ -362,8 +360,7 @@ function afficherClans(){
   document.getElementById('gClans').innerHTML = ordre.map((k,i) => { const C = CM.CLANS[k];
     return `<button class="g-clan${monClan===k?' mien':''}" data-clan="${k}" style="--c:${C.couleur}">
       ${i===0 && pts[k]>0 ? '<span class="cr">👑</span>' : ''}
-      <div class="e">${C.emoji}</div><div class="n">${C.nom}</div><div class="d">${C.devise}</div>
-      <div class="p">${pts[k]} pts</div><div class="f">${monClan===k ? t('clan_mine') : (fans[k]||0)+' fans'}</div></button>`; }).join('');
+      <div class="l1">${C.emoji} ${C.nom} · ${pts[k]}</div><div class="l2">${C.devise} · ${monClan===k ? t('clan_mine') : (fans[k]||0)+' fans'}</div></button>`; }).join('');
 }
 document.getElementById('gClans').addEventListener('click', async e => {
   const b = e.target.closest('[data-clan]'); if (!b) return;
@@ -404,7 +401,7 @@ async function charger(){
   fiches = data || [];
   const stars = fiches.filter(f => f.label).sort((a,b) => a.numero - b.numero);
   if (stars.length){
-    document.getElementById('rail').innerHTML = stars.map(f => `<a href="#" data-mw="${f.id}">${f.photo_url ? `<img src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}" loading="lazy">` : ''}<b>${esc(f.nom_scene)} ${BOUTEILLE}</b></a>`).join('');
+    document.getElementById('rail').innerHTML = stars.map(f => `<a href="#" data-mw="${f.id}"><span class="rond">${f.photo_url ? `<img src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}" loading="lazy">` : '<i></i>'}</span><b>${esc(f.nom_scene.split(' ')[0])}${BOUTEILLE}</b></a>`).join('');
     document.getElementById('vitrine').hidden = false;
   }
   afficher();

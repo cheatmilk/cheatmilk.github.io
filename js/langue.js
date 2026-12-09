@@ -165,7 +165,14 @@ ag_s2:["We verify your profile and get in touch with you.", "On vérifie ton pro
 ag_s3:["You sign the agency contract if it suits you.", "Tu signes le contrat d'agence si ça te va.", "Firmas el contrato de agencia si te conviene.", "Você assina o contrato da agência se quiser.", "Du unterschreibst den Agenturvertrag, wenn er dir passt.", "Firmi il contratto d'agenzia se ti va bene.", "توقّعين عقد الوكالة إذا ناسبك.", "Подписываешь договор с агентством, если всё устраивает.", "Uygun gelirse ajans sözleşmesini imzalarsın.", "納得できたらエージェンシー契約にサイン。"],
 ag_s4:["You join Milky Way and we launch your promo.", "Tu entres dans Milky Way et on lance ta promo.", "Entras en Milky Way y lanzamos tu promoción.", "Você entra na Milky Way e lançamos sua divulgação.", "Du kommst zu Milky Way und wir starten deine Promo.", "Entri in Milky Way e lanciamo la tua promo.", "تنضمين إلى Milky Way ونطلق الترويج لكِ.", "Ты попадаешь в Milky Way, и мы запускаем продвижение.", "Milky Way'e katılırsın ve tanıtımını başlatırız.", "Milky Wayに参加して、プロモーション開始。"],
 ag_cta:["I'm in", "Je me lance", "Me apunto", "Bora começar", "Ich bin dabei", "Ci sto", "أنا مستعدة", "Я в деле", "Ben varım", "はじめる"],
-ag_you:["🥛 You","🥛 Toi","🥛 Tú","🥛 Você","🥛 Du","🥛 Tu","🥛 أنتِ","🥛 Ты","🥛 Sen","🥛 あなた"]
+ag_you:["🥛 You","🥛 Toi","🥛 Tú","🥛 Você","🥛 Du","🥛 Tu","🥛 أنتِ","🥛 Ты","🥛 Sen","🥛 あなた"],
+clan_title:["🏆 Clan war", "🏆 Guerre des clans", "🏆 Guerra de clanes", "🏆 Guerra dos clãs", "🏆 Clan-Krieg", "🏆 Guerra dei clan", "🏆 حرب العشائر", "🏆 Война кланов", "🏆 Klan savaşı", "🏆 クラン対抗戦"],
+clan_hint:["Tap a clan to support it", "Touche un clan pour le soutenir", "Toca un clan para apoyarlo", "Toque num clã para apoiá-lo", "Tippe auf einen Clan, um ihn zu unterstützen", "Tocca un clan per sostenerlo", "اضغط على عشيرة لدعمها", "Нажми на клан, чтобы поддержать его", "Desteklemek için bir klana dokun", "クランをタップして応援"],
+clan_joined:["You support {c}! 🔥", "Tu soutiens {c} ! 🔥", "¡Apoyas a {c}! 🔥", "Você apoia {c}! 🔥", "Du unterstützt {c}! 🔥", "Sostieni {c}! 🔥", "أنت تدعم {c}! 🔥", "Ты поддерживаешь {c}! 🔥", "{c} klanını destekliyorsun! 🔥", "{c}を応援中！🔥"],
+clan_need:["Create your free account to join a clan 🥛", "Crée ton compte gratuit pour rejoindre un clan 🥛", "Crea tu cuenta gratis para unirte a un clan 🥛", "Crie sua conta grátis para entrar num clã 🥛", "Erstelle dein kostenloses Konto, um einem Clan beizutreten 🥛", "Crea il tuo account gratuito per entrare in un clan 🥛", "أنشئ حسابك المجاني للانضمام إلى عشيرة 🥛", "Создай бесплатный аккаунт, чтобы вступить в клан 🥛", "Bir klana katılmak için ücretsiz hesabını oluştur 🥛", "無料アカウントを作成してクランに参加しよう 🥛"],
+clan_mine:["your clan", "ton clan", "tu clan", "seu clã", "dein Clan", "il tuo clan", "عشيرتك", "твой клан", "klanın", "あなたのクラン"],
+cr_clan:["Your clan", "Ton clan", "Tu clan", "Seu clã", "Dein Clan", "Il tuo clan", "عشيرتك", "Твой клан", "Klanın", "あなたのクラン"],
+cr_clan_hint:["Pick the one that suits you best. Every point you get makes your whole clan climb.", "Choisis celui qui te ressemble le plus. Chaque point que tu reçois fait monter tout ton clan.", "Elige el que más se te parezca. Cada punto que recibes hace subir a todo tu clan.", "Escolha o que mais combina com você. Cada ponto que você recebe faz todo o seu clã subir.", "Wähl den, der am besten zu dir passt. Jeder Punkt, den du bekommst, bringt deinen ganzen Clan nach oben.", "Scegli quello che ti somiglia di più. Ogni punto che ricevi fa salire tutto il tuo clan.", "اختاري العشيرة الأقرب إليكِ. كل نقطة تحصلين عليها ترفع عشيرتك كلها.", "Выбери тот, что подходит тебе больше всего. Каждый твой балл поднимает весь клан.", "Sana en çok benzeyeni seç. Aldığın her puan tüm klanını yükseltir.", "自分に一番合うクランを選ぼう。あなたが得たポイントでクラン全体が上がります。"]
 };
 
 function detecter(){
@@ -201,6 +208,12 @@ function appliquer(){
     el.replaceChildren(s);
   });
 }
-window.CM = { LANG, t, nombre, date, appliquer };
+// Les 3 clans (noms de marque, non traduits)
+const CLANS = {
+  nature:    { nom:'Nature',    emoji:'🔵', devise:'Angel Face', couleur:'#2f7fe0' },
+  framboise: { nom:'Framboise', emoji:'🍓', devise:'Front Row',  couleur:'#ff4f8b' },
+  banana:    { nom:'Banana',    emoji:'🍌', devise:'Back Row',   couleur:'#f2b705' }
+};
+window.CM = { LANG, t, nombre, date, appliquer, CLANS };
 appliquer();
 })();

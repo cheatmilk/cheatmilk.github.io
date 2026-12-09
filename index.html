@@ -60,6 +60,23 @@ header img{height:46px}
 .pulse{animation:pulse 1.4s ease-in-out 3}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
 
+/* Guerre des clans */
+#guerre{max-width:1100px;margin:20px auto 0;padding:0 16px}
+.g-tete{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.g-tete b{font-family:'Fredoka',sans-serif;font-size:18px}
+.g-tete span{font-size:12px;font-weight:700;opacity:.7}
+.g-clans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.g-clan{position:relative;border:3px solid var(--c);border-radius:16px;background:#fff;padding:12px 4px 7px;text-align:center;font-family:'Fredoka',sans-serif;color:var(--navy);box-shadow:0 3px 0 var(--c)}
+.g-clan.mien{background:var(--c);color:#fff}
+.g-clan .e{font-size:20px;line-height:1}
+.g-clan .n{font-weight:700;font-size:15px;line-height:1.1}
+.g-clan .d{font-family:'Nunito',sans-serif;font-weight:800;font-size:10px;opacity:.75;text-transform:uppercase;letter-spacing:.5px}
+.g-clan .p{font-weight:700;font-size:20px;line-height:1.1;margin-top:2px}
+.g-clan .f{font-family:'Nunito',sans-serif;font-weight:700;font-size:11px;opacity:.8}
+.g-clan .cr{position:absolute;top:-17px;font-size:17px!important;left:50%;transform:translateX(-50%);font-size:20px}
+.carte.cl{border-color:var(--c);box-shadow:0 4px 0 var(--c)}
+.pastille{z-index:2;position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:15px}
+
 /* Milky Way */
 .bouteille{flex:0 0 auto;width:15px;height:20px}
 .mw-sous{max-width:1100px;margin:-4px auto 10px;padding:0 16px;font-size:14px;font-weight:800;color:var(--blue)}
@@ -145,6 +162,11 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
   <p data-t="intro_p">Touche la note d'une créatrice pour voter.</p>
 </div>
 
+<section id="guerre">
+  <div class="g-tete"><b data-t="clan_title">🏆 Guerre des clans</b><span data-t="clan_hint">Touche un clan pour le soutenir</span></div>
+  <div class="g-clans" id="gClans"></div>
+</section>
+
 <section id="vitrine" hidden>
   <h2>⭐ <span>Milky Way</span></h2>
   <p data-t="mw_sub">Les stars signées de l'agence Cheat Milk</p>
@@ -191,7 +213,7 @@ const COCHE = '<svg class="coche" viewBox="0 0 24 24" aria-label="Vérifiée"><c
 const BOUTEILLE = '<svg class="bouteille" viewBox="0 0 30 40" aria-label="Star Milky Way"><rect x="9" y="1" width="12" height="7" rx="2" fill="#ff4f8b" stroke="#2f7fe0" stroke-width="2"/><path d="M10 8h10v4l5 6v16a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V18l5-6z" fill="#fff" stroke="#2f7fe0" stroke-width="2.5"/><path d="M6.5 22h17v12a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 34z" fill="#fbefc8"/></svg>';
 const CRAYON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 
-let fiches = [], mesVotes = {}, user = null, tri = 'tendance';
+let fiches = [], mesVotes = {}, user = null, tri = 'tendance', monClan = null, fans = {};
 const grille = document.getElementById('grille');
 
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',2200); }
@@ -221,7 +243,9 @@ function afficher(){
   }
   grille.innerHTML = l.map(f => {
     const m = moyenne(f), mien = mesVotes[f.id];
-    return `<article class="carte" data-id="${f.id}">
+    const C = CM.CLANS[f.clan];
+    return `<article class="carte${C?' cl':''}" data-id="${f.id}"${C?` style="--c:${C.couleur}"`:''}>
+      ${C ? `<span class="pastille" title="${C.nom}">${C.emoji}</span>` : ''}
       ${f.photo_url ? `<img class="photo" src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}" loading="lazy">` : '<img class="photo" alt="">'}
       <span class="num">#${f.numero}</span>
       <div class="bas">
@@ -267,7 +291,7 @@ async function voter(id, n){
     const { data } = await sb.from('creatrices').select('id,nb_votes,somme_notes').eq('id', id).single();
     if (data){ const f = fiches.find(x => x.id === id); Object.assign(f, data); }
     toast(t(avant ? 'note_changed' : 'thanks', {n}));
-    afficher();
+    afficher(); afficherClans();
   }
 }
 
@@ -303,7 +327,7 @@ function ouvrirFiche(id){
     ${f.photo_url ? `<img class="grande" src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}">` : '<div class="grande"></div>'}
     <div class="corps">
       <h2>${esc(f.nom_scene)} ${COCHE}${f.label ? BOUTEILLE : ''}</h2>
-      <div class="meta">${t('star_n',{n:f.numero})}${f.label ? ' · ⭐ Milky Way' : ''}</div>
+      <div class="meta">${t('star_n',{n:f.numero})}${f.label ? ' · ⭐ Milky Way' : ''}${CM.CLANS[f.clan] ? ' · '+CM.CLANS[f.clan].emoji+' '+CM.CLANS[f.clan].nom : ''}</div>
       <div class="score"><b>${m===null ? '–' : fmt(m)}</b><span>${t(f.nb_votes>1?'vote_n':'vote_1',{n:f.nb_votes})}${mien ? '<br>'+t('your_note',{n:mien}) : ''}</span><button class="voter">${mien ? t('change_note') : t('vote')}</button></div>
       <div class="chiffres" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
       ${f.bio ? `<p class="bio">${esc(f.bio)}</p>` : ''}
@@ -324,6 +348,32 @@ fiche.addEventListener('click', async e => {
   if (b){ await voter(feuille.dataset.id, +b.dataset.n); ouvrirFiche(feuille.dataset.id); }
 });
 
+// ---- Guerre des clans : points = total des notes reçues par les filles du clan ----
+async function chargerFans(){
+  fans = {};
+  const { data } = await sb.rpc('clans_supporters');
+  (data||[]).forEach(x => fans[x.clan] = Number(x.n));
+  afficherClans();
+}
+function afficherClans(){
+  const pts = {}; Object.keys(CM.CLANS).forEach(k => pts[k] = 0);
+  fiches.forEach(f => { if (pts[f.clan] !== undefined) pts[f.clan] += f.somme_notes || 0; });
+  const ordre = Object.keys(CM.CLANS).sort((a,b) => pts[b] - pts[a]);
+  document.getElementById('gClans').innerHTML = ordre.map((k,i) => { const C = CM.CLANS[k];
+    return `<button class="g-clan${monClan===k?' mien':''}" data-clan="${k}" style="--c:${C.couleur}">
+      ${i===0 && pts[k]>0 ? '<span class="cr">👑</span>' : ''}
+      <div class="e">${C.emoji}</div><div class="n">${C.nom}</div><div class="d">${C.devise}</div>
+      <div class="p">${pts[k]} pts</div><div class="f">${monClan===k ? t('clan_mine') : (fans[k]||0)+' fans'}</div></button>`; }).join('');
+}
+document.getElementById('gClans').addEventListener('click', async e => {
+  const b = e.target.closest('[data-clan]'); if (!b) return;
+  if (!user){ toast(t('clan_need')); setTimeout(()=>location.href='/compte/?retour=/',1400); return; }
+  const k = b.dataset.clan; if (k === monClan) return;
+  const { error } = await sb.from('profiles').update({ clan:k }).eq('id', user.id);
+  if (error){ toast(t('vote_err')); return; }
+  monClan = k; toast(t('clan_joined',{c:CM.CLANS[k].nom})); chargerFans();
+});
+
 function cacherAide(){ store.set('cmAide','1'); document.getElementById('aide').hidden = true; }
 document.getElementById('aideOk').onclick = cacherAide;
 document.getElementById('rail').addEventListener('click', e => {
@@ -341,13 +391,14 @@ async function charger(){
   const { data: s } = await sb.auth.getSession();
   user = s.session ? s.session.user : null;
   if (user){
-    const { data: p } = await sb.from('profiles').select('pseudo').eq('id', user.id).single();
+    const { data: p } = await sb.from('profiles').select('pseudo,clan').eq('id', user.id).single();
+    if (p) monClan = p.clan;
     if (p) document.getElementById('moncompte').textContent = '@' + p.pseudo;
     const { data: v } = await sb.from('votes').select('creatrice_id,note').eq('membre_id', user.id);
     (v||[]).forEach(x => mesVotes[x.creatrice_id] = x.note);
   }
   const { data, error } = await sb.from('creatrices')
-    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens')
+    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan')
     .eq('statut','validee');
   if (error){ grille.innerHTML = `<div class="vide"><b>${t('load_err_b')}</b>${t('load_err')}</div>`; return; }
   fiches = data || [];
@@ -357,6 +408,7 @@ async function charger(){
     document.getElementById('vitrine').hidden = false;
   }
   afficher();
+  chargerFans();
   const h = location.hash.match(/^#star-(\d+)$/);
   if (h){ const f = fiches.find(x => x.numero === +h[1]); if (f) ouvrirFiche(f.id); }
 }

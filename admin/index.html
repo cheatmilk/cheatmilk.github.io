@@ -125,7 +125,7 @@ async function charger(){
         <div class="liens">${L}</div>
         <p>${f.verifiee_le ? '🔵 Identité vérifiée le ' + new Date(f.verifiee_le).toLocaleDateString('fr-FR')
           : (papiers[f.id] ? '🔒 Papiers : ' + papiers[f.id].map(d => `<a href="${esc(d.url)}" target="_blank" rel="noopener" style="color:#2f7fe0;font-weight:800">${esc(d.nom)}</a>`).join(' · ') : '⚠️ Aucun papier d\'identité reçu')}</p>
-        <p>Clan : <select data-clan>${[['','—'],['nature','🔵 Nature'],['framboise','🍒 Cerise'],['banana','🍑 Pêche'],['myrtille','🫐 Myrtille (pieds)']].map(([v,n]) => `<option value="${v}"${(f.clan||'')===v?' selected':''}>${n}</option>`).join('')}</select></p>
+        <p>Clan : <select data-clan>${[['','—'],['nature','🔵 Nature'],['framboise','🍒 Cerise'],['banana','🍑 Pêche'],['myrtille','🍇 Raisin (pieds)']].map(([v,n]) => `<option value="${v}"${(f.clan||'')===v?' selected':''}>${n}</option>`).join('')}</select></p>
         <div class="actions">${boutons}</div>
       </div>
     </article>`;

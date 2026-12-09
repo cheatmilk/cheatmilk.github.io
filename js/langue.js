@@ -105,7 +105,7 @@ st_unlocks:["Unlocks", "Déblocages", "Desbloqueos", "Desbloqueios", "Freischalt
 st_earn:["Earnings", "Gains", "Ganancias", "Ganhos", "Einnahmen", "Guadagni", "الأرباح", "Доход", "Kazançlar", "収益"],
 st_soon:["Coming soon", "Bientôt dispo", "Muy pronto", "Em breve", "Bald verfügbar", "Presto disponibile", "قريبًا", "Скоро", "Yakında", "近日公開"],
 st_wait:["Your stats will show up here as soon as your profile is online.", "Tes stats apparaîtront ici dès que ta fiche sera en ligne.", "Tus estadísticas aparecerán aquí en cuanto tu perfil esté en línea.", "Suas estatísticas aparecerão aqui assim que seu perfil estiver no ar.", "Deine Statistiken erscheinen hier, sobald dein Profil online ist.", "Le tue statistiche appariranno qui appena il profilo sarà online.", "ستظهر إحصائياتك هنا بمجرد نشر ملفك.", "Статистика появится здесь, как только анкета будет опубликована.", "Profilin yayına girdiği anda istatistiklerin burada görünecek.", "プロフィールが公開されると、ここに統計が表示されます。"],
-cl_myrtille:["Blueberry", "Myrtille", "Arándano", "Mirtilo", "Heidelbeere", "Mirtillo", "توت أزرق", "Черника", "Yaban mersini", "ブルーベリー"],
+cl_myrtille:["Grape", "Raisin", "Uva", "Uva", "Traube", "Uva", "عنب", "Виноград", "Üzüm", "ぶどう"],
 cm_title:["💬 Comments", "💬 Commentaires", "💬 Comentarios", "💬 Comentários", "💬 Kommentare", "💬 Commenti", "💬 التعليقات", "💬 Комментарии", "💬 Yorumlar", "💬 コメント"],
 cm_ph:["Write a nice comment…", "Écris un gentil commentaire…", "Escribe un comentario amable…", "Escreva um comentário legal…", "Schreib einen netten Kommentar…", "Scrivi un commento gentile…", "اكتب تعليقًا لطيفًا…", "Напиши приятный комментарий…", "Güzel bir yorum yaz…", "優しいコメントを書いてね…"],
 cm_send:["Send", "Envoyer", "Enviar", "Enviar", "Senden", "Invia", "إرسال", "Отправить", "Gönder", "送信"],
@@ -245,7 +245,7 @@ const CLANS = {
   nature:    { nom:t('cl_nature'), emoji:'🔵', devise:'Angel Face', couleur:'#2f7fe0' },
   framboise: { nom:t('cl_cerise'), emoji:'🍒', devise:'Front Row',  couleur:'#e0245e' },
   banana:    { nom:t('cl_peche'),  emoji:'🍑', devise:'Back Row',   couleur:'#ff9a52' },
-  myrtille:  { nom:t('cl_myrtille'), emoji:'🫐', devise:'Sole Mates', couleur:'#8b5cf6' }
+  myrtille:  { nom:t('cl_myrtille'), emoji:'🍇', devise:'Tiptoe', couleur:'#8b5cf6' }
 };
 window.CM = { LANG, t, nombre, date, appliquer, CLANS };
 appliquer();

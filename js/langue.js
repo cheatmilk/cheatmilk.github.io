@@ -105,6 +105,16 @@ st_unlocks:["Unlocks", "Déblocages", "Desbloqueos", "Desbloqueios", "Freischalt
 st_earn:["Earnings", "Gains", "Ganancias", "Ganhos", "Einnahmen", "Guadagni", "الأرباح", "Доход", "Kazançlar", "収益"],
 st_soon:["Coming soon", "Bientôt dispo", "Muy pronto", "Em breve", "Bald verfügbar", "Presto disponibile", "قريبًا", "Скоро", "Yakında", "近日公開"],
 st_wait:["Your stats will show up here as soon as your profile is online.", "Tes stats apparaîtront ici dès que ta fiche sera en ligne.", "Tus estadísticas aparecerán aquí en cuanto tu perfil esté en línea.", "Suas estatísticas aparecerão aqui assim que seu perfil estiver no ar.", "Deine Statistiken erscheinen hier, sobald dein Profil online ist.", "Le tue statistiche appariranno qui appena il profilo sarà online.", "ستظهر إحصائياتك هنا بمجرد نشر ملفك.", "Статистика появится здесь, как только анкета будет опубликована.", "Profilin yayına girdiği anda istatistiklerin burada görünecek.", "プロフィールが公開されると、ここに統計が表示されます。"],
+cl_myrtille:["Blueberry", "Myrtille", "Arándano", "Mirtilo", "Heidelbeere", "Mirtillo", "توت أزرق", "Черника", "Yaban mersini", "ブルーベリー"],
+cm_title:["💬 Comments", "💬 Commentaires", "💬 Comentarios", "💬 Comentários", "💬 Kommentare", "💬 Commenti", "💬 التعليقات", "💬 Комментарии", "💬 Yorumlar", "💬 コメント"],
+cm_ph:["Write a nice comment…", "Écris un gentil commentaire…", "Escribe un comentario amable…", "Escreva um comentário legal…", "Schreib einen netten Kommentar…", "Scrivi un commento gentile…", "اكتب تعليقًا لطيفًا…", "Напиши приятный комментарий…", "Güzel bir yorum yaz…", "優しいコメントを書いてね…"],
+cm_send:["Send", "Envoyer", "Enviar", "Enviar", "Senden", "Invia", "إرسال", "Отправить", "Gönder", "送信"],
+cm_none:["No comments yet. Be the first!", "Pas encore de commentaire. Sois le premier !", "Aún no hay comentarios. ¡Sé el primero!", "Ainda sem comentários. Seja o primeiro!", "Noch keine Kommentare. Sei der Erste!", "Ancora nessun commento. Sii il primo!", "لا تعليقات بعد. كن الأول!", "Комментариев пока нет. Будь первым!", "Henüz yorum yok. İlk sen ol!", "まだコメントはありません。最初のコメントをどうぞ！"],
+cm_need:["Create an account to comment", "Crée un compte pour commenter", "Crea una cuenta para comentar", "Crie uma conta para comentar", "Erstelle ein Konto, um zu kommentieren", "Crea un account per commentare", "أنشئ حسابًا للتعليق", "Создай аккаунт, чтобы комментировать", "Yorum yapmak için hesap oluştur", "コメントするにはアカウントを作成してね"],
+cm_del_q:["Delete this comment?", "Supprimer ce commentaire ?", "¿Eliminar este comentario?", "Excluir este comentário?", "Diesen Kommentar löschen?", "Eliminare questo commento?", "حذف هذا التعليق؟", "Удалить этот комментарий?", "Bu yorum silinsin mi?", "このコメントを削除しますか？"],
+cm_deleted:["Comment deleted", "Commentaire supprimé", "Comentario eliminado", "Comentário excluído", "Kommentar gelöscht", "Commento eliminato", "تم حذف التعليق", "Комментарий удалён", "Yorum silindi", "コメントを削除しました"],
+cm_err:["Couldn't send it, try again", "Envoi impossible, réessaie", "No se pudo enviar, inténtalo de nuevo", "Não foi possível enviar, tente de novo", "Senden fehlgeschlagen, versuch es nochmal", "Invio non riuscito, riprova", "تعذّر الإرسال، حاول مرة أخرى", "Не удалось отправить, попробуй ещё раз", "Gönderilemedi, tekrar dene", "送信できませんでした。もう一度お試しください"],
+cm_slow:["Slow down a little 🙂", "Doucement, attends un peu 🙂", "Despacio, espera un poco 🙂", "Calma, espere um pouco 🙂", "Langsam, warte kurz 🙂", "Piano, aspetta un attimo 🙂", "على مهلك، انتظر قليلًا 🙂", "Помедленнее, подожди немного 🙂", "Yavaş, biraz bekle 🙂", "少し待ってね 🙂"],
 e_captcha:["Anti-robot check didn't pass, wait a second and try again","La vérification anti-robot n'est pas passée, attends une seconde et réessaie","La verificación anti-bot no pasó, espera un segundo e inténtalo de nuevo","A verificação anti-robô não passou, espere um segundo e tente de novo","Die Anti-Bot-Prüfung hat nicht geklappt, warte kurz und versuch es nochmal","Il controllo anti-robot non è passato, aspetta un secondo e riprova","لم ينجح التحقق من أنك لست روبوتًا، انتظر ثانية وحاول مرة أخرى","Проверка на робота не пройдена, подожди секунду и попробуй ещё раз","Robot kontrolü geçilemedi, bir saniye bekle ve tekrar dene","ロボット確認が完了しませんでした。少し待ってからもう一度お試しください"],
 e_wait:["Wait a bit before asking for a new code","Attends un peu avant de redemander un code","Espera un poco antes de pedir otro código","Espere um pouco antes de pedir outro código","Warte kurz, bevor du einen neuen Code anforderst","Aspetta un po' prima di richiedere un codice","انتظر قليلًا قبل طلب رمز جديد","Подожди немного, прежде чем запрашивать новый код","Yeni kod istemeden önce biraz bekle","新しいコードをリクエストする前に少し待ってください"],
 resent:["New code sent!","Nouveau code envoyé !","¡Nuevo código enviado!","Novo código enviado!","Neuer Code gesendet!","Nuovo codice inviato!","تم إرسال رمز جديد!","Новый код отправлен!","Yeni kod gönderildi!","新しいコードを送信しました！"],
@@ -230,11 +240,12 @@ function appliquer(){
     el.replaceChildren(s);
   });
 }
-// Les 3 clans (noms de marque, non traduits)
+// Les 4 clans (devises en anglais, noms traduits)
 const CLANS = {
   nature:    { nom:t('cl_nature'), emoji:'🔵', devise:'Angel Face', couleur:'#2f7fe0' },
   framboise: { nom:t('cl_cerise'), emoji:'🍒', devise:'Front Row',  couleur:'#e0245e' },
-  banana:    { nom:t('cl_peche'),  emoji:'🍑', devise:'Back Row',   couleur:'#ff9a52' }
+  banana:    { nom:t('cl_peche'),  emoji:'🍑', devise:'Back Row',   couleur:'#ff9a52' },
+  myrtille:  { nom:t('cl_myrtille'), emoji:'🫐', devise:'Sole Mates', couleur:'#8b5cf6' }
 };
 window.CM = { LANG, t, nombre, date, appliquer, CLANS };
 appliquer();

@@ -65,7 +65,8 @@ header img{height:46px}
 .g-tete{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .g-tete b{font-family:'Fredoka',sans-serif;font-size:15px}
 .g-tete span{font-size:11px;font-weight:700;opacity:.65;text-align:right}
-.g-clans{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:5px}
+.g-clans{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:5px}
+@media(min-width:700px){.g-clans{grid-template-columns:repeat(4,1fr)}}
 .g-clan{position:relative;border:2px solid var(--c);border-radius:12px;background:#fff;padding:5px 4px;text-align:center;font-family:'Fredoka',sans-serif;color:var(--navy);line-height:1.1}
 .g-clan.mien{background:var(--c);color:#fff}
 .g-clan .l1{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -98,6 +99,18 @@ header img{height:46px}
 .feuille .grande{width:100%;aspect-ratio:3/4;max-height:58vh;object-fit:cover;display:block;background:var(--cream)}
 .feuille .x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:2px solid var(--navy);background:#fff;font-size:22px;line-height:1;color:var(--navy);cursor:pointer}
 .feuille .corps{padding:14px 18px 26px}
+.coms{margin-top:18px;border-top:2px solid var(--bg,#e6f1ff);padding-top:12px}
+.coms h3{font-family:'Fredoka',sans-serif;font-size:18px;margin-bottom:8px}
+.com{background:#e6f1ff;border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:14px;position:relative}
+.com .qui{font-weight:800;font-size:12px;opacity:.85;margin-bottom:2px;padding-right:28px}
+.com .qui i{font-style:normal;font-weight:600;opacity:.7}
+.com p{white-space:pre-wrap;word-break:break-word}
+.com .suppr{position:absolute;top:4px;right:4px;border:none;background:none;font-size:16px;cursor:pointer;padding:4px}
+.com-vide{font-size:13px;opacity:.7;margin-bottom:8px}
+.ecrire{display:flex;gap:6px;margin-top:8px}
+.ecrire textarea{flex:1;font:inherit;font-size:16px;padding:9px 11px;border:2px solid #123a6b;border-radius:12px;resize:none;height:44px;color:#123a6b}
+.ecrire button{flex:0 0 auto;font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;padding:0 14px;border:none;border-radius:12px;background:#ff4f8b;color:#fff;cursor:pointer}
+.ecrire-lien{display:block;text-align:center;font-weight:800;font-size:14px;margin-top:6px;color:#ff4f8b}
 .feuille h2{font-family:'Fredoka',sans-serif;font-size:26px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .feuille h2 .coche{width:22px;height:22px}.feuille h2 .bouteille{width:20px;height:27px}
 .feuille .meta{font-weight:800;font-size:14px;color:var(--blue);margin-top:2px}
@@ -237,7 +250,7 @@ function esc(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 function trier(liste){
   const l = liste.slice();
   if (tri === 'nouvelles') return l.sort((a,b) => new Date(b.validated_at||0) - new Date(a.validated_at||0));
-  if (tri === 'pieds') return l.filter(f => f.pieds).sort((a,b) => new Date(b.validated_at||0) - new Date(a.validated_at||0));
+  if (tri === 'pieds') return l.filter(f => f.pieds || f.clan === 'myrtille').sort((a,b) => new Date(b.validated_at||0) - new Date(a.validated_at||0));
   if (tri === 'milkyway') return l.filter(f => f.label).sort((a,b) => a.numero - b.numero);
   if (tri === 'dix') return l.filter(f => f.nb_votes > 0).sort((a,b) => (moyenne(b)-moyenne(a)) || (b.nb_votes-a.nb_votes));
   // Tendance : moyenne pondérée par le nombre de votes (une note sur 1 vote ne passe pas devant 50 votes)
@@ -343,20 +356,59 @@ function ouvrirFiche(id){
     ${f.photo_url ? `<img class="grande" src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}">` : '<div class="grande"></div>'}
     <div class="corps">
       <h2>${esc(f.nom_scene)} ${COCHE}${f.label ? BOUTEILLE : ''}</h2>
-      <div class="meta">${t('star_n',{n:f.numero})}${f.label ? ' · ⭐ Milky Way' : ''}${CM.CLANS[f.clan] ? ' · '+CM.CLANS[f.clan].emoji+' '+CM.CLANS[f.clan].nom : ''}${f.pieds ? ' · 🦶' : ''}</div>
+      <div class="meta">${t('star_n',{n:f.numero})}${f.label ? ' · ⭐ Milky Way' : ''}${CM.CLANS[f.clan] ? ' · '+CM.CLANS[f.clan].emoji+' '+CM.CLANS[f.clan].nom : ''}${f.pieds && f.clan !== 'myrtille' ? ' · 🦶' : ''}</div>
       <div class="score"><b>${m===null ? '–' : fmt(m)}</b><span>${t(f.nb_votes>1?'vote_n':'vote_1',{n:f.nb_votes})}${mien ? '<br>'+t('your_note',{n:mien}) : ''}</span><button class="voter">${mien ? t('change_note') : t('vote')}</button></div>
       <div class="chiffres" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
       ${f.bio ? `<p class="bio">${esc(f.bio)}</p>` : ''}
       ${liens ? `<div class="reseaux">${liens}</div>` : ''}
+      <div class="coms"><h3>${t('cm_title')}</h3><div id="comListe"></div>
+        ${user ? `<form class="ecrire" id="comForm"><textarea id="comTexte" maxlength="300" placeholder="${esc(t('cm_ph'))}"></textarea><button type="submit">${t('cm_send')}</button></form>`
+               : `<a class="ecrire-lien" href="/compte/?retour=/">${t('cm_need')}</a>`}
+      </div>
     </div>`;
+  chargerComs(f.id);
   feuille.dataset.id = f.id;
   sb.rpc('vue_fiche', { c: f.id, v: visiteur() }).then(() => {}, () => {});
   fiche.hidden = false; document.body.style.overflow = 'hidden';
   if (location.hash !== '#star-' + f.numero) history.replaceState(null, '', '#star-' + f.numero);
 }
+// ---- Commentaires ----
+let maFicheId = null;
+async function chargerComs(id){
+  const liste = document.getElementById('comListe'); if (!liste) return;
+  const { data } = await sb.from('commentaires')
+    .select('id,texte,created_at,membre_id,profiles(pseudo,clan)')
+    .eq('creatrice_id', id).order('created_at', { ascending:false }).limit(50);
+  if (feuille.dataset.id !== id) return;
+  const coms = data || [];
+  const admin = document.body.dataset.admin === '1';
+  liste.innerHTML = coms.length ? coms.map(c => {
+    const p = c.profiles || {}, C = CM.CLANS[p.clan];
+    const peut = user && (c.membre_id === user.id || maFicheId === id || admin);
+    return `<div class="com"><div class="qui">@${esc(p.pseudo||'?')}${C ? ' '+C.emoji : ''} <i>· ${new Date(c.created_at).toLocaleDateString(CM.LANG,{day:'numeric',month:'short'})}</i></div><p>${esc(c.texte)}</p>${peut ? `<button class="suppr" data-com="${c.id}" aria-label="Supprimer">🗑️</button>` : ''}</div>`;
+  }).join('') : `<div class="com-vide">${t('cm_none')}</div>`;
+}
+feuille.addEventListener('submit', async e => {
+  if (e.target.id !== 'comForm') return;
+  e.preventDefault();
+  const id = feuille.dataset.id, ta = document.getElementById('comTexte'), texte = ta.value.trim();
+  if (!texte) return;
+  const b = e.target.querySelector('button'); b.disabled = true;
+  const { error } = await sb.from('commentaires').insert({ creatrice_id:id, membre_id:user.id, texte });
+  b.disabled = false;
+  if (error){ toast((error.message||'').includes('trop_de') ? t('cm_slow') : t('cm_err')); return; }
+  ta.value = ''; chargerComs(id);
+});
 function fermerFiche(){ fiche.hidden = true; document.body.style.overflow = ''; if (location.hash.startsWith('#star-')) history.replaceState(null, '', location.pathname); }
 fiche.addEventListener('click', async e => {
   if (e.target === fiche || e.target.closest('.x')) return fermerFiche();
+  const sup = e.target.closest('[data-com]');
+  if (sup){
+    if (!confirm(t('cm_del_q'))) return;
+    const { error } = await sb.from('commentaires').delete().eq('id', +sup.dataset.com);
+    if (error){ toast(t('cm_err')); return; }
+    toast(t('cm_deleted')); chargerComs(feuille.dataset.id); return;
+  }
   if (e.target.closest('.voter')){
     if (!user){ toast(t('need_account')); setTimeout(()=>location.href='/compte/?retour=/',1200); return; }
     feuille.querySelector('.chiffres').hidden = false; return;
@@ -411,8 +463,10 @@ async function charger(){
   const { data: s } = await sb.auth.getSession();
   user = s.session ? s.session.user : null;
   if (user){
-    const { data: p } = await sb.from('profiles').select('pseudo,clan,clan_change_le').eq('id', user.id).single();
-    if (p){ monClan = p.clan; clanChangeLe = p.clan_change_le; monPseudo = p.pseudo; majPseudo(); }
+    const { data: p } = await sb.from('profiles').select('pseudo,clan,clan_change_le,role').eq('id', user.id).single();
+    if (p){ monClan = p.clan; clanChangeLe = p.clan_change_le; monPseudo = p.pseudo; majPseudo(); if (p.role === 'admin') document.body.dataset.admin = '1'; }
+    const { data: mf } = await sb.from('creatrices').select('id').eq('user_id', user.id).maybeSingle();
+    maFicheId = mf ? mf.id : null;
     const { data: v } = await sb.from('votes').select('creatrice_id,note').eq('membre_id', user.id);
     (v||[]).forEach(x => mesVotes[x.creatrice_id] = x.note);
   }

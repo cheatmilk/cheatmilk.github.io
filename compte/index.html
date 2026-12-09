@@ -81,6 +81,7 @@ footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:va
     <button class="btn" id="b-code" type="submit" data-t="b_code">Valider mon compte</button>
     <button class="link" id="b-resend" type="button" data-t="resend">Je n'ai rien reçu, renvoyer le code</button>
   </form>
+  <div id="cf" style="margin-top:14px;min-height:0"></div>
   <div class="msg" id="msg"></div>
 </div>
 
@@ -106,6 +107,18 @@ const $ = id => document.getElementById(id);
 const msg = (t, ok) => { $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'ko'); };
 const PSEUDO_RE = /^[A-Za-z0-9_.]{3,20}$/;
 let pendingEmail = '';
+// Anti-robot Cloudflare Turnstile
+let cfToken = null, cfWaiters = [];
+window.onTurnstileLoad = () => {
+  turnstile.render('#cf', { sitekey: '0x4AAAAAAGnl5F6AZXUAhX9q', theme: 'light', size: 'flexible',
+    callback: tok => { cfToken = tok; cfWaiters.splice(0).forEach(f => f(tok)); },
+    'expired-callback': () => { cfToken = null; }, 'error-callback': () => { cfToken = null; } });
+};
+function captcha(){
+  if (cfToken) return Promise.resolve(cfToken);
+  return new Promise(res => { cfWaiters.push(res); setTimeout(() => res(null), 15000); });
+}
+function captchaUsed(){ cfToken = null; try { turnstile.reset('#cf'); } catch (_) {} }
 document.querySelectorAll('.eye').forEach(b => b.onclick = () => {
   const i = $(b.dataset.for); const show = i.type === 'password';
   i.type = show ? 'text' : 'password';
@@ -159,10 +172,14 @@ $('f-up').addEventListener('submit', async e => {
   if (password.length < 6) return msg(t('e_pass'));
   if (!$('adult').checked) return msg(t('e_adult'));
   $('b-up').disabled = true; msg(t('creating'), true);
-  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { pseudo }, emailRedirectTo: 'https://cheatmilk.com/compte/' } });
+  const captchaToken = await captcha();
+  if (!captchaToken) { $('b-up').disabled = false; return msg(t('e_captcha')); }
+  const { data, error } = await sb.auth.signUp({ email, password, options: { data: { pseudo }, emailRedirectTo: 'https://cheatmilk.com/compte/', captchaToken } });
+  captchaUsed();
   $('b-up').disabled = false;
   if (error) {
     const m = (error.message || '').toLowerCase();
+    if (m.includes('captcha')) return msg(t('e_captcha'));
     if (m.includes('database')) return msg(t('e_justtaken'));
     if (m.includes('registered')) return msg(t('e_registered'));
     if (m.includes('rate')) return msg(t('e_rate'));
@@ -177,9 +194,13 @@ $('f-in').addEventListener('submit', async e => {
   const identifiant = $('email2').value.trim(), password = $('pass2').value;
   if (!identifiant || !password) return msg(t('e_fill'));
   $('b-in').disabled = true; msg(t('connecting'), true);
-  const { data, error } = await sb.functions.invoke('connexion', { body: { identifiant, password } });
+  const captchaToken = await captcha();
+  if (!captchaToken) { $('b-in').disabled = false; return msg(t('e_captcha')); }
+  const { data, error } = await sb.functions.invoke('connexion', { body: { identifiant, password, captchaToken } });
+  captchaUsed();
   $('b-in').disabled = false;
   if (error || !data) return msg(t('e_conn'));
+  if (data.error === 'captcha') return msg(t('e_captcha'));
   if (data.error === 'non_confirme') {
     if (identifiant.includes('@')) { showCode(identifiant); return msg(t('e_confirm')); }
     return msg(t('e_confirm'));
@@ -202,7 +223,10 @@ $('f-code').addEventListener('submit', async e => {
   partir();
 });
 $('b-resend').onclick = async () => {
-  const { error } = await sb.auth.resend({ type: 'signup', email: pendingEmail, options: { emailRedirectTo: 'https://cheatmilk.com/compte/' } });
+  const captchaToken = await captcha();
+  if (!captchaToken) return msg(t('e_captcha'));
+  const { error } = await sb.auth.resend({ type: 'signup', email: pendingEmail, options: { emailRedirectTo: 'https://cheatmilk.com/compte/', captchaToken } });
+  captchaUsed();
   msg(error ? t('e_wait') : t('resent'), !error);
 };
 
@@ -226,5 +250,6 @@ async function render(){
 sb.auth.onAuthStateChange(() => { setTimeout(render, 0); });
 render();
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>
 </body>
 </html>

@@ -53,6 +53,19 @@ footer a{color:var(--navy)}
 .clans button{font-family:'Fredoka',sans-serif;font-weight:700;font-size:15px;line-height:1.15;padding:10px 4px;border-radius:14px;border:3px solid var(--c);background:#fff;color:var(--navy);cursor:pointer}
 .clans button small{display:block;font-family:'Nunito',sans-serif;font-size:10px;font-weight:800;text-transform:uppercase;opacity:.75}
 .clans button.on{background:var(--c);color:#fff}
+#stats{margin-bottom:16px}
+.st-h{font-family:'Fredoka',sans-serif;font-size:20px;margin-bottom:10px}
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tuile{background:var(--bg);border-radius:14px;padding:10px 6px;text-align:center}
+.tuile b{display:block;font-family:'Fredoka',sans-serif;font-size:24px;color:var(--navy)}
+.tuile span{font-size:11px;font-weight:800;opacity:.8;line-height:1.2;display:block}
+.tuile.bientot{background:#fff;border:2px dashed var(--blue)}
+.tuile.bientot b{font-size:15px;color:var(--blue);padding:5px 0}
+.graph{margin-top:12px;background:var(--bg);border-radius:14px;padding:10px 10px 6px}
+.graph small{font-weight:800;font-size:12px;opacity:.8}
+.graph svg{width:100%;height:110px;display:block;margin-top:4px}
+.graph .axe{display:flex;justify-content:space-between;font-size:10px;font-weight:700;opacity:.6}
+.tuiles.deux{grid-template-columns:1fr 1fr;margin-top:8px}
 </style>
 </head>
 <body>
@@ -68,6 +81,22 @@ footer a{color:var(--navy)}
   <a class="btn ghost" href="/compte/?retour=/creatrice/" data-t="cr_have">J'ai déjà un compte</a>
 </div>
 
+<div class="card hide" id="stats">
+  <h2 class="st-h" data-t="st_title">📊 Mes stats</h2>
+  <p class="sous hide" id="st-attente" data-t="st_wait">Tes stats apparaîtront ici dès que ta fiche sera en ligne.</p>
+  <div id="st-corps">
+    <div class="tuiles">
+      <div class="tuile"><b id="st-v">0</b><span data-t="st_views">Visites de ta fiche (30 j)</span></div>
+      <div class="tuile"><b id="st-m">–</b><span data-t="st_avg">Note moyenne</span></div>
+      <div class="tuile"><b id="st-n">0</b><span data-t="st_votes">Notes reçues</span></div>
+    </div>
+    <div class="graph"><small data-t="st_chart">Visites par jour</small><svg id="st-g" viewBox="0 0 300 100" preserveAspectRatio="none"></svg><div class="axe"><span id="st-d1"></span><span id="st-d2"></span></div></div>
+    <div class="tuiles deux">
+      <div class="tuile bientot"><b data-t="st_soon">Bientôt dispo</b><span data-t="st_unlocks">Déblocages</span></div>
+      <div class="tuile bientot"><b data-t="st_soon">Bientôt dispo</b><span data-t="st_earn">Gains</span></div>
+    </div>
+  </div>
+</div>
 <div class="card hide" id="fiche">
   <h1 id="titre" data-th="cr_t_new">Crée ta <span>fiche</span></h1>
   <div class="statut hide" id="statut"></div>
@@ -88,6 +117,8 @@ footer a{color:var(--navy)}
     <label data-t="cr_clan">Ton clan</label>
     <div class="clans" id="clans"></div>
     <div class="hint" data-t="cr_clan_hint">Choisis celui qui te ressemble le plus.</div>
+    <label class="check"><input type="checkbox" id="pieds"> <span data-t="cr_feet">🦶 Je propose aussi des photos de pieds</span></label>
+    <div class="hint" data-t="cr_feet_hint">Tu apparaîtras aussi dans l'onglet 🦶 Pieds. Ton clan ne change pas.</div>
 
     <label for="bio"><span data-t="cr_bio">Ta présentation</span> <span style="font-weight:500" data-t="opt">(facultatif)</span></label>
     <textarea id="bio" maxlength="300" placeholder="Quelques mots sur toi…" data-tp="cr_bio_ph"></textarea>
@@ -145,7 +176,29 @@ dessinerClans();
 $('clans').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; clan = b.dataset.k; dessinerClans(); };
 
 function msg(t, ok){ $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'ko'); }
-function montrer(id){ ['chargement','invite','fiche'].forEach(x => $(x).classList.toggle('hide', x !== id)); }
+function montrer(id){ ['chargement','invite','fiche'].forEach(x => $(x).classList.toggle('hide', x !== id)); if (id !== 'fiche') $('stats').classList.add('hide'); }
+// ---- Stats de la créatrice ----
+async function chargerStats(){
+  $('stats').classList.remove('hide');
+  const enLigne = fiche.statut === 'validee';
+  $('st-attente').classList.toggle('hide', enLigne);
+  $('st-corps').classList.toggle('hide', !enLigne);
+  if (!enLigne) return;
+  $('st-m').textContent = fiche.nb_votes ? CM.nombre(fiche.somme_notes / fiche.nb_votes) : '–';
+  $('st-n').textContent = fiche.nb_votes || 0;
+  const { data } = await sb.rpc('stats_fiche', { jours: 30 });
+  const j = data || [];
+  if (!j.length) return;
+  const total = j.reduce((a, x) => a + Number(x.vues), 0);
+  $('st-v').textContent = total;
+  const max = Math.max(1, ...j.map(x => Number(x.vues)));
+  const pas = 300 / Math.max(1, j.length - 1);
+  const pts = j.map((x, i) => [i * pas, 96 - (Number(x.vues) / max) * 88]);
+  const ligne = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  $('st-g').innerHTML = `<path d="${ligne} L300 100 L0 100 Z" fill="#ff4f8b" opacity=".18"/><path d="${ligne}" fill="none" stroke="#ff4f8b" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  const court = d => new Date(d).toLocaleDateString(CM.LANG, { day:'numeric', month:'short' });
+  $('st-d1').textContent = court(j[0].jour); $('st-d2').textContent = court(j[j.length - 1].jour);
+}
 
 // Réduit la photo (max 1200 px) pour un site rapide
 function reduire(file, max = 1200, q = 0.85){
@@ -213,7 +266,7 @@ $('form').addEventListener('submit', async e => {
     if (eUp){ $('envoyer').disabled = false; return msg(t('cr_e_photoup')); }
     photo_url = sb.storage.from('photos-creatrices').getPublicUrl(chemin).data.publicUrl;
   }
-  const champs = { nom_scene: nom, bio: $('bio').value.trim() || null, photo_url, liens, clan };
+  const champs = { nom_scene: nom, bio: $('bio').value.trim() || null, photo_url, liens, clan, pieds: $('pieds').checked };
   const { error } = fiche
     ? await sb.from('creatrices').update(champs).eq('id', fiche.id)
     : await sb.from('creatrices').insert({ ...champs, user_id: user.id });
@@ -228,6 +281,7 @@ function remplir(){
   $('titre').innerHTML = t('cr_t_edit');
   $('nom').value = fiche.nom_scene || '';
   clan = fiche.clan || null; dessinerClans();
+  $('pieds').checked = !!fiche.pieds;
   $('bio').value = fiche.bio || ''; $('bio-n').textContent = $('bio').value.length;
   if (fiche.photo_url){ $('apercu').style.backgroundImage = 'url(' + fiche.photo_url + ')'; $('apercu').textContent = ''; }
   document.querySelectorAll('[data-l]').forEach(i => i.value = (fiche.liens || {})[i.dataset.l] || '');
@@ -249,6 +303,7 @@ async function charger(){
   $('verif-etat').textContent = fiche && fiche.verifiee_le ? t('cr_verified') : (docsDeja ? t('cr_docs_ok') : '');
   if (fiche) remplir();
   montrer('fiche');
+  if (fiche) chargerStats();
 }
 charger();
 </script>

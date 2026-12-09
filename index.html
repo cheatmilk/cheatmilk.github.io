@@ -176,6 +176,7 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
   <button class="tab" data-tri="milkyway">⭐ Milky Way</button>
   <button class="tab" data-tri="dix" data-t="tab_10">💯 Les 10/10</button>
   <button class="tab" data-tri="nouvelles" data-t="tab_new">✨ Nouvelles</button>
+  <button class="tab" data-tri="pieds" data-t="tab_feet">🦶 Pieds</button>
 </div>
 
 <p class="mw-sous" id="mwSous" hidden><span data-t="mw_sub">Les stars signées de l'agence Cheat Milk</span> 🥛</p>
@@ -211,7 +212,21 @@ const COCHE = '<svg class="coche" viewBox="0 0 24 24" aria-label="Vérifiée"><c
 const BOUTEILLE = '<svg class="bouteille" viewBox="0 0 30 40" aria-label="Star Milky Way"><rect x="9" y="1" width="12" height="7" rx="2" fill="#ff4f8b" stroke="#2f7fe0" stroke-width="2"/><path d="M10 8h10v4l5 6v16a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V18l5-6z" fill="#fff" stroke="#2f7fe0" stroke-width="2.5"/><path d="M6.5 22h17v12a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 34z" fill="#fbefc8"/></svg>';
 const CRAYON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 
-let fiches = [], mesVotes = {}, user = null, tri = 'tendance', monClan = null, fans = {};
+let fiches = [], mesVotes = {}, user = null, tri = 'tendance', monClan = null, clanChangeLe = null, monPseudo = '', fans = {};
+// Identifiant anonyme du visiteur (pour compter 1 visite par personne et par jour)
+function visiteur(){
+  let v = store.get('cmVis');
+  if (!v || !/^[A-Za-z0-9-]{8,64}$/.test(v)){
+    v = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+    store.set('cmVis', v);
+  }
+  return v;
+}
+function majPseudo(){
+  if (!monPseudo) return;
+  const C = CM.CLANS[monClan];
+  document.getElementById('moncompte').textContent = '@' + monPseudo + (C ? ' ' + C.emoji : '');
+}
 const grille = document.getElementById('grille');
 
 function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>el.style.display='none',2200); }
@@ -222,6 +237,7 @@ function esc(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 function trier(liste){
   const l = liste.slice();
   if (tri === 'nouvelles') return l.sort((a,b) => new Date(b.validated_at||0) - new Date(a.validated_at||0));
+  if (tri === 'pieds') return l.filter(f => f.pieds).sort((a,b) => new Date(b.validated_at||0) - new Date(a.validated_at||0));
   if (tri === 'milkyway') return l.filter(f => f.label).sort((a,b) => a.numero - b.numero);
   if (tri === 'dix') return l.filter(f => f.nb_votes > 0).sort((a,b) => (moyenne(b)-moyenne(a)) || (b.nb_votes-a.nb_votes));
   // Tendance : moyenne pondérée par le nombre de votes (une note sur 1 vote ne passe pas devant 50 votes)
@@ -234,6 +250,8 @@ function afficher(){
   if (!l.length){
     grille.innerHTML = tri === 'milkyway'
       ? `<div class="vide"><b>${t('empty_mw_b')}</b>${t('empty_mw')}</div>`
+      : tri === 'pieds'
+      ? `<div class="vide"><b>${t('empty_feet_b')}</b>${t('empty_feet')}</div>`
       : fiches.length
       ? `<div class="vide"><b>${t('empty_10_b')}</b>${t('empty_10')}</div>`
       : `<div class="vide"><b>${t('empty_b')}</b>${t('empty')}</div>`;
@@ -325,13 +343,14 @@ function ouvrirFiche(id){
     ${f.photo_url ? `<img class="grande" src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}">` : '<div class="grande"></div>'}
     <div class="corps">
       <h2>${esc(f.nom_scene)} ${COCHE}${f.label ? BOUTEILLE : ''}</h2>
-      <div class="meta">${t('star_n',{n:f.numero})}${f.label ? ' · ⭐ Milky Way' : ''}${CM.CLANS[f.clan] ? ' · '+CM.CLANS[f.clan].emoji+' '+CM.CLANS[f.clan].nom : ''}</div>
+      <div class="meta">${t('star_n',{n:f.numero})}${f.label ? ' · ⭐ Milky Way' : ''}${CM.CLANS[f.clan] ? ' · '+CM.CLANS[f.clan].emoji+' '+CM.CLANS[f.clan].nom : ''}${f.pieds ? ' · 🦶' : ''}</div>
       <div class="score"><b>${m===null ? '–' : fmt(m)}</b><span>${t(f.nb_votes>1?'vote_n':'vote_1',{n:f.nb_votes})}${mien ? '<br>'+t('your_note',{n:mien}) : ''}</span><button class="voter">${mien ? t('change_note') : t('vote')}</button></div>
       <div class="chiffres" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
       ${f.bio ? `<p class="bio">${esc(f.bio)}</p>` : ''}
       ${liens ? `<div class="reseaux">${liens}</div>` : ''}
     </div>`;
   feuille.dataset.id = f.id;
+  sb.rpc('vue_fiche', { c: f.id, v: visiteur() }).then(() => {}, () => {});
   fiche.hidden = false; document.body.style.overflow = 'hidden';
   if (location.hash !== '#star-' + f.numero) history.replaceState(null, '', '#star-' + f.numero);
 }
@@ -366,9 +385,13 @@ document.getElementById('gClans').addEventListener('click', async e => {
   const b = e.target.closest('[data-clan]'); if (!b) return;
   if (!user){ toast(t('clan_need')); setTimeout(()=>location.href='/compte/?retour=/',1400); return; }
   const k = b.dataset.clan; if (k === monClan) return;
+  const libre = !monClan || !clanChangeLe || (Date.now() - new Date(clanChangeLe)) > 30*864e5;
+  if (!libre){ toast(t('clan_locked',{d:CM.date(new Date(new Date(clanChangeLe).getTime() + 30*864e5))})); return; }
+  if (monClan && !confirm(t('clan_rule') + ' — ' + CM.CLANS[k].emoji + ' ' + CM.CLANS[k].nom + ' ?')) return;
   const { error } = await sb.from('profiles').update({ clan:k }).eq('id', user.id);
-  if (error){ toast(t('vote_err')); return; }
-  monClan = k; toast(t('clan_joined',{c:CM.CLANS[k].nom})); chargerFans();
+  if (error){ toast((error.message||'').includes('clan_verrouille') ? t('clan_rule') : t('vote_err')); return; }
+  monClan = k; clanChangeLe = new Date().toISOString(); majPseudo();
+  toast(t('clan_joined',{c:CM.CLANS[k].nom})); chargerFans();
 });
 
 function cacherAide(){ store.set('cmAide','1'); document.getElementById('aide').hidden = true; }
@@ -388,14 +411,13 @@ async function charger(){
   const { data: s } = await sb.auth.getSession();
   user = s.session ? s.session.user : null;
   if (user){
-    const { data: p } = await sb.from('profiles').select('pseudo,clan').eq('id', user.id).single();
-    if (p) monClan = p.clan;
-    if (p) document.getElementById('moncompte').textContent = '@' + p.pseudo;
+    const { data: p } = await sb.from('profiles').select('pseudo,clan,clan_change_le').eq('id', user.id).single();
+    if (p){ monClan = p.clan; clanChangeLe = p.clan_change_le; monPseudo = p.pseudo; majPseudo(); }
     const { data: v } = await sb.from('votes').select('creatrice_id,note').eq('membre_id', user.id);
     (v||[]).forEach(x => mesVotes[x.creatrice_id] = x.note);
   }
   const { data, error } = await sb.from('creatrices')
-    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan')
+    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan,pieds')
     .eq('statut','validee');
   if (error){ grille.innerHTML = `<div class="vide"><b>${t('load_err_b')}</b>${t('load_err')}</div>`; return; }
   fiches = data || [];

@@ -89,6 +89,7 @@ footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:va
   <h1><span data-t="welcome">Bienvenue</span><br><span class="pseudo" id="me-pseudo"></span></h1>
   <div class="badge" id="me-num"></div>
   <p class="small" id="me-date"></p>
+  <p class="small" id="me-clan" style="font-weight:800"></p>
   <a class="btn" href="/" data-t="see_btn">Voir les créatrices et voter</a>
   <a class="btn ghost" href="/creatrice/" data-t="creator_btn">Je suis créatrice : ma fiche</a>
   <a class="btn ghost hide" id="b-admin" href="/admin/">👑 Valider les fiches</a>
@@ -240,12 +241,17 @@ async function render(){
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { $('auth').classList.remove('hide'); $('me').classList.add('hide'); return; }
   $('f-code').classList.add('hide'); document.querySelector('.tabs').classList.remove('hide'); showTab(true);
-  const { data: p } = await sb.from('profiles').select('pseudo, numero, created_at, role').eq('id', session.user.id).single();
+  const { data: p } = await sb.from('profiles').select('pseudo, numero, created_at, role, clan, clan_change_le').eq('id', session.user.id).single();
   $('auth').classList.add('hide'); $('me').classList.remove('hide');
   $('me-pseudo').textContent = p ? '@' + p.pseudo : '';
   $('me-num').textContent = p ? t('member_n',{n:p.numero}) : '';
   $('b-admin').classList.toggle('hide', !(p && p.role === 'admin'));
   $('me-date').textContent = p ? t('joined',{d:CM.date(p.created_at)}) : '';
+  const C = p && CM.CLANS[p.clan];
+  if (C){
+    const fin = p.clan_change_le ? new Date(new Date(p.clan_change_le).getTime() + 30*864e5) : null;
+    $('me-clan').innerHTML = t('me_clan',{c:C.emoji + ' ' + C.nom}) + (fin && fin > new Date() ? '<br><span style="font-weight:600">' + t('clan_locked',{d:CM.date(fin)}) + '</span>' : '');
+  } else $('me-clan').textContent = p ? t('me_noclan') : '';
 }
 sb.auth.onAuthStateChange(() => { setTimeout(render, 0); });
 render();

@@ -166,7 +166,7 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
 
 <header>
   <a href="/"><img src="/media/logo.png" alt="Cheat Milk"></a>
-  <div class="droite"><span class="langue"></span><a class="moncompte" id="moncompte" href="/compte/" data-t="moncompte">Mon compte</a></div>
+  <div class="droite"><span class="langue"></span><a class="moncompte" href="/boutique/" aria-label="Boutique" title="Boutique">👕</a><a class="moncompte" id="moncompte" href="/compte/" data-t="moncompte">Mon compte</a></div>
 </header>
 
 <div class="intro">
@@ -361,6 +361,7 @@ function ouvrirFiche(id){
       <div class="chiffres" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
       ${f.bio ? `<p class="bio">${esc(f.bio)}</p>` : ''}
       ${liens ? `<div class="reseaux">${liens}</div>` : ''}
+      <a class="btn ghost" href="/boutique/?star=${f.numero}" style="margin-top:14px">${t('bq_her')}</a>
       <div class="coms"><h3>${t('cm_title')}</h3><div id="comListe"></div>
         ${user ? `<form class="ecrire" id="comForm"><textarea id="comTexte" maxlength="300" placeholder="${esc(t('cm_ph'))}"></textarea><button type="submit">${t('cm_send')}</button></form>`
                : `<a class="ecrire-lien" href="/compte/?retour=/">${t('cm_need')}</a>`}

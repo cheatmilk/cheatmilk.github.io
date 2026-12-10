@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boutique — Cheat Milk</title>
+<link rel="icon" href="/media/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:CMlogo;src:url(/media/fonts/poppins-900i.woff2) format('woff2');font-style:italic;font-weight:900;font-display:block}
+@font-face{font-family:CMnum;src:url(/media/fonts/nunito-900i.woff2) format('woff2');font-style:italic;font-weight:900;font-display:block}
+:root{--pink:#ff4f8b;--blue:#2f7fe0;--bg:#e6f1ff;--cream:#fbefc8;--navy:#123a6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;font-family:'Nunito',sans-serif;color:var(--navy);background:var(--bg);padding:14px 16px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:0 auto 8px}
+header img{width:150px}
+.langue select{font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;padding:6px 10px;border:2px solid var(--navy);border-radius:999px;background:#fff;color:var(--navy);-webkit-appearance:none;appearance:none}
+main{max-width:520px;margin:0 auto}
+h1{font-family:'Fredoka',sans-serif;font-size:28px;line-height:1.1}
+h1 span{color:var(--pink)}
+.sous{font-size:15px;margin:4px 0 12px}
+.vue{position:relative;background:#fff;border:3px solid var(--navy);border-radius:22px;box-shadow:0 5px 0 var(--navy);overflow:hidden;aspect-ratio:1/1}
+.vue img,.vue svg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cote{display:flex;width:max-content;margin:12px auto 0;gap:6px;background:#fff;border:2px solid var(--navy);border-radius:999px;padding:3px}
+.cote button,.mode button,.tailles button{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;border:none;border-radius:999px;padding:6px 14px;background:transparent;color:var(--navy);cursor:pointer}
+.cote button.on,.mode button.on,.tailles button.on{background:var(--pink);color:#fff}
+.carte{background:#fff;border:3px solid var(--navy);border-radius:20px;padding:14px;margin-top:14px}
+.mode{display:flex;gap:6px;background:var(--bg);border-radius:999px;padding:4px}
+.mode button{flex:1}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}
+select.star,input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:2px solid var(--navy);border-radius:12px;background:#fff;color:var(--navy)}
+.ligne{display:flex;gap:8px}.ligne>div:first-child{flex:1}.ligne>div:last-child{width:96px}
+.couleurs{display:flex;gap:12px}
+.couleurs button{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--navy);cursor:pointer;position:relative;font-size:16px;color:#fff;font-weight:800}
+.couleurs button.on{box-shadow:0 0 0 3px var(--pink),0 0 0 6px #fff,0 0 0 8px var(--navy)}
+.hint{font-size:12px;opacity:.75;margin-top:6px}
+.tailles{display:flex;gap:6px;flex-wrap:wrap}
+.tailles button{border:2px solid var(--navy);border-radius:12px;min-width:52px}
+.prix{display:inline-block;margin-top:14px;background:var(--cream);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.btn{display:block;width:100%;margin-top:12px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:20px;padding:14px;border:none;border-radius:14px;background:var(--pink);color:#fff;box-shadow:0 4px 0 var(--navy);cursor:pointer;text-align:center;text-decoration:none}
+.btn:disabled{opacity:.6}
+.msg{margin-top:10px;font-weight:800;text-align:center;min-height:20px;font-size:14px}
+.msg.ok{color:#1a8a4a}.msg.ko{color:#d6245f}
+.hide{display:none!important}
+footer{text-align:center;margin-top:20px;font-family:'Fredoka',sans-serif;font-weight:600}
+footer a{color:var(--navy)}
+</style>
+</head>
+<body>
+<header><a href="/"><img src="/media/logo.png" alt="Cheat Milk"></a><span class="langue"></span></header>
+<main>
+  <h1 data-th="bq_title">Le maillot officiel</h1>
+  <p class="sous" data-t="bq_sub">Le nom de ta star préférée dans le dos, ou le tien.</p>
+
+  <div class="vue">
+    <img id="devant" class="hide" alt="">
+    <svg id="dos" viewBox="0 0 1000 1050" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <div class="cote"><button data-cote="devant" data-t="bq_front">Devant</button><button data-cote="dos" class="on" data-t="bq_back">Dos</button></div>
+
+  <div class="carte">
+    <div class="mode"><button data-mode="star" class="on" data-t="bq_star">⭐ Une star</button><button data-mode="moi" data-t="bq_mine">✍️ Mon pseudo</button></div>
+    <div id="m-star">
+      <label for="star" data-t="bq_star">⭐ Une star</label>
+      <select id="star" class="star"></select>
+    </div>
+    <div id="m-moi" class="hide">
+      <div class="ligne">
+        <div><label for="nom" data-t="bq_name">Nom dans le dos</label><input id="nom" maxlength="14" autocapitalize="characters" autocomplete="off" placeholder="TON PSEUDO"></div>
+        <div><label for="num" data-t="bq_num">Numéro</label><input id="num" type="number" inputmode="numeric" min="0" max="99" value="10"></div>
+      </div>
+    </div>
+    <label data-t="bq_color">Couleur</label>
+    <div class="couleurs" id="couleurs"></div>
+    <div class="hint" id="hint-clan" data-t="bq_clan">★ = la couleur de son clan</div>
+    <label data-t="bq_size">Taille</label>
+    <div class="tailles" id="tailles"></div>
+    <span class="prix" data-t="bq_soon">Bientôt en vente</span>
+    <button class="btn" id="veux" data-t="bq_want">🔔 Je le veux</button>
+    <div class="msg" id="msg"></div>
+    <div class="hint" data-t="bq_note">Aperçu : le vrai flocage peut varier légèrement.</div>
+  </div>
+</main>
+<div class="langue" style="text-align:center;margin-top:16px"></div>
+<footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
+
+<script src="/js/langue.js"></script>
+<script src="/js/supabase.js"></script>
+<script>
+const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V');
+const t = CM.t, $ = id => document.getElementById(id);
+const ROSE = '#ff4f8b', BLEU = '#2f7fe0';
+// Les 4 maillots : couleur, ombre, couleur du nom, couleur du numéro (duos en miroir)
+const MAILLOTS = {
+  bleu:   { tissu:'#bcd9f3', ombre:'#9cc0e3', nom:ROSE, num:BLEU, clan:'nature' },
+  rose:   { tissu:'#f2508f', ombre:'#d23a76', nom:BLEU, num:ROSE, clan:'framboise' },
+  creme:  { tissu:'#f8eab8', ombre:'#e6d394', nom:BLEU, num:ROSE, clan:'banana' },
+  violet: { tissu:'#8b5cf6', ombre:'#7044e0', nom:ROSE, num:BLEU, clan:'myrtille' }
+};
+const TAILLES = ['S','M','L','XL','XXL'];
+let stars = [], mode = 'star', couleur = 'bleu', taille = 'M', cote = 'dos', user = null;
+
+function propre(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9 ._-]/g,'').replace(/\s+/g,' ').trim().slice(0,14); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// Texte façon logo : liseré blanc, contour couleur, intérieur blanc
+function sticker(parts, x, y, size, opts){
+  const fam = opts.fam || 'CMlogo', path = opts.path;
+  let out = `<g data-max="${opts.max}">`;
+  [['#ffffff', size*0.24], [null, size*0.16], ['#ffffff', 0]].forEach(([layer, w]) => {
+    const spans = parts.map(([txt, c], i) => `<tspan${i ? ' dx="0.07em"' : ''} fill="${layer||c}" stroke="${layer||c}">${esc(txt)}</tspan>`).join('');
+    const a = `font-family="${fam}" font-weight="900" font-style="italic" font-size="${size}" text-anchor="middle" stroke-width="${w}" stroke-linejoin="round" paint-order="stroke"`;
+    out += path ? `<text ${a}><textPath href="#${path}" startOffset="50%">${spans}</textPath></text>` : `<text x="${x}" y="${y}" ${a}>${spans}</text>`;
+  });
+  return out + '</g>';
+}
+function dessinerDos(nom, num){
+  const M = MAILLOTS[couleur];
+  const n = (nom || ' ').replace(/ /g, ' ');
+  $('dos').innerHTML = `<defs>
+    <linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="${M.ombre}"/><stop offset=".18" stop-color="${M.tissu}"/><stop offset=".82" stop-color="${M.tissu}"/><stop offset="1" stop-color="${M.ombre}"/></linearGradient>
+    <filter id="o" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#123a6b" flood-opacity=".18"/></filter>
+    <path id="arc" d="M240 405 Q500 345 760 405"/></defs>
+    <rect width="1000" height="1050" fill="#fff"/>
+    <path filter="url(#o)" fill="url(#g)" d="M360 95 Q500 125 640 95 L790 150 L965 330 L850 445 L775 385 L775 990 Q500 1010 225 990 L225 385 L150 445 L35 330 L210 150 Z"/>
+    <path d="M360 95 Q500 125 640 95" fill="none" stroke="${M.ombre}" stroke-width="16" stroke-linecap="round"/>
+    ${sticker([[n, M.nom]], 0, 0, 86, { path:'arc', max:470 })}
+    ${sticker([[String(num), M.num]], 500, 745, 340, { fam:'CMnum', max:430 })}
+    ${sticker([['cheat', ROSE], ['milk.com', BLEU]], 500, 900, 64, { max:480 })}`;
+  // Les noms longs rétrécissent pour ne jamais déborder
+  $('dos').querySelectorAll('g[data-max]').forEach(g => {
+    const b = g.getBBox(), m = +g.dataset.max;
+    if (b.width > m){ const k = m / b.width, cx = b.x + b.width/2, cy = b.y + b.height/2; g.setAttribute('transform', `translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})`); }
+  });
+}
+function choix(){
+  if (mode === 'star'){
+    const f = stars.find(x => x.id === $('star').value);
+    return f ? { nom: propre(f.nom_scene), num: f.numero, creatrice_id: f.id, clan: f.clan } : { nom:'', num:'', creatrice_id:null };
+  }
+  const v = parseInt($('num').value, 10);
+  return { nom: propre($('nom').value), num: isNaN(v) ? 0 : Math.max(0, Math.min(99, v)), creatrice_id: null };
+}
+function maj(){
+  const c = choix();
+  dessinerDos(c.nom || (mode === 'moi' ? 'TON PSEUDO' : ''), c.num === '' ? '' : c.num);
+  $('devant').src = '/media/boutique/devant-' + couleur + '.webp';
+  $('devant').classList.toggle('hide', cote !== 'devant');
+  $('dos').classList.toggle('hide', cote !== 'dos');
+  const clanC = mode === 'star' && c.clan ? Object.keys(MAILLOTS).find(k => MAILLOTS[k].clan === c.clan) : null;
+  $('couleurs').innerHTML = Object.entries(MAILLOTS).map(([k, M]) => `<button data-c="${k}" class="${k===couleur?'on':''}" style="background:${M.tissu}" aria-label="${k}">${k===clanC ? '★' : ''}</button>`).join('');
+  $('hint-clan').classList.toggle('hide', !clanC);
+  $('tailles').innerHTML = TAILLES.map(s => `<button data-s="${s}" class="${s===taille?'on':''}">${s}</button>`).join('');
+}
+function couleurDuClan(){
+  const c = choix(); const k = Object.keys(MAILLOTS).find(k => MAILLOTS[k].clan === c.clan);
+  if (k) couleur = k;
+}
+document.querySelector('.cote').onclick = e => { const b = e.target.closest('[data-cote]'); if (!b) return; cote = b.dataset.cote; document.querySelectorAll('[data-cote]').forEach(x => x.classList.toggle('on', x === b)); maj(); };
+document.querySelector('.mode').onclick = e => { const b = e.target.closest('[data-mode]'); if (!b) return; mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b)); $('m-star').classList.toggle('hide', mode !== 'star'); $('m-moi').classList.toggle('hide', mode !== 'moi'); if (mode === 'star') couleurDuClan(); cote = 'dos'; document.querySelectorAll('[data-cote]').forEach(x => x.classList.toggle('on', x.dataset.cote === 'dos')); maj(); };
+$('star').onchange = () => { couleurDuClan(); maj(); };
+$('nom').oninput = maj; $('num').oninput = maj;
+$('couleurs').onclick = e => { const b = e.target.closest('[data-c]'); if (b){ couleur = b.dataset.c; maj(); } };
+$('tailles').onclick = e => { const b = e.target.closest('[data-s]'); if (b){ taille = b.dataset.s; maj(); } };
+
+function msg(m, ok){ $('msg').textContent = m; $('msg').className = 'msg ' + (ok ? 'ok' : 'ko'); }
+$('veux').onclick = async () => {
+  if (!user){ msg(t('bq_need')); setTimeout(() => location.href = '/compte/?retour=/boutique/', 1400); return; }
+  const c = choix();
+  if (!/^[A-Z0-9 ._-]{2,14}$/.test(c.nom)) return msg(t('bq_bad'));
+  $('veux').disabled = true;
+  const { error } = await sb.from('envies_maillot').insert({ membre_id:user.id, creatrice_id:c.creatrice_id, nom_flocage:c.nom, numero:c.num, couleur, taille });
+  $('veux').disabled = false;
+  if (error) return msg(t('bq_err'));
+  msg(t('bq_ok'), true);
+};
+
+async function charger(){
+  const { data: s } = await sb.auth.getSession(); user = s.session ? s.session.user : null;
+  const { data } = await sb.from('creatrices').select('id,numero,nom_scene,clan,label').eq('statut','validee');
+  stars = (data || []).sort((a, b) => (b.label - a.label) || (a.numero - b.numero));
+  $('star').innerHTML = stars.map(f => `<option value="${f.id}">${esc(f.nom_scene)} · #${f.numero}${f.label ? ' ⭐' : ''}</option>`).join('');
+  const demande = +new URLSearchParams(location.search).get('star');
+  const f = stars.find(x => x.numero === demande); if (f) $('star').value = f.id;
+  if (!stars.length){ mode = 'moi'; document.querySelector('[data-mode="moi"]').click(); }
+  couleurDuClan();
+  await document.fonts.load('900 italic 40px CMlogo'); await document.fonts.load('900 italic 40px CMnum');
+  maj();
+}
+maj(); charger();
+</script>
+</body>
+</html>

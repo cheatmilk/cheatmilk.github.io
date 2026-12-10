@@ -135,6 +135,31 @@ bq_bad:["Name: 2 to 14 letters or numbers", "Nom : 2 à 14 lettres ou chiffres",
 bq_err:["Something went wrong, try again", "Oups, réessaie", "Ups, inténtalo de nuevo", "Ops, tente de novo", "Hoppla, versuch es nochmal", "Ops, riprova", "عذرًا، حاول مرة أخرى", "Упс, попробуй ещё раз", "Hay aksi, tekrar dene", "エラーです。もう一度お試しください"],
 bq_note:["Preview: the real print may vary slightly.", "Aperçu : le vrai flocage peut varier légèrement.", "Vista previa: la impresión real puede variar un poco.", "Prévia: a estampa real pode variar um pouco.", "Vorschau: Der echte Druck kann leicht abweichen.", "Anteprima: la stampa reale può variare leggermente.", "معاينة: قد تختلف الطباعة الفعلية قليلًا.", "Превью: настоящая печать может немного отличаться.", "Önizleme: gerçek baskı biraz farklı olabilir.", "プレビュー：実際のプリントは多少異なる場合があります。"],
 bq_her:["👕 Her jersey", "👕 Son maillot", "👕 Su camiseta", "👕 A camisa dela", "👕 Ihr Trikot", "👕 La sua maglia", "👕 قميصها", "👕 Её футболка", "👕 Onun forması", "👕 彼女のジャージ"],
+cr_age:["Your age", "Ton âge", "Tu edad", "Sua idade", "Dein Alter", "La tua età", "عمرك", "Твой возраст", "Yaşın", "年齢"],
+cr_e_age:["Enter your age (18 minimum)", "Indique ton âge (18 ans minimum)", "Indica tu edad (mínimo 18)", "Informe sua idade (mínimo 18)", "Gib dein Alter an (mindestens 18)", "Indica la tua età (minimo 18)", "أدخلي عمرك (18 على الأقل)", "Укажи возраст (от 18)", "Yaşını gir (en az 18)", "年齢を入力してね（18歳以上）"],
+cr_pays:["Your country", "Ton pays", "Tu país", "Seu país", "Dein Land", "Il tuo paese", "بلدك", "Твоя страна", "Ülken", "国"],
+cr_ville:["Your city", "Ta ville", "Tu ciudad", "Sua cidade", "Deine Stadt", "La tua città", "مدينتك", "Твой город", "Şehrin", "都市"],
+cr_ville_ph:["ex: Paris", "ex : Paris", "ej.: Madrid", "ex.: São Paulo", "z. B. Berlin", "es.: Milano", "مثال: دبي", "напр.: Москва", "örn.: İstanbul", "例：東京"],
+cr_cheveux:["Your hair", "Tes cheveux", "Tu cabello", "Seu cabelo", "Deine Haare", "I tuoi capelli", "شعرك", "Твои волосы", "Saçın", "髪の色"],
+cr_photos2:["2 more photos", "2 photos en plus", "2 fotos más", "Mais 2 fotos", "2 weitere Fotos", "Altre 2 foto", "صورتان إضافيتان", "Ещё 2 фото", "2 fotoğraf daha", "追加の写真2枚"],
+cr_photos2_hint:["Members will be able to swipe through them on your profile.", "Les membres pourront les faire défiler sur ta fiche.", "Los miembros podrán deslizarlas en tu perfil.", "Os membros poderão deslizar por elas no seu perfil.", "Mitglieder können sie auf deinem Profil durchwischen.", "I membri potranno scorrerle sul tuo profilo.", "سيتمكن الأعضاء من تصفحها في ملفك.", "Участники смогут листать их в твоей анкете.", "Üyeler profilinde kaydırarak görebilecek.", "メンバーがプロフィールでスワイプして見られます。"],
+cr_remove:["Remove", "Retirer", "Quitar", "Remover", "Entfernen", "Rimuovi", "إزالة", "Убрать", "Kaldır", "削除"],
+hair_blonde:["Blonde", "Blonde", "Rubia", "Loira", "Blond", "Bionda", "شقراء", "Блондинка", "Sarışın", "ブロンド"],
+hair_brune:["Dark hair", "Brune", "Morena", "Morena", "Dunkelhaarig", "Mora", "سمراء", "Брюнетка", "Esmer", "黒髪"],
+hair_chatain:["Brown hair", "Châtain", "Castaña", "Castanha", "Brünett", "Castana", "كستنائية", "Шатенка", "Kumral", "ブラウン"],
+hair_rousse:["Redhead", "Rousse", "Pelirroja", "Ruiva", "Rothaarig", "Rossa", "صهباء", "Рыжая", "Kızıl", "赤毛"],
+hair_autre:["Colored", "Colorés", "De color", "Coloridos", "Bunt", "Colorati", "ملوّن", "Цветные", "Renkli", "カラー"],
+ans:["{n} y/o", "{n} ans", "{n} años", "{n} anos", "{n} Jahre", "{n} anni", "{n} سنة", "{n} лет", "{n} yaşında", "{n}歳"],
+f_title:["🔍 Filters", "🔍 Filtres", "🔍 Filtros", "🔍 Filtros", "🔍 Filter", "🔍 Filtri", "🔍 الفلاتر", "🔍 Фильтры", "🔍 Filtreler", "🔍 フィルター"],
+f_all:["All", "Tous", "Todos", "Todos", "Alle", "Tutti", "الكل", "Все", "Tümü", "すべて"],
+f_age:["Age", "Âge", "Edad", "Idade", "Alter", "Età", "العمر", "Возраст", "Yaş", "年齢"],
+f_reset:["Clear filters", "Effacer les filtres", "Borrar filtros", "Limpar filtros", "Filter löschen", "Cancella filtri", "مسح الفلاتر", "Сбросить фильтры", "Filtreleri temizle", "フィルターをクリア"],
+f_none_b:["No one matches", "Aucune fille ne correspond", "Ninguna coincide", "Nenhuma corresponde", "Keine passt", "Nessuna corrisponde", "لا توجد نتائج", "Никто не подходит", "Eşleşen yok", "該当なし"],
+f_none:["Try other filters.", "Essaie d'autres filtres.", "Prueba otros filtros.", "Tente outros filtros.", "Probier andere Filter.", "Prova altri filtri.", "جرّب فلاتر أخرى.", "Попробуй другие фильтры.", "Başka filtreler dene.", "他のフィルターを試してね。"],
+opt_none:["—", "—", "—", "—", "—", "—", "—", "—", "—", "—"],
+f_hair:["Hair", "Cheveux", "Cabello", "Cabelo", "Haare", "Capelli", "الشعر", "Волосы", "Saç", "髪"],
+f_country:["Country", "Pays", "País", "País", "Land", "Paese", "البلد", "Страна", "Ülke", "国"],
+f_city:["City", "Ville", "Ciudad", "Cidade", "Stadt", "Città", "المدينة", "Город", "Şehir", "都市"],
 e_captcha:["Anti-robot check didn't pass, wait a second and try again","La vérification anti-robot n'est pas passée, attends une seconde et réessaie","La verificación anti-bot no pasó, espera un segundo e inténtalo de nuevo","A verificação anti-robô não passou, espere um segundo e tente de novo","Die Anti-Bot-Prüfung hat nicht geklappt, warte kurz und versuch es nochmal","Il controllo anti-robot non è passato, aspetta un secondo e riprova","لم ينجح التحقق من أنك لست روبوتًا، انتظر ثانية وحاول مرة أخرى","Проверка на робота не пройдена, подожди секунду и попробуй ещё раз","Robot kontrolü geçilemedi, bir saniye bekle ve tekrar dene","ロボット確認が完了しませんでした。少し待ってからもう一度お試しください"],
 e_wait:["Wait a bit before asking for a new code","Attends un peu avant de redemander un code","Espera un poco antes de pedir otro código","Espere um pouco antes de pedir outro código","Warte kurz, bevor du einen neuen Code anforderst","Aspetta un po' prima di richiedere un codice","انتظر قليلًا قبل طلب رمز جديد","Подожди немного, прежде чем запрашивать новый код","Yeni kod istemeden önce biraz bekle","新しいコードをリクエストする前に少し待ってください"],
 resent:["New code sent!","Nouveau code envoyé !","¡Nuevo código enviado!","Novo código enviado!","Neuer Code gesendet!","Nuovo codice inviato!","تم إرسال رمز جديد!","Новый код отправлен!","Yeni kod gönderildi!","新しいコードを送信しました！"],
@@ -263,10 +288,18 @@ function appliquer(){
 // Les 4 clans (devises en anglais, noms traduits)
 const CLANS = {
   nature:    { nom:t('cl_nature'), emoji:'🔵', devise:'Angel Face', couleur:'#2f7fe0' },
-  framboise: { nom:t('cl_cerise'), emoji:'🍒', devise:'Front Row',  couleur:'#e0245e' },
-  banana:    { nom:t('cl_peche'),  emoji:'🍑', devise:'Back Row',   couleur:'#ff9a52' },
-  myrtille:  { nom:t('cl_myrtille'), emoji:'🍇', devise:'Tiptoe', couleur:'#8b5cf6' }
+  framboise: { nom:t('cl_cerise'), emoji:'🍒', devise:'Big Boobs',  couleur:'#e0245e' },
+  banana:    { nom:t('cl_peche'),  emoji:'🍑', devise:'Big Booty',   couleur:'#ff9a52' },
+  myrtille:  { nom:t('cl_myrtille'), emoji:'🍇', devise:'Pretty Feet', couleur:'#8b5cf6' }
 };
-window.CM = { LANG, t, nombre, date, appliquer, CLANS };
+// Tous les pays du monde (codes ISO), noms traduits automatiquement par le téléphone
+const PAYS = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
+let _dn = null; try { _dn = new Intl.DisplayNames([LANG], { type:'region' }); } catch(e){}
+function nomPays(c){ try { return (_dn && _dn.of(c)) || c; } catch(e){ return c; } }
+function drapeau(c){ return /^[A-Z]{2}$/.test(c||'') ? String.fromCodePoint(...[...c].map(x => 0x1F1E6 + x.charCodeAt(0) - 65)) : ''; }
+// Ville « normalisée » pour regrouper Paris / paris / PARIS / Pàris
+function normVille(v){ return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+const CHEVEUX = ['blonde','brune','chatain','rousse','autre'];
+window.CM = { LANG, t, nombre, date, appliquer, CLANS, PAYS, nomPays, drapeau, normVille, CHEVEUX };
 appliquer();
 })();

@@ -99,6 +99,21 @@ header img{height:46px}
 .feuille .grande{width:100%;aspect-ratio:3/4;max-height:58vh;object-fit:cover;display:block;background:var(--cream)}
 .feuille .x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:2px solid var(--navy);background:#fff;font-size:22px;line-height:1;color:var(--navy);cursor:pointer}
 .feuille .corps{padding:14px 18px 26px}
+.clanf{display:flex;gap:6px;max-width:1100px;margin:0 auto 10px;padding:0 16px;overflow-x:auto}
+.clanf button{flex:0 0 auto;font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px;border:2px solid var(--c,#123a6b);background:#fff;color:#123a6b;cursor:pointer;white-space:nowrap}
+.clanf button.on{background:var(--c,#123a6b);color:#fff}
+#filtres{max-width:1100px;margin:0 auto 12px;padding:0 16px}
+#filtres .boite{background:#fff;border:2px solid #123a6b;border-radius:16px;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#filtres label{font-weight:800;font-size:12px;display:block;margin-bottom:3px}
+#filtres select{width:100%;font:inherit;font-size:15px;padding:8px;border:2px solid #123a6b;border-radius:10px;background:#fff;color:#123a6b}
+#filtres .eff{grid-column:1/-1;font-family:'Fredoka',sans-serif;font-weight:600;border:none;background:none;color:#ff4f8b;text-decoration:underline;cursor:pointer;font-size:15px}
+.galerie{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.galerie::-webkit-scrollbar{display:none}
+.galerie .grande{flex:0 0 100%;scroll-snap-align:start}
+.points{display:flex;justify-content:center;gap:6px;margin-top:-26px;position:relative;z-index:2;pointer-events:none;height:20px}
+.points i{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.5;box-shadow:0 0 0 1.5px #123a6b}
+.points i.on{opacity:1}
+.infos{font-weight:700;font-size:14px;margin-top:4px;opacity:.9}
 .coms{margin-top:18px;border-top:2px solid var(--bg,#e6f1ff);padding-top:12px}
 .coms h3{font-family:'Fredoka',sans-serif;font-size:18px;margin-bottom:8px}
 .com{background:#e6f1ff;border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:14px;position:relative}
@@ -192,6 +207,14 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
   <button class="tab" data-tri="pieds" data-t="tab_feet">🦶 Pieds</button>
 </div>
 
+<div class="clanf" id="clanf"></div>
+<div id="filtres" hidden><div class="boite">
+  <div><label data-t="f_age">Âge</label><select id="fAge"></select></div>
+  <div><label data-t="f_hair">Cheveux</label><select id="fCheveux"></select></div>
+  <div><label data-t="f_country">Pays</label><select id="fPays"></select></div>
+  <div><label data-t="f_city">Ville</label><select id="fVille"></select></div>
+  <button class="eff" id="fReset" data-t="f_reset">Effacer les filtres</button>
+</div></div>
 <p class="mw-sous" id="mwSous" hidden><span data-t="mw_sub">Les stars signées de l'agence Cheat Milk</span> 🥛</p>
 <main id="grille" aria-live="polite"></main>
 
@@ -258,8 +281,49 @@ function trier(liste){
   return l.sort((a,b) => (score(b)-score(a)) || (b.nb_votes-a.nb_votes));
 }
 
+// ---- Filtres : clan, âge, cheveux, pays, ville ----
+let fClan = '', fAge = '', fCheveux = '', fPays = '', fVille = '';
+const AGES = { '18-25':[18,25], '26-35':[26,35], '36+':[36,200] };
+function filtrer(l){
+  return l.filter(f => (!fClan || f.clan === fClan)
+    && (!fAge || (f.age && f.age >= AGES[fAge][0] && f.age <= AGES[fAge][1]))
+    && (!fCheveux || f.cheveux === fCheveux)
+    && (!fPays || f.pays === fPays)
+    && (!fVille || CM.normVille(f.ville) === fVille));
+}
+function nbFiltres(){ return [fAge, fCheveux, fPays, fVille].filter(Boolean).length; }
+function dessinerFiltres(){
+  document.getElementById('clanf').innerHTML = Object.entries(CM.CLANS).map(([k,C]) => `<button data-fc="${k}" class="${fClan===k?'on':''}" style="--c:${C.couleur}">${C.emoji} ${C.nom}</button>`).join('')
+    + `<button data-fopen="1" class="${nbFiltres()?'on':''}">${t('f_title')}${nbFiltres() ? ' · '+nbFiltres() : ''}</button>`;
+  const opt = (v, txt, sel) => `<option value="${v}"${v===sel?' selected':''}>${txt}</option>`;
+  document.getElementById('fAge').innerHTML = opt('', t('f_all'), fAge) + Object.keys(AGES).map(k => opt(k, k, fAge)).join('');
+  document.getElementById('fCheveux').innerHTML = opt('', t('f_all'), fCheveux) + CM.CHEVEUX.map(k => opt(k, t('hair_'+k), fCheveux)).join('');
+  const pays = [...new Set(fiches.map(f => f.pays).filter(Boolean))].map(c => [c, CM.nomPays(c)]).sort((a,b) => a[1].localeCompare(b[1]));
+  document.getElementById('fPays').innerHTML = opt('', t('f_all'), fPays) + pays.map(([c,n]) => opt(c, CM.drapeau(c)+' '+n, fPays)).join('');
+  // Villes : toutes les écritures de la même ville sont regroupées
+  const villes = {}; fiches.filter(f => f.ville && (!fPays || f.pays === fPays)).forEach(f => { const k = CM.normVille(f.ville); if (k && !villes[k]) villes[k] = f.ville; });
+  document.getElementById('fVille').innerHTML = opt('', t('f_all'), fVille) + Object.entries(villes).sort((a,b) => a[1].localeCompare(b[1])).map(([k,v]) => opt(k, esc(v), fVille)).join('');
+}
+document.getElementById('clanf').addEventListener('click', e => {
+  const c = e.target.closest('[data-fc]');
+  if (c){ fClan = fClan === c.dataset.fc ? '' : c.dataset.fc; dessinerFiltres(); afficher(); return; }
+  if (e.target.closest('[data-fopen]')){ const f = document.getElementById('filtres'); f.hidden = !f.hidden; }
+});
+document.getElementById('filtres').addEventListener('change', e => {
+  const v = e.target.value;
+  if (e.target.id === 'fAge') fAge = v;
+  if (e.target.id === 'fCheveux') fCheveux = v;
+  if (e.target.id === 'fPays'){ fPays = v; fVille = ''; }
+  if (e.target.id === 'fVille') fVille = v;
+  dessinerFiltres(); afficher();
+});
+document.getElementById('fReset').onclick = () => { fClan = fAge = fCheveux = fPays = fVille = ''; dessinerFiltres(); afficher(); };
+
 function afficher(){
-  const l = trier(fiches);
+  const l = filtrer(trier(fiches));
+  if (!l.length && (fClan || nbFiltres()) && fiches.length){
+    grille.innerHTML = `<div class="vide"><b>${t('f_none_b')}</b>${t('f_none')}</div>`; return;
+  }
   if (!l.length){
     grille.innerHTML = tri === 'milkyway'
       ? `<div class="vide"><b>${t('empty_mw_b')}</b>${t('empty_mw')}</div>`
@@ -353,9 +417,16 @@ function ouvrirFiche(id){
   const m = moyenne(f), mien = mesVotes[f.id];
   const liens = Object.keys(RESEAUX).map(k => { const u = lienSur(k, (f.liens||{})[k]); return u ? `<a class="${PAYANTS.includes(k)?'fan':''}" href="${esc(u)}" target="_blank" rel="noopener nofollow">${RESEAUX[k][0]}</a>` : ''; }).join('');
   feuille.innerHTML = `<button class="x" aria-label="Fermer">×</button>
-    ${f.photo_url ? `<img class="grande" src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}">` : '<div class="grande"></div>'}
+    ${(() => { const ph = [f.photo_url, ...(f.photos||[])].filter(Boolean);
+      if (!ph.length) return '<div class="grande"></div>';
+      return `<div class="galerie" id="galerie">${ph.map(u => `<img class="grande" src="${esc(u)}" alt="${esc(f.nom_scene)}">`).join('')}</div>` + (ph.length > 1 ? `<div class="points" id="points">${ph.map((_,i) => `<i class="${i?'':'on'}"></i>`).join('')}</div>` : ''); })()}
     <div class="corps">
       <h2>${esc(f.nom_scene)} ${COCHE}${f.label ? BOUTEILLE : ''}</h2>
+      ${(() => { const bits = [];
+        if (f.age) bits.push(t('ans',{n:f.age}));
+        if (f.ville || f.pays) bits.push('📍 ' + [f.ville ? esc(f.ville) : '', f.pays ? CM.drapeau(f.pays) + ' ' + CM.nomPays(f.pays) : ''].filter(Boolean).join(', '));
+        if (f.cheveux) bits.push(t('hair_'+f.cheveux));
+        return bits.length ? `<div class="infos">${bits.join(' · ')}</div>` : ''; })()}
       <div class="meta">${t('star_n',{n:f.numero})}${f.label ? ' · ⭐ Milky Way' : ''}${CM.CLANS[f.clan] ? ' · '+CM.CLANS[f.clan].emoji+' '+CM.CLANS[f.clan].nom : ''}${f.pieds && f.clan !== 'myrtille' ? ' · 🦶' : ''}</div>
       <div class="score"><b>${m===null ? '–' : fmt(m)}</b><span>${t(f.nb_votes>1?'vote_n':'vote_1',{n:f.nb_votes})}${mien ? '<br>'+t('your_note',{n:mien}) : ''}</span><button class="voter">${mien ? t('change_note') : t('vote')}</button></div>
       <div class="chiffres" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
@@ -369,6 +440,8 @@ function ouvrirFiche(id){
     </div>`;
   chargerComs(f.id);
   feuille.dataset.id = f.id;
+  const gal = document.getElementById('galerie'), pts = document.getElementById('points');
+  if (gal && pts) gal.addEventListener('scroll', () => { const i = Math.round(gal.scrollLeft / gal.clientWidth); pts.querySelectorAll('i').forEach((d,j) => d.classList.toggle('on', j === i)); }, { passive:true });
   sb.rpc('vue_fiche', { c: f.id, v: visiteur() }).then(() => {}, () => {});
   fiche.hidden = false; document.body.style.overflow = 'hidden';
   if (location.hash !== '#star-' + f.numero) history.replaceState(null, '', '#star-' + f.numero);
@@ -472,7 +545,7 @@ async function charger(){
     (v||[]).forEach(x => mesVotes[x.creatrice_id] = x.note);
   }
   const { data, error } = await sb.from('creatrices')
-    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan,pieds')
+    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan,pieds,photos,age,pays,ville,cheveux')
     .eq('statut','validee');
   if (error){ grille.innerHTML = `<div class="vide"><b>${t('load_err_b')}</b>${t('load_err')}</div>`; return; }
   fiches = data || [];
@@ -481,6 +554,7 @@ async function charger(){
     document.getElementById('rail').innerHTML = stars.map(f => `<a href="#" data-mw="${f.id}"><span class="rond">${f.photo_url ? `<img src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}" loading="lazy">` : '<i></i>'}</span><b>${esc(f.nom_scene.split(' ')[0])}${BOUTEILLE}</b></a>`).join('');
     document.getElementById('vitrine').hidden = false;
   }
+  dessinerFiltres();
   afficher();
   chargerFans();
   const h = location.hash.match(/^#star-(\d+)$/);

@@ -77,7 +77,7 @@ a.retour{color:var(--navy);font-weight:800}
 
 <script src="/js/supabase.js"></script>
 <script>
-const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V');
+const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
 const liste = document.getElementById('liste');
 let statut = 'en_attente';
 function esc(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }

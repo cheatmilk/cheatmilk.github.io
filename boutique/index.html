@@ -88,7 +88,7 @@ footer a{color:var(--navy)}
 <script src="/js/langue.js"></script>
 <script src="/js/supabase.js"></script>
 <script>
-const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V');
+const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
 const t = CM.t, $ = id => document.getElementById(id);
 const ROSE = '#ff4f8b', BLEU = '#2f7fe0';
 // Les 4 maillots : couleur, ombre, couleur du nom, couleur du numéro (duos en miroir)

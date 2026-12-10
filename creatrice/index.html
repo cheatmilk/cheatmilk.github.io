@@ -184,7 +184,7 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
 <script src="/js/langue.js"></script>
 <script src="/js/supabase.js"></script>
 <script>
-const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V');
+const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
 const t = CM.t;
 const $ = id => document.getElementById(id);
 let user = null, fiche = null, nouvellePhoto = null, clan = null;

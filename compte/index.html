@@ -102,7 +102,7 @@ footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:va
 <script src="/js/langue.js"></script>
 <script src="/js/supabase.js"></script>
 <script>
-const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V');
+const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
 const t = CM.t;
 const $ = id => document.getElementById(id);
 const msg = (t, ok) => { $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'ko'); };
@@ -208,8 +208,12 @@ $('f-in').addEventListener('submit', async e => {
   }
   if (data.error === 'trop') return msg(t('e_rate'));
   if (data.error) return msg(t('e_wrong'));
-  const { error: e2 } = await sb.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
-  if (e2) return msg(t('e_conn'));
+  // Filet de sécurité : si le téléphone traîne, on part quand même au bout de 6 s
+  const res = await Promise.race([
+    sb.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token }),
+    new Promise(r => setTimeout(() => r({ error: null, lent: true }), 6000))
+  ]);
+  if (res.error) return msg(t('e_conn'));
   partir();
 });
 

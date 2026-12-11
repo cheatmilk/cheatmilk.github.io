@@ -31,6 +31,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 header img{height:46px}
 @media(max-width:420px){header img{height:36px}.moncompte{font-size:14px;padding:7px 10px;max-width:130px;overflow:hidden;text-overflow:ellipsis}}
 .droite{display:flex;align-items:center;gap:8px}
+@media(max-width:480px){.moncompte.shop{display:none}}
 .langue select{font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;padding:7px 8px;border:2px solid var(--navy);border-radius:999px;background:#fff;color:var(--navy);max-width:104px;-webkit-appearance:none;appearance:none}
 .moncompte{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;padding:8px 14px;border:2px solid var(--navy);border-radius:999px;background:#fff;text-decoration:none;white-space:nowrap}
 .intro{max-width:1100px;margin:6px auto 0;padding:0 16px}
@@ -114,6 +115,14 @@ header img{height:46px}
 .points i{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.5;box-shadow:0 0 0 1.5px #123a6b}
 .points i.on{opacity:1}
 .infos{font-weight:700;font-size:14px;margin-top:4px;opacity:.9}
+.prive-f{margin-top:16px;background:#e6f1ff;border-radius:16px;padding:12px}
+.prive-f h3{font-family:'Fredoka',sans-serif;font-size:18px;margin-bottom:8px}
+.ct{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-weight:800;font-size:14px}
+.ct .flou{filter:blur(6px);user-select:none;font-weight:700}
+.ct .clair{font-weight:700;word-break:break-all}
+.prive-f .btn{margin-top:8px}
+.prive-f .attente{text-align:center;font-weight:800;font-size:14px;margin-top:8px;color:#ff4f8b}
+.prive-f .note{font-size:12px;opacity:.7;margin-top:6px}
 .coms{margin-top:18px;border-top:2px solid var(--bg,#e6f1ff);padding-top:12px}
 .coms h3{font-family:'Fredoka',sans-serif;font-size:18px;margin-bottom:8px}
 .com{background:#e6f1ff;border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:14px;position:relative}
@@ -181,7 +190,7 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
 
 <header>
   <a href="/"><img src="/media/logo.png" alt="Cheat Milk"></a>
-  <div class="droite"><span class="langue"></span><a class="moncompte" href="/boutique/" aria-label="Boutique" title="Boutique">👕</a><a class="moncompte" id="moncompte" href="/compte/" data-t="moncompte">Mon compte</a></div>
+  <div class="droite"><span class="langue"></span><a class="moncompte shop" href="/boutique/" aria-label="Boutique" title="Boutique">👕</a><a class="moncompte" id="moncompte" href="/compte/" data-t="moncompte">Mon compte</a></div>
 </header>
 
 <div class="intro">
@@ -205,6 +214,7 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
   <button class="tab" data-tri="dix" data-t="tab_10">💯 Les 10/10</button>
   <button class="tab" data-tri="nouvelles" data-t="tab_new">✨ Nouvelles</button>
   <button class="tab" data-tri="pieds" data-t="tab_feet">🦶 Pieds</button>
+  <a class="tab" href="/boutique/" style="text-decoration:none" data-t="bq_link">👕 Boutique</a>
 </div>
 
 <div class="clanf" id="clanf"></div>
@@ -432,6 +442,8 @@ function ouvrirFiche(id){
       <div class="chiffres" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
       ${f.bio ? `<p class="bio">${esc(f.bio)}</p>` : ''}
       ${liens ? `<div class="reseaux">${liens}</div>` : ''}
+      ${(f.contact_types||[]).length ? `<div class="prive-f" id="prive"><h3>${t('ct_title')}</h3><div id="ctListe">${(f.contact_types||[]).map(k => `<div class="ct">${CT_NOMS[k]||k} <span class="flou">${'x'.repeat(9)}.${'y'.repeat(4)}</span></div>`).join('')}</div>
+        <button class="btn" id="ctBtn">${t('ct_unlock')}</button><div class="attente" id="ctWait"></div></div>` : ''}
       <a class="btn ghost" href="/boutique/?star=${f.numero}" style="margin-top:14px">${t('bq_her')}</a>
       <div class="coms"><h3>${t('cm_title')}</h3><div id="comListe"></div>
         ${user ? `<form class="ecrire" id="comForm"><textarea id="comTexte" maxlength="300" placeholder="${esc(t('cm_ph'))}"></textarea><button type="submit">${t('cm_send')}</button></form>`
@@ -439,6 +451,7 @@ function ouvrirFiche(id){
       </div>
     </div>`;
   chargerComs(f.id);
+  chargerPrive(f);
   feuille.dataset.id = f.id;
   const gal = document.getElementById('galerie'), pts = document.getElementById('points');
   if (gal && pts) gal.addEventListener('scroll', () => { const i = Math.round(gal.scrollLeft / gal.clientWidth); pts.querySelectorAll('i').forEach((d,j) => d.classList.toggle('on', j === i)); }, { passive:true });
@@ -446,6 +459,28 @@ function ouvrirFiche(id){
   fiche.hidden = false; document.body.style.overflow = 'hidden';
   if (location.hash !== '#star-' + f.numero) history.replaceState(null, '', '#star-' + f.numero);
 }
+// ---- Contact privé flouté ----
+const CT_NOMS = { snap:'👻 Snapchat', telegram:'✈️ Telegram', whatsapp:'💬 WhatsApp', autre:'🔗 ' + t('ct_other') };
+async function chargerPrive(f){
+  if (!(f.contact_types||[]).length) return;
+  const nb = await sb.rpc('nb_envies_deblocage', { c: f.id });
+  const w = document.getElementById('ctWait'); if (w && Number(nb.data) > 0) w.textContent = t('ct_wait', { n: Number(nb.data) });
+  if (!user) return;
+  const { data } = await sb.rpc('contact_prive', { c: f.id });
+  if (!data || feuille.dataset.id !== f.id) return;
+  document.getElementById('ctListe').innerHTML = Object.entries(data).map(([k,v]) => `<div class="ct">${CT_NOMS[k]||k} <span class="clair">${esc(v)}</span></div>`).join('') + `<div class="note">${t('ct_mine')}</div>`;
+  const b = document.getElementById('ctBtn'); if (b) b.remove();
+}
+feuille.addEventListener('click', async e => {
+  if (!e.target.closest('#ctBtn')) return;
+  if (!user){ location.href = '/compte/?retour=/'; return; }
+  const id = feuille.dataset.id;
+  const { error } = await sb.from('envies_deblocage').insert({ membre_id: user.id, creatrice_id: id });
+  if (error && error.code !== '23505'){ toast(t('cm_err')); return; }
+  toast(t('ct_soon'));
+  const nb = await sb.rpc('nb_envies_deblocage', { c: id });
+  const w = document.getElementById('ctWait'); if (w) w.textContent = t('ct_wait', { n: Number(nb.data) || 1 });
+});
 // ---- Commentaires ----
 let maFicheId = null;
 async function chargerComs(id){
@@ -527,8 +562,8 @@ document.getElementById('rail').addEventListener('click', e => {
   ouvrirFiche(a.dataset.mw);
 });
 
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+document.querySelectorAll('.tab[data-tri]').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab[data-tri]').forEach(x => x.classList.toggle('on', x === t));
   tri = t.dataset.tri; document.getElementById('mwSous').hidden = tri !== 'milkyway'; afficher();
 });
 
@@ -545,7 +580,7 @@ async function charger(){
     (v||[]).forEach(x => mesVotes[x.creatrice_id] = x.note);
   }
   const { data, error } = await sb.from('creatrices')
-    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan,pieds,photos,age,pays,ville,cheveux')
+    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan,pieds,photos,age,pays,ville,cheveux,contact_types')
     .eq('statut','validee');
   if (error){ grille.innerHTML = `<div class="vide"><b>${t('load_err_b')}</b>${t('load_err')}</div>`; return; }
   fiches = data || [];

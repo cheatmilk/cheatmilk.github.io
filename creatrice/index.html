@@ -98,7 +98,7 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
     </div>
     <div class="graph"><small data-t="st_chart">Visites par jour</small><svg id="st-g" viewBox="0 0 300 100" preserveAspectRatio="none"></svg><div class="axe"><span id="st-d1"></span><span id="st-d2"></span></div></div>
     <div class="tuiles deux">
-      <div class="tuile bientot"><b data-t="st_soon">Bientôt dispo</b><span data-t="st_unlocks">Déblocages</span></div>
+      <div class="tuile"><b id="st-w">0</b><span data-t="st_want">Fans qui veulent ton contact</span></div>
       <div class="tuile bientot"><b data-t="st_soon">Bientôt dispo</b><span data-t="st_earn">Gains</span></div>
     </div>
   </div>
@@ -158,6 +158,17 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
       <div class="lien"><span>Fansly</span><input type="text" data-l="fansly" placeholder="lien de ta page" data-tp="ph_page" autocapitalize="none"></div>
       <div class="lien"><span>Fanvue</span><input type="text" data-l="fanvue" placeholder="lien de ta page" data-tp="ph_page" autocapitalize="none"></div>
       <div class="lien"><span data-t="other_lbl">Autre lien</span><input type="text" data-l="autre" placeholder="lien complet (https://…)" data-tp="ph_full" autocapitalize="none"></div>
+    </div>
+
+    <div class="prive">
+      <label><span data-t="ct_title">🔒 Contact privé</span> <span style="font-weight:500" data-t="opt">(facultatif)</span></label>
+      <div class="hint" data-t="ct_hint">Snap, Telegram, WhatsApp… Il reste flouté : les fans paieront pour le débloquer et tu toucheras 70 %.</div>
+      <div class="liens" style="margin-top:8px">
+        <div class="lien"><span>👻 Snapchat</span><input type="text" data-p="snap" maxlength="60" autocapitalize="none"></div>
+        <div class="lien"><span>✈️ Telegram</span><input type="text" data-p="telegram" maxlength="60" autocapitalize="none"></div>
+        <div class="lien"><span>💬 WhatsApp</span><input type="text" data-p="whatsapp" maxlength="60" autocapitalize="none"></div>
+        <div class="lien"><span data-t="ct_other">Autre</span><input type="text" data-p="autre" maxlength="60" autocapitalize="none"></div>
+      </div>
     </div>
 
 
@@ -227,6 +238,7 @@ async function chargerStats(){
   if (!enLigne) return;
   $('st-m').textContent = fiche.nb_votes ? CM.nombre(fiche.somme_notes / fiche.nb_votes) : '–';
   $('st-n').textContent = fiche.nb_votes || 0;
+  sb.rpc('nb_envies_deblocage', { c: fiche.id }).then(({ data }) => { $('st-w').textContent = data || 0; });
   const { data } = await sb.rpc('stats_fiche', { jours: 30 });
   const j = data || [];
   if (!j.length) return;
@@ -328,6 +340,11 @@ $('form').addEventListener('submit', async e => {
   if (error) return msg(t('cr_e_save'));
   nouvellePhoto = null;
   await charger();
+  // Contact privé (table à part, jamais publique)
+  if (fiche){
+    const prive = {}; document.querySelectorAll('[data-p]').forEach(i => { if (i.value.trim()) prive[i.dataset.p] = i.value.trim(); });
+    await sb.from('contacts_prives').upsert({ creatrice_id: fiche.id, liens: prive });
+  }
   msg(fiche && fiche.statut === 'en_attente' ? t('cr_sent') : t('cr_saved'), true);
 });
 
@@ -341,6 +358,9 @@ function remplir(){
   $('ville').value = fiche.ville || '';
   $('cheveux').value = fiche.cheveux || '';
   extras = [0,1].map(i => (fiche.photos||[])[i] ? { url: fiche.photos[i] } : null); dessinerExtras();
+  sb.from('contacts_prives').select('liens').eq('creatrice_id', fiche.id).maybeSingle().then(({ data }) => {
+    const l = (data && data.liens) || {}; document.querySelectorAll('[data-p]').forEach(i => i.value = l[i.dataset.p] || '');
+  });
   $('bio').value = fiche.bio || ''; $('bio-n').textContent = $('bio').value.length;
   if (fiche.photo_url){ $('apercu').style.backgroundImage = 'url(' + fiche.photo_url + ')'; $('apercu').textContent = ''; }
   document.querySelectorAll('[data-l]').forEach(i => i.value = (fiche.liens || {})[i.dataset.l] || '');

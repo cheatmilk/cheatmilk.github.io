@@ -137,6 +137,11 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
     <div class="clans" id="clans"></div>
     <div class="hint" data-t="cr_clan_hint">Choisis celui qui te ressemble le plus.</div>
     <label class="check"><input type="checkbox" id="pieds"> <span data-t="cr_feet">🦶 Je propose aussi des photos de pieds</span></label>
+    <label class="check"><input type="checkbox" id="ia"> <span data-t="cr_ia">🤖 Cette créatrice est générée par IA</span></label>
+    <div id="bloc-ia" class="hide">
+      <div class="hint" data-t="cr_ia_hint">Tu es la personne derrière elle : on vérifie quand même TON identité (18+), mais le visage des photos n'a pas besoin d'être le tien. Sa fiche affiche un badge 🤖 IA.</div>
+      <label class="check"><input type="checkbox" id="ia-ok"> <span data-t="cr_ia_rules">Je confirme qu'elle ne ressemble à aucune personne réelle et qu'elle a clairement l'air majeure.</span></label>
+    </div>
     <div class="hint" data-t="cr_feet_hint">Tu apparaîtras aussi dans l'onglet 🦶 Pieds. Ton clan ne change pas.</div>
 
     <label for="bio"><span data-t="cr_bio">Ta présentation</span> <span style="font-weight:500" data-t="opt">(facultatif)</span></label>
@@ -205,6 +210,7 @@ const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb
 const t = CM.t;
 const $ = id => document.getElementById(id);
 let user = null, fiche = null, nouvellePhoto = null, clan = null;
+$('ia').onchange = () => $('bloc-ia').classList.toggle('hide', !$('ia').checked);
 // Photos en plus : 2 cases, chacune = { url } (déjà en ligne) ou { blob } (nouvelle)
 let extras = [null, null], extraCible = 0;
 function dessinerExtras(){
@@ -311,6 +317,7 @@ $('form').addEventListener('submit', async e => {
   const nom = $('nom').value.trim();
   if (nom.length < 2) return msg(t('cr_e_nom'));
   if (!fiche && !nouvellePhoto) return msg(t('cr_e_addphoto'));
+  if ($('ia').checked && !$('ia-ok').checked) return msg(t('cr_e_ia'));
   const prixC = Math.round(parseFloat(String($('prix').value).replace(',', '.')) * 100);
   const wallet = $('wallet').value.trim();
   if (wallet && !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(wallet)) return msg(t('cr_e_wallet'));
@@ -342,7 +349,7 @@ $('form').addEventListener('submit', async e => {
   }
   const champs = { nom_scene: nom, bio: $('bio').value.trim() || null, photo_url, liens, clan, pieds: $('pieds').checked,
     photos, age, pays: $('pays').value || null, ville: $('ville').value.trim() || null, cheveux: $('cheveux').value || null,
-    prix_cents: (prixC >= 200 && prixC <= 10000) ? prixC : 500 };
+    prix_cents: (prixC >= 200 && prixC <= 10000) ? prixC : 500, ia: $('ia').checked };
   const { error } = fiche
     ? await sb.from('creatrices').update(champs).eq('id', fiche.id)
     : await sb.from('creatrices').insert({ ...champs, user_id: user.id });
@@ -363,6 +370,7 @@ function remplir(){
   $('nom').value = fiche.nom_scene || '';
   clan = fiche.clan || null; dessinerClans();
   $('pieds').checked = !!fiche.pieds;
+  $('ia').checked = !!fiche.ia; $('ia-ok').checked = !!fiche.ia; $('bloc-ia').classList.toggle('hide', !fiche.ia);
   $('age').value = fiche.age || '';
   $('pays').value = fiche.pays || '';
   $('ville').value = fiche.ville || '';

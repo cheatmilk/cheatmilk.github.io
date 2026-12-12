@@ -115,6 +115,7 @@ header img{height:46px}
 .points i{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.5;box-shadow:0 0 0 1.5px #123a6b}
 .points i.on{opacity:1}
 .infos{font-weight:700;font-size:14px;margin-top:4px;opacity:.9}
+.bia{font-size:.8em;margin-left:4px}
 .prive-f{margin-top:16px;background:#e6f1ff;border-radius:16px;padding:12px}
 .prive-f h3{font-family:'Fredoka',sans-serif;font-size:18px;margin-bottom:8px}
 .ct{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-weight:800;font-size:14px}
@@ -216,11 +217,13 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
   <button class="tab" data-tri="dix" data-t="tab_10">💯 Les 10/10</button>
   <button class="tab" data-tri="nouvelles" data-t="tab_new">✨ Nouvelles</button>
   <button class="tab" data-tri="pieds" data-t="tab_feet">🦶 Pieds</button>
+  <button class="tab" data-tri="ia" data-t="tab_ia">🤖 IA</button>
   <a class="tab" href="/boutique/" style="text-decoration:none" data-t="bq_link">👕 Boutique</a>
 </div>
 
 <div class="clanf" id="clanf"></div>
 <div id="filtres" hidden><div class="boite">
+  <div><label data-t="f_type">Type</label><select id="fType"></select></div>
   <div><label data-t="f_age">Âge</label><select id="fAge"></select></div>
   <div><label data-t="f_hair">Cheveux</label><select id="fCheveux"></select></div>
   <div><label data-t="f_country">Pays</label><select id="fPays"></select></div>
@@ -285,6 +288,8 @@ function esc(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 function trier(liste){
   const l = liste.slice();
   if (tri === 'nouvelles') return l.sort((a,b) => new Date(b.validated_at||0) - new Date(a.validated_at||0));
+  if (tri === 'ia') return l.filter(f => f.ia).sort((a,b) => moy(b) - moy(a) || b.nb_votes - a.nb_votes);
+  if (tri === 'ia') return l.filter(f => f.ia).sort((a,b) => ((moyenne(b)||0) - (moyenne(a)||0)) || (b.nb_votes - a.nb_votes));
   if (tri === 'pieds') return l.filter(f => f.pieds || f.clan === 'myrtille').sort((a,b) => new Date(b.validated_at||0) - new Date(a.validated_at||0));
   if (tri === 'milkyway') return l.filter(f => f.label).sort((a,b) => a.numero - b.numero);
   if (tri === 'dix') return l.filter(f => f.nb_votes > 0).sort((a,b) => (moyenne(b)-moyenne(a)) || (b.nb_votes-a.nb_votes));
@@ -294,20 +299,22 @@ function trier(liste){
 }
 
 // ---- Filtres : clan, âge, cheveux, pays, ville ----
-let fClan = '', fAge = '', fCheveux = '', fPays = '', fVille = '';
+let fClan = '', fAge = '', fCheveux = '', fPays = '', fVille = '', fType = '';
 const AGES = { '18-25':[18,25], '26-35':[26,35], '36+':[36,200] };
 function filtrer(l){
   return l.filter(f => (!fClan || f.clan === fClan)
+    && (!fType || (fType === 'ia' ? f.ia : !f.ia))
     && (!fAge || (f.age && f.age >= AGES[fAge][0] && f.age <= AGES[fAge][1]))
     && (!fCheveux || f.cheveux === fCheveux)
     && (!fPays || f.pays === fPays)
     && (!fVille || CM.normVille(f.ville) === fVille));
 }
-function nbFiltres(){ return [fAge, fCheveux, fPays, fVille].filter(Boolean).length; }
+function nbFiltres(){ return [fType, fAge, fCheveux, fPays, fVille].filter(Boolean).length; }
 function dessinerFiltres(){
   document.getElementById('clanf').innerHTML = Object.entries(CM.CLANS).map(([k,C]) => `<button data-fc="${k}" class="${fClan===k?'on':''}" style="--c:${C.couleur}">${C.emoji} ${C.nom}</button>`).join('')
     + `<button data-fopen="1" class="${nbFiltres()?'on':''}">${t('f_title')}${nbFiltres() ? ' · '+nbFiltres() : ''}</button>`;
   const opt = (v, txt, sel) => `<option value="${v}"${v===sel?' selected':''}>${txt}</option>`;
+  document.getElementById('fType').innerHTML = opt('', t('f_all'), fType) + opt('reel', t('f_real'), fType) + opt('ia', t('tab_ia'), fType);
   document.getElementById('fAge').innerHTML = opt('', t('f_all'), fAge) + Object.keys(AGES).map(k => opt(k, k, fAge)).join('');
   document.getElementById('fCheveux').innerHTML = opt('', t('f_all'), fCheveux) + CM.CHEVEUX.map(k => opt(k, t('hair_'+k), fCheveux)).join('');
   const pays = [...new Set(fiches.map(f => f.pays).filter(Boolean))].map(c => [c, CM.nomPays(c)]).sort((a,b) => a[1].localeCompare(b[1]));
@@ -323,13 +330,14 @@ document.getElementById('clanf').addEventListener('click', e => {
 });
 document.getElementById('filtres').addEventListener('change', e => {
   const v = e.target.value;
+  if (e.target.id === 'fType') fType = v;
   if (e.target.id === 'fAge') fAge = v;
   if (e.target.id === 'fCheveux') fCheveux = v;
   if (e.target.id === 'fPays'){ fPays = v; fVille = ''; }
   if (e.target.id === 'fVille') fVille = v;
   dessinerFiltres(); afficher();
 });
-document.getElementById('fReset').onclick = () => { fClan = fAge = fCheveux = fPays = fVille = ''; dessinerFiltres(); afficher(); };
+document.getElementById('fReset').onclick = () => { fClan = fAge = fCheveux = fPays = fVille = fType = ''; dessinerFiltres(); afficher(); };
 
 function afficher(){
   const l = filtrer(trier(fiches));
@@ -341,6 +349,8 @@ function afficher(){
       ? `<div class="vide"><b>${t('empty_mw_b')}</b>${t('empty_mw')}</div>`
       : tri === 'pieds'
       ? `<div class="vide"><b>${t('empty_feet_b')}</b>${t('empty_feet')}</div>`
+      : tri === 'ia'
+      ? `<div class="vide"><b>${t('empty_ia_b')}</b>${t('empty_ia')}</div>`
       : fiches.length
       ? `<div class="vide"><b>${t('empty_10_b')}</b>${t('empty_10')}</div>`
       : `<div class="vide"><b>${t('empty_b')}</b>${t('empty')}</div>`;
@@ -354,7 +364,7 @@ function afficher(){
       ${f.photo_url ? `<img class="photo" src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}" loading="lazy">` : '<img class="photo" alt="">'}
       <span class="num">#${f.numero}</span>
       <div class="bas">
-        <div class="nom"><span>${esc(f.nom_scene)}</span>${COCHE}${f.label ? BOUTEILLE : ''}</div>
+        <div class="nom"><span>${esc(f.nom_scene)}</span>${f.ia ? '<b class="bia">🤖</b>' : COCHE}${f.label ? BOUTEILLE : ''}</div>
         <button class="note${m===null?' nv':''}" aria-label="Voter">${m===null ? t('rate_it') : fmt(m)} ${CRAYON}</button>
       </div>
       <div class="vote">
@@ -433,7 +443,8 @@ function ouvrirFiche(id){
       if (!ph.length) return '<div class="grande"></div>';
       return `<div class="galerie" id="galerie">${ph.map(u => `<img class="grande" src="${esc(u)}" alt="${esc(f.nom_scene)}">`).join('')}</div>` + (ph.length > 1 ? `<div class="points" id="points">${ph.map((_,i) => `<i class="${i?'':'on'}"></i>`).join('')}</div>` : ''); })()}
     <div class="corps">
-      <h2>${esc(f.nom_scene)} ${COCHE}${f.label ? BOUTEILLE : ''}</h2>
+      <h2>${esc(f.nom_scene)} ${f.ia ? '<b class="bia">🤖</b>' : COCHE}${f.label ? BOUTEILLE : ''}</h2>
+      ${f.ia ? `<div class="infos" style="color:#8b5cf6">${t('ia_note')}</div>` : ''}
       ${(() => { const bits = [];
         if (f.age) bits.push(t('ans',{n:f.age}));
         if (f.ville || f.pays) bits.push('📍 ' + [f.ville ? esc(f.ville) : '', f.pays ? CM.drapeau(f.pays) + ' ' + CM.nomPays(f.pays) : ''].filter(Boolean).join(', '));
@@ -625,7 +636,7 @@ async function charger(){
     (v||[]).forEach(x => mesVotes[x.creatrice_id] = x.note);
   }
   const { data, error } = await sb.from('creatrices')
-    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan,pieds,photos,age,pays,ville,cheveux,contact_types,prix_cents')
+    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan,pieds,photos,age,pays,ville,cheveux,contact_types,prix_cents,ia')
     .eq('statut','validee');
   if (error){ grille.innerHTML = `<div class="vide"><b>${t('load_err_b')}</b>${t('load_err')}</div>`; return; }
   fiches = data || [];

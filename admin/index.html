@@ -125,6 +125,7 @@ async function charger(){
         <div class="liens">${L}</div>
         <p>${f.verifiee_le ? '🔵 Identité vérifiée le ' + new Date(f.verifiee_le).toLocaleDateString('fr-FR')
           : (papiers[f.id] ? '🔒 Papiers : ' + papiers[f.id].map(d => `<a href="${esc(d.url)}" target="_blank" rel="noopener" style="color:#2f7fe0;font-weight:800">${esc(d.nom)}</a>`).join(' · ') : '⚠️ Aucun papier d\'identité reçu')}</p>
+        ${f.ia ? '<p style="color:#8b5cf6;font-weight:800">🤖 Créatrice IA : vérifie l\'identité de la personne derrière (18+), et que l\'image ne ressemble à personne de réel et a clairement l\'air majeure.</p>' : ''}
         <p><b>Âge déclaré : ${f.age ? f.age + ' ans' : '⚠️ non indiqué'}</b> (à comparer avec la pièce d'identité)${f.ville || f.pays ? ' · 📍 ' + esc(f.ville || '') + ' ' + (f.pays ? String.fromCodePoint(...[...f.pays].map(x => 0x1F1E6 + x.charCodeAt(0) - 65)) : '') : ''}${f.cheveux ? ' · ' + f.cheveux : ''}${(f.photos||[]).length ? ' · 🖼️ +' + f.photos.length + ' photo(s)' : ''}</p>
         ${(f.photos||[]).map(u => `<img src="${esc(u)}" alt="" style="width:70px;height:94px;object-fit:cover;border-radius:8px;margin-right:6px">`).join('')}
         <p>Clan : <select data-clan>${[['','—'],['nature','🔵 Nature'],['framboise','🍒 Cerise'],['banana','🍑 Pêche'],['myrtille','🍇 Raisin (pieds)']].map(([v,n]) => `<option value="${v}"${(f.clan||'')===v?' selected':''}>${n}</option>`).join('')}</select></p>

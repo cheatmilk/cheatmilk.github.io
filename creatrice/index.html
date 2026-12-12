@@ -169,6 +169,12 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
         <div class="lien"><span>💬 WhatsApp</span><input type="text" data-p="whatsapp" maxlength="60" autocapitalize="none"></div>
         <div class="lien"><span data-t="ct_other">Autre</span><input type="text" data-p="autre" maxlength="60" autocapitalize="none"></div>
       </div>
+      <div class="deux" style="margin-top:4px">
+        <div style="flex:0 0 110px"><label for="prix" data-t="cr_prix">Prix du déblocage</label><input type="number" id="prix" min="2" max="100" step="0.5" inputmode="decimal" value="5"></div>
+        <div><label for="wallet" data-t="cr_wallet">Ton adresse Solana (Phantom)</label><input type="text" id="wallet" maxlength="44" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="C7WM…" style="width:100%;font:inherit;font-size:15px;padding:12px 12px;border:2px solid var(--navy);border-radius:12px"></div>
+      </div>
+      <div class="hint" data-t="cr_prix_hint">En USDC (≈ dollars), entre 2 et 100. Tu touches 70 %.</div>
+      <div class="hint" data-t="cr_wallet_hint">Tes 70 % arrivent ici directement à chaque déblocage. Seulement ton adresse publique, jamais ta phrase secrète.</div>
     </div>
 
 
@@ -305,6 +311,9 @@ $('form').addEventListener('submit', async e => {
   const nom = $('nom').value.trim();
   if (nom.length < 2) return msg(t('cr_e_nom'));
   if (!fiche && !nouvellePhoto) return msg(t('cr_e_addphoto'));
+  const prixC = Math.round(parseFloat(String($('prix').value).replace(',', '.')) * 100);
+  const wallet = $('wallet').value.trim();
+  if (wallet && !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(wallet)) return msg(t('cr_e_wallet'));
   const age = parseInt($('age').value, 10);
   if (!(age >= 18 && age <= 99)) return msg(t('cr_e_age'));
   const tousDocs = docs.recto && docs.verso && docs.selfie;
@@ -332,7 +341,8 @@ $('form').addEventListener('submit', async e => {
     photos.push(sb.storage.from('photos-creatrices').getPublicUrl(ch).data.publicUrl);
   }
   const champs = { nom_scene: nom, bio: $('bio').value.trim() || null, photo_url, liens, clan, pieds: $('pieds').checked,
-    photos, age, pays: $('pays').value || null, ville: $('ville').value.trim() || null, cheveux: $('cheveux').value || null };
+    photos, age, pays: $('pays').value || null, ville: $('ville').value.trim() || null, cheveux: $('cheveux').value || null,
+    prix_cents: (prixC >= 200 && prixC <= 10000) ? prixC : 500 };
   const { error } = fiche
     ? await sb.from('creatrices').update(champs).eq('id', fiche.id)
     : await sb.from('creatrices').insert({ ...champs, user_id: user.id });
@@ -343,7 +353,7 @@ $('form').addEventListener('submit', async e => {
   // Contact privé (table à part, jamais publique)
   if (fiche){
     const prive = {}; document.querySelectorAll('[data-p]').forEach(i => { if (i.value.trim()) prive[i.dataset.p] = i.value.trim(); });
-    await sb.from('contacts_prives').upsert({ creatrice_id: fiche.id, liens: prive });
+    await sb.from('contacts_prives').upsert({ creatrice_id: fiche.id, liens: prive, wallet_solana: $('wallet').value.trim() || null });
   }
   msg(fiche && fiche.statut === 'en_attente' ? t('cr_sent') : t('cr_saved'), true);
 });
@@ -358,8 +368,10 @@ function remplir(){
   $('ville').value = fiche.ville || '';
   $('cheveux').value = fiche.cheveux || '';
   extras = [0,1].map(i => (fiche.photos||[])[i] ? { url: fiche.photos[i] } : null); dessinerExtras();
-  sb.from('contacts_prives').select('liens').eq('creatrice_id', fiche.id).maybeSingle().then(({ data }) => {
+  $('prix').value = ((fiche.prix_cents || 500) / 100);
+  sb.from('contacts_prives').select('liens, wallet_solana').eq('creatrice_id', fiche.id).maybeSingle().then(({ data }) => {
     const l = (data && data.liens) || {}; document.querySelectorAll('[data-p]').forEach(i => i.value = l[i.dataset.p] || '');
+    $('wallet').value = (data && data.wallet_solana) || '';
   });
   $('bio').value = fiche.bio || ''; $('bio-n').textContent = $('bio').value.length;
   if (fiche.photo_url){ $('apercu').style.backgroundImage = 'url(' + fiche.photo_url + ')'; $('apercu').textContent = ''; }

@@ -123,6 +123,8 @@ header img{height:46px}
 .prive-f .btn{margin-top:8px}
 .prive-f .attente{text-align:center;font-weight:800;font-size:14px;margin-top:8px;color:#ff4f8b}
 .prive-f .note{font-size:12px;opacity:.7;margin-top:6px}
+.prive-f .lienpetit{display:block;text-align:center;margin-top:8px;font-size:13px;font-weight:700;color:#123a6b;background:none;border:none;text-decoration:underline;cursor:pointer;width:100%}
+.prive-f .etat{text-align:center;font-weight:700;font-size:13px;margin-top:6px}
 .coms{margin-top:18px;border-top:2px solid var(--bg,#e6f1ff);padding-top:12px}
 .coms h3{font-family:'Fredoka',sans-serif;font-size:18px;margin-bottom:8px}
 .com{background:#e6f1ff;border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:14px;position:relative}
@@ -443,7 +445,8 @@ function ouvrirFiche(id){
       ${f.bio ? `<p class="bio">${esc(f.bio)}</p>` : ''}
       ${liens ? `<div class="reseaux">${liens}</div>` : ''}
       ${(f.contact_types||[]).length ? `<div class="prive-f" id="prive"><h3>${t('ct_title')}</h3><div id="ctListe">${(f.contact_types||[]).map(k => `<div class="ct">${CT_NOMS[k]||k} <span class="flou">${'x'.repeat(9)}.${'y'.repeat(4)}</span></div>`).join('')}</div>
-        <button class="btn" id="ctBtn">${t('ct_unlock')}</button><div class="attente" id="ctWait"></div></div>` : ''}
+        <button class="btn" id="ctBtn">${t('ct_pay_btn', { p: prixTxt(f.prix_cents) })}</button><div class="etat" id="ctEtat"></div>
+        <button class="lienpetit" id="ctEnvie">${t('ct_nocrypto')}</button><div class="attente" id="ctWait"></div></div>` : ''}
       <a class="btn ghost" href="/boutique/?star=${f.numero}" style="margin-top:14px">${t('bq_her')}</a>
       <div class="coms"><h3>${t('cm_title')}</h3><div id="comListe"></div>
         ${user ? `<form class="ecrire" id="comForm"><textarea id="comTexte" maxlength="300" placeholder="${esc(t('cm_ph'))}"></textarea><button type="submit">${t('cm_send')}</button></form>`
@@ -452,6 +455,7 @@ function ouvrirFiche(id){
     </div>`;
   chargerComs(f.id);
   chargerPrive(f);
+  if (new URLSearchParams(location.search).get('payer') === '1') setTimeout(() => { const pv = document.getElementById('prive'); if (pv) pv.scrollIntoView({ block:'center', behavior:'smooth' }); }, 400);
   feuille.dataset.id = f.id;
   const gal = document.getElementById('galerie'), pts = document.getElementById('points');
   if (gal && pts) gal.addEventListener('scroll', () => { const i = Math.round(gal.scrollLeft / gal.clientWidth); pts.querySelectorAll('i').forEach((d,j) => d.classList.toggle('on', j === i)); }, { passive:true });
@@ -471,8 +475,49 @@ async function chargerPrive(f){
   document.getElementById('ctListe').innerHTML = Object.entries(data).map(([k,v]) => `<div class="ct">${CT_NOMS[k]||k} <span class="clair">${esc(v)}</span></div>`).join('') + `<div class="note">${t('ct_mine')}</div>`;
   const b = document.getElementById('ctBtn'); if (b) b.remove();
 }
-feuille.addEventListener('click', async e => {
+function prixTxt(c){ c = c || 500; const v = c % 100 ? (c / 100).toFixed(2) : String(c / 100); return ['en','ja','ar'].includes(CM.LANG) ? v : v.replace('.', ','); }
+// ---- Paiement USDC sur Solana avec Phantom (70 % fille / 30 % Cheat Milk) ----
+function chargerScript(src){ return new Promise((ok, ko) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); }
+function etat(txt){ const el = document.getElementById('ctEtat'); if (el) el.textContent = txt || ''; }
+async function payer(f){
+  const retour = location.origin + '/?payer=1#star-' + f.numero;
+  const ph = (window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom ? window.solana : null);
+  if (!ph){ // pas dans Phantom : on rouvre la page dans le navigateur de Phantom
+    toast(t('pay_open'));
+    location.href = 'https://phantom.app/ul/browse/' + encodeURIComponent(retour) + '?ref=' + encodeURIComponent(location.origin);
+    return;
+  }
+  if (!user){ toast(t('pay_login')); setTimeout(() => location.href = '/compte/?retour=' + encodeURIComponent('/?payer=1#star-' + f.numero), 1500); return; }
+  const b = document.getElementById('ctBtn'); if (b) b.disabled = true;
+  try {
+    await chargerScript('/js/vendor/solana-web3-1.99.0.min.js');
+    await chargerScript('/js/paiement-solana.js');
+    const { publicKey } = await ph.connect();
+    const prep = await sb.functions.invoke('paiement-solana', { body: { action:'preparer', creatrice_id: f.id } });
+    const d = prep.data || {};
+    if (d.error === 'deja'){ chargerPrive(f); return; }
+    if (!d.blockhash) throw new Error(d.error || 'prep');
+    const tx = CMSolana.construire(solanaWeb3, publicKey.toString(), d);
+    const { signature } = await ph.signAndSendTransaction(tx);
+    etat(t('pay_wait'));
+    for (let i = 0; i < 30; i++){
+      await new Promise(r => setTimeout(r, 3000));
+      const v = await sb.functions.invoke('paiement-solana', { body: { action:'verifier', creatrice_id: f.id, signature } });
+      const r = v.data || {};
+      if (r.ok){ etat(''); toast(t('pay_ok')); chargerPrive(f); return; }
+      if (r.error && !['en_attente','reseau'].includes(r.error)) throw new Error(r.error);
+    }
+    throw new Error('delai');
+  } catch (err){
+    etat(t('pay_err') + ' ' + t('pay_need'));
+  } finally { const b2 = document.getElementById('ctBtn'); if (b2) b2.disabled = false; }
+}
+feuille.addEventListener('click', e => {
   if (!e.target.closest('#ctBtn')) return;
+  const f = fiches.find(x => x.id === feuille.dataset.id); if (f) payer(f);
+});
+feuille.addEventListener('click', async e => {
+  if (!e.target.closest('#ctEnvie')) return;
   if (!user){ location.href = '/compte/?retour=/'; return; }
   const id = feuille.dataset.id;
   const { error } = await sb.from('envies_deblocage').insert({ membre_id: user.id, creatrice_id: id });
@@ -580,7 +625,7 @@ async function charger(){
     (v||[]).forEach(x => mesVotes[x.creatrice_id] = x.note);
   }
   const { data, error } = await sb.from('creatrices')
-    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan,pieds,photos,age,pays,ville,cheveux,contact_types')
+    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan,pieds,photos,age,pays,ville,cheveux,contact_types,prix_cents')
     .eq('statut','validee');
   if (error){ grille.innerHTML = `<div class="vide"><b>${t('load_err_b')}</b>${t('load_err')}</div>`; return; }
   fiches = data || [];

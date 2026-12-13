@@ -21,6 +21,7 @@ label{display:block;font-weight:800;font-size:15px;margin:14px 0 6px}
 input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--navy);border-radius:12px;background:#fff;color:var(--navy)}
 textarea{min-height:90px;resize:vertical}
 .hint{font-size:13px;margin-top:4px;opacity:.8}
+.iaverif{margin-top:8px;background:#f3ecff;border:2px solid #8b5cf6;color:#5b3bb5;border-radius:12px;padding:8px 10px;font-weight:800;font-size:14px}
 .coller{margin-top:8px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;padding:9px 12px;font:800 14px 'Nunito',sans-serif;cursor:pointer}
 .phantom{margin-top:10px;background:#f3ecff;border:2px solid #8b5cf6;border-radius:14px;padding:10px 12px}
 .phantom summary{font-weight:800;color:#5b3bb5;cursor:pointer;list-style:none}
@@ -202,13 +203,14 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
     <div class="verif">
       <h3 data-t="cr_verif">🔒 Vérification d'identité</h3>
       <div class="hint" data-t="cr_verif_hint">Obligatoire. Visible uniquement par l'équipe Cheat Milk, jamais publié, supprimé dès que ton profil est vérifié.</div>
+      <div class="iaverif hide" id="verif-ia" data-t="cr_verif_ia">🤖 Fiche IA : c'est TA pièce d'identité à toi qu'on demande, pas celle du modèle. Le selfie, c'est toi avec ta carte.</div>
       <div class="doc"><span data-t="cr_recto">Carte d'identité — recto</span><button type="button" data-doc="recto" data-t="cr_add">Ajouter</button></div>
       <div class="doc"><span data-t="cr_verso">Carte d'identité — verso</span><button type="button" data-doc="verso" data-t="cr_add">Ajouter</button></div>
       <div class="doc"><span data-t="cr_selfie">Selfie avec ta carte + un papier « Cheat Milk » et la date du jour</span><button type="button" data-doc="selfie" data-t="cr_add">Ajouter</button></div>
       <div class="hint" id="verif-etat"></div>
       <input type="file" id="fdoc" accept="image/jpeg,image/png,image/webp" class="hide">
     </div>
-    <label class="check"><input type="checkbox" id="accord"> <span data-t="cr_accord">J'ai 18 ans ou plus, je suis bien la personne sur la photo, et j'accepte que Cheat Milk vérifie mon identité et mon âge avant de publier ma fiche.</span> <a href="/regles/" target="_blank" data-t="regles" style="color:#ff4f8b;font-weight:800">Règles</a></label>
+    <label class="check"><input type="checkbox" id="accord"> <span data-t="cr_accord">J'ai 18 ans ou plus, je suis bien la personne sur la photo, et j'accepte que Cheat Milk vérifie mon identité et mon âge avant de publier ma fiche.</span> <a href="/regles/" target="_blank" data-t="regles" style="color:#ff4f8b;font-weight:800">Règles</a> · <a href="/faq/" target="_blank" style="color:#ff4f8b;font-weight:800">FAQ</a></label>
 
     <button class="btn" id="envoyer" type="submit" data-t="cr_send">Envoyer ma fiche</button>
     <div class="msg" id="msg"></div>
@@ -219,14 +221,20 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
 <div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
 
-<script src="/js/langue.js?v=20261213d"></script>
+<script src="/js/langue.js?v=20261213e"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
 const t = CM.t;
 const $ = id => document.getElementById(id);
 let user = null, fiche = null, nouvellePhoto = null, clan = null;
-$('ia').onchange = () => $('bloc-ia').classList.toggle('hide', !$('ia').checked);
+function majIa(){
+  const ia = $('ia').checked;
+  $('bloc-ia').classList.toggle('hide', !ia); $('verif-ia').classList.toggle('hide', !ia);
+  const a = document.querySelector('[data-t="cr_accord"], [data-t="cr_accord_ia"]');
+  if (a){ a.dataset.t = ia ? 'cr_accord_ia' : 'cr_accord'; a.textContent = t(a.dataset.t); }
+}
+$('ia').onchange = majIa;
 // Photos en plus : 2 cases, chacune = { url } (déjà en ligne) ou { blob } (nouvelle)
 let extras = [null, null], extraCible = 0;
 function dessinerExtras(){
@@ -392,7 +400,7 @@ function remplir(){
   $('nom').value = fiche.nom_scene || '';
   clan = fiche.clan || null; dessinerClans();
   $('pieds').checked = !!fiche.pieds;
-  $('ia').checked = !!fiche.ia; $('ia-ok').checked = !!fiche.ia; $('bloc-ia').classList.toggle('hide', !fiche.ia);
+  $('ia').checked = !!fiche.ia; $('ia-ok').checked = !!fiche.ia; majIa();
   $('age').value = fiche.age || '';
   $('pays').value = fiche.pays || '';
   $('ville').value = fiche.ville || '';

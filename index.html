@@ -49,6 +49,7 @@ header img{height:46px}
 #grille .secret{border:none;border-radius:12px;background:var(--pink,#ff4f8b);color:#fff;font:800 13px 'Nunito',sans-serif;padding:8px 6px;box-shadow:0 3px 0 #123a6b;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #grille .secret.ok{background:#fff;color:#123a6b;border:2px solid #2f7fe0;box-shadow:0 3px 0 #2f7fe0}
 #grille .secret:active{transform:translateY(2px);box-shadow:0 1px 0 #123a6b}
+.punch{font-family:'Fredoka',sans-serif;font-weight:700;font-style:italic;font-size:22px;line-height:1.2;color:#ff4f8b;text-align:center;max-width:1100px;margin:18px auto 6px;padding:0 20px}
 #grille{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1100px;margin:0 auto;padding:0 16px 10px}
 @media(min-width:700px){#grille{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:1000px){#grille{grid-template-columns:repeat(4,1fr)}}
@@ -121,6 +122,7 @@ header img{height:46px}
 .infos{font-weight:700;font-size:14px;margin-top:4px;opacity:.9}
 .bia{font-size:.8em;margin-left:4px}
 .prive-f{margin-top:16px;background:#e6f1ff;border-radius:16px;padding:12px}
+.prive-f .sous{font-family:'Fredoka',sans-serif;font-style:italic;font-weight:700;color:#ff4f8b;margin:-4px 0 8px}
 .prive-f h3{font-family:'Fredoka',sans-serif;font-size:18px;margin-bottom:8px}
 .ct{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-weight:800;font-size:14px}
 .ct .flou{filter:blur(6px);user-select:none;font-weight:700}
@@ -210,6 +212,8 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
   <div class="g-clans" id="gClans"></div>
 </section>
 
+<p class="punch" data-t="hook_9">Son mec paie le resto. Toi, tu as le dessert.</p>
+
 <section id="vitrine" hidden>
   <h2>⭐ <span>Milky Way</span><small data-t="mw_sub">Les stars signées de l'agence Cheat Milk</small></h2>
   <div class="rail" id="rail"></div>
@@ -252,7 +256,7 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
 <div id="aide" hidden><span data-t="aide">✏️ Touche la note pour voter de 1 à 10</span> <button id="aideOk">OK</button></div>
 <div id="toast"></div>
 
-<script src="/js/langue.js?v=20261213e"></script>
+<script src="/js/langue.js?v=20261213f"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
@@ -461,7 +465,7 @@ function ouvrirFiche(id){
       <div class="score"><b>${m===null ? '–' : fmt(m)}</b><span>${t(f.nb_votes>1?'vote_n':'vote_1',{n:f.nb_votes})}${mien ? '<br>'+t('your_note',{n:mien}) : ''}</span><button class="voter">${mien ? t('change_note') : t('vote')}</button></div>
       <div class="chiffres" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
       ${f.bio ? `<p class="bio">${esc(f.bio)}</p>` : ''}
-      ${(f.contact_types||[]).length ? `<div class="prive-f" id="prive"><h3>${t('ct_title_f')}</h3><div id="ctListe">${[...(f.contact_types||[])].sort((a,b) => CT_ORDRE.indexOf(a) - CT_ORDRE.indexOf(b)).map(k => `<div class="ct">${CT_NOMS[k]||k} <span class="flou">${'x'.repeat(9)}.${'y'.repeat(4)}</span></div>`).join('')}</div>
+      ${(f.contact_types||[]).length ? `<div class="prive-f" id="prive"><h3>${t('ct_title_f')}</h3><p class="sous">${t('hook_14')}</p><div id="ctListe">${[...(f.contact_types||[])].sort((a,b) => CT_ORDRE.indexOf(a) - CT_ORDRE.indexOf(b)).map(k => `<div class="ct">${CT_NOMS[k]||k} <span class="flou">${'x'.repeat(9)}.${'y'.repeat(4)}</span></div>`).join('')}</div>
         <button class="btn" id="ctBtn" data-m="sol">${t('ct_pay_sol', { p: prixTxt(f.prix_cents) })}</button>
         <button class="btn ghost" id="ctBtnU" data-m="usdc" style="margin-top:8px">${t('ct_pay_btn', { p: prixTxt(f.prix_cents) })}</button><div class="etat" id="ctEtat"></div>
         <button class="lienpetit" id="ctEnvie">${t('ct_nocrypto')}</button><div class="attente" id="ctWait"></div></div>` : ''}

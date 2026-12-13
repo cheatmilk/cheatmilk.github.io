@@ -5,6 +5,14 @@
   const ATA = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
   const MEMO = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'; // programme Memo v2
   const SYS = '11111111111111111111111111111111';
+  const BUDGET = 'ComputeBudget111111111111111111111111111111';
+  // Limite de calcul et petite priorité : Phantom simule mieux et la transaction passe plus vite
+  function budget(W, ix, valeur, octets) {
+    const data = new Uint8Array(1 + octets); data[0] = ix;
+    let v = BigInt(valeur);
+    for (let i = 0; i < octets; i++) { data[1 + i] = Number(v & 0xffn); v >>= 8n; }
+    return new W.TransactionInstruction({ programId: new W.PublicKey(BUDGET), keys: [], data });
+  }
 
   function adresseJeton(W, proprio, mint) {
     return W.PublicKey.findProgramAddressSync(
@@ -56,10 +64,12 @@
     const payeur = new W.PublicKey(payeurStr), mint = new W.PublicKey(p.mint);
     const cm = new W.PublicKey(p.wallet_cm);
     const tx = new W.Transaction({ feePayer: payeur, recentBlockhash: p.blockhash });
-    tx.add(creerCompteSiBesoin(W, payeur, cm, mint));
+    tx.add(budget(W, 2, 120000, 4));  // setComputeUnitLimit
+    tx.add(budget(W, 3, 20000, 8));   // setComputeUnitPrice (micro-lamports)
+    if (p.creer_cm !== false) tx.add(creerCompteSiBesoin(W, payeur, cm, mint));
     if (p.wallet_fille && p.part_fille > 0) {
       const fille = new W.PublicKey(p.wallet_fille);
-      tx.add(creerCompteSiBesoin(W, payeur, fille, mint));
+      if (p.creer_fille !== false) tx.add(creerCompteSiBesoin(W, payeur, fille, mint));
       tx.add(virement(W, payeur, fille, mint, p.part_fille, p.decimales));
     }
     tx.add(virement(W, payeur, cm, mint, p.part_cm, p.decimales));

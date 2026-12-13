@@ -437,7 +437,6 @@ const fiche = document.getElementById('fiche'), feuille = document.getElementByI
 function ouvrirFiche(id){
   const f = fiches.find(x => x.id === id); if (!f) return;
   const m = moyenne(f), mien = mesVotes[f.id];
-  const liens = Object.keys(RESEAUX).map(k => { const u = lienSur(k, (f.liens||{})[k]); return u ? `<a class="${PAYANTS.includes(k)?'fan':''}" href="${esc(u)}" target="_blank" rel="noopener nofollow">${RESEAUX[k][0]}</a>` : ''; }).join('');
   feuille.innerHTML = `<button class="x" aria-label="Fermer">×</button>
     ${(() => { const ph = [f.photo_url, ...(f.photos||[])].filter(Boolean);
       if (!ph.length) return '<div class="grande"></div>';
@@ -454,8 +453,7 @@ function ouvrirFiche(id){
       <div class="score"><b>${m===null ? '–' : fmt(m)}</b><span>${t(f.nb_votes>1?'vote_n':'vote_1',{n:f.nb_votes})}${mien ? '<br>'+t('your_note',{n:mien}) : ''}</span><button class="voter">${mien ? t('change_note') : t('vote')}</button></div>
       <div class="chiffres" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
       ${f.bio ? `<p class="bio">${esc(f.bio)}</p>` : ''}
-      ${liens ? `<div class="reseaux">${liens}</div>` : ''}
-      ${(f.contact_types||[]).length ? `<div class="prive-f" id="prive"><h3>${t('ct_title')}</h3><div id="ctListe">${(f.contact_types||[]).map(k => `<div class="ct">${CT_NOMS[k]||k} <span class="flou">${'x'.repeat(9)}.${'y'.repeat(4)}</span></div>`).join('')}</div>
+      ${(f.contact_types||[]).length ? `<div class="prive-f" id="prive"><h3>${t('ct_title')}</h3><div id="ctListe">${[...(f.contact_types||[])].sort((a,b) => CT_ORDRE.indexOf(a) - CT_ORDRE.indexOf(b)).map(k => `<div class="ct">${CT_NOMS[k]||k} <span class="flou">${'x'.repeat(9)}.${'y'.repeat(4)}</span></div>`).join('')}</div>
         <button class="btn" id="ctBtn">${t('ct_pay_btn', { p: prixTxt(f.prix_cents) })}</button><div class="etat" id="ctEtat"></div>
         <button class="lienpetit" id="ctEnvie">${t('ct_nocrypto')}</button><div class="attente" id="ctWait"></div></div>` : ''}
       <a class="btn ghost" href="/boutique/?star=${f.numero}" style="margin-top:14px">${t('bq_her')}</a>
@@ -475,7 +473,16 @@ function ouvrirFiche(id){
   if (location.hash !== '#star-' + f.numero) history.replaceState(null, '', '#star-' + f.numero);
 }
 // ---- Contact privé flouté ----
-const CT_NOMS = { snap:'👻 Snapchat', telegram:'✈️ Telegram', whatsapp:'💬 WhatsApp', autre:'🔗 ' + t('ct_other') };
+const CT_NOMS = { instagram:'📸 Instagram', tiktok:'🎵 TikTok', snap:'👻 Snapchat', x:'✖️ X', telegram:'✈️ Telegram', whatsapp:'💬 WhatsApp',
+  youtube:'▶️ YouTube', twitch:'🎮 Twitch', reddit:'👽 Reddit', onlyfans:'💎 OnlyFans', mym:'💎 MYM', fansly:'💎 Fansly', fanvue:'💎 Fanvue', autre:'🔗 ' + t('ct_other') };
+const CT_ORDRE = Object.keys(CT_NOMS);
+// Une fois débloqué : lien cliquable quand on sait faire l'adresse du réseau
+function ctValeur(k, v){
+  const cle = k === 'snap' ? 'snapchat' : k;
+  if (k === 'whatsapp'){ const n = String(v).replace(/[^0-9]/g, ''); return n.length >= 8 ? `<a class="clair" href="https://wa.me/${n}" target="_blank" rel="noopener nofollow">${esc(v)}</a>` : `<span class="clair">${esc(v)}</span>`; }
+  const u = RESEAUX[cle] ? lienSur(cle, v) : null;
+  return u ? `<a class="clair" href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(v)}</a>` : `<span class="clair">${esc(v)}</span>`;
+}
 async function chargerPrive(f){
   if (!(f.contact_types||[]).length) return;
   const nb = await sb.rpc('nb_envies_deblocage', { c: f.id });
@@ -483,10 +490,11 @@ async function chargerPrive(f){
   if (!user) return;
   const { data } = await sb.rpc('contact_prive', { c: f.id });
   if (!data || feuille.dataset.id !== f.id) return;
-  document.getElementById('ctListe').innerHTML = Object.entries(data).map(([k,v]) => `<div class="ct">${CT_NOMS[k]||k} <span class="clair">${esc(v)}</span></div>`).join('') + `<div class="note">${t('ct_mine')}</div>`;
+  document.getElementById('ctListe').innerHTML = Object.entries(data).sort((a,b) => CT_ORDRE.indexOf(a[0]) - CT_ORDRE.indexOf(b[0])).map(([k,v]) => `<div class="ct">${CT_NOMS[k]||k} ${ctValeur(k, v)}</div>`).join('') + `<div class="note">${t('ct_mine')}</div>`;
   const b = document.getElementById('ctBtn'); if (b) b.remove();
 }
-function prixTxt(c){ c = c || 500; const v = c % 100 ? (c / 100).toFixed(2) : String(c / 100); return ['en','ja','ar'].includes(CM.LANG) ? v : v.replace('.', ','); }
+function usdTxt(c){ c = Math.max(0, Math.floor(c || 0)); const v = c % 100 ? (c / 100).toFixed(2) : String(c / 100); return ['en','ja','ar'].includes(CM.LANG) ? v : v.replace('.', ','); }
+function prixTxt(c){ return usdTxt(c || 500); }
 // ---- Paiement USDC sur Solana avec Phantom (70 % fille / 30 % Cheat Milk) ----
 function chargerScript(src){ return new Promise((ok, ko) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); }
 function etat(txt){ const el = document.getElementById('ctEtat'); if (el) el.textContent = txt || ''; }
@@ -504,12 +512,21 @@ async function payer(f){
     await chargerScript('/js/vendor/solana-web3-1.99.0.min.js');
     await chargerScript('/js/paiement-solana.js');
     const { publicKey } = await ph.connect();
-    const prep = await sb.functions.invoke('paiement-solana', { body: { action:'preparer', creatrice_id: f.id } });
+    etat(t('pay_check'));
+    const prep = await sb.functions.invoke('paiement-solana', { body: { action:'preparer', creatrice_id: f.id, payeur: publicKey.toString() } });
     const d = prep.data || {};
-    if (d.error === 'deja'){ chargerPrive(f); return; }
+    if (d.error === 'deja'){ etat(''); chargerPrive(f); return; }
+    if (d.error === 'solde_usdc'){ etat(t('pay_low_usdc', { a: usdTxt(d.a / 10000), p: prixTxt(f.prix_cents) })); return; }
+    if (d.error === 'solde_sol'){ etat(t('pay_low_sol', { n: (Math.ceil(d.faut / 1e6) / 1000).toFixed(3) })); return; }
     if (!d.blockhash) throw new Error(d.error || 'prep');
     const tx = CMSolana.construire(solanaWeb3, publicKey.toString(), d);
-    const { signature } = await ph.signAndSendTransaction(tx);
+    etat(t('pay_sign'));
+    const signe = await ph.signTransaction(tx);
+    const octets = signe.serialize();
+    let bin = ''; for (let i = 0; i < octets.length; i++) bin += String.fromCharCode(octets[i]);
+    const env = await sb.functions.invoke('paiement-solana', { body: { action:'envoyer', creatrice_id: f.id, tx: btoa(bin) } });
+    const signature = (env.data || {}).signature;
+    if (!signature) throw new Error((env.data || {}).error || 'envoi');
     etat(t('pay_wait'));
     for (let i = 0; i < 30; i++){
       await new Promise(r => setTimeout(r, 3000));
@@ -520,7 +537,8 @@ async function payer(f){
     }
     throw new Error('delai');
   } catch (err){
-    etat(t('pay_err') + ' ' + t('pay_need'));
+    const refus = err && (err.code === 4001 || /reject|cancel|annul/i.test(String(err.message || '')));
+    etat(refus ? t('pay_cancel') : t('pay_err') + ' ' + t('pay_need'));
   } finally { const b2 = document.getElementById('ctBtn'); if (b2) b2.disabled = false; }
 }
 feuille.addEventListener('click', e => {

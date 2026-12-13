@@ -54,7 +54,7 @@ a.retour{color:var(--navy);font-weight:800}
     <label>Nom de scène</label><input type="text" id="nfNom" maxlength="30">
     <label>Photo</label><input type="file" id="nfPhoto" accept="image/jpeg,image/png,image/webp">
     <label>Présentation (facultatif)</label><textarea id="nfBio" maxlength="300" rows="3"></textarea>
-    <label>Réseaux (facultatif)</label>
+    <label>Réseaux (facultatif, floutés sur sa fiche)</label>
     <input type="text" data-l="instagram" placeholder="Instagram" style="margin-top:6px">
     <input type="text" data-l="tiktok" placeholder="TikTok" style="margin-top:6px">
     <input type="text" data-l="snapchat" placeholder="Snapchat" style="margin-top:6px">
@@ -197,7 +197,9 @@ document.getElementById('nf').addEventListener('submit', async e => {
     if (eUp) throw eUp;
     const photo_url = sb.storage.from('photos-creatrices').getPublicUrl(chemin).data.publicUrl;
     const liens = {}; document.querySelectorAll('#nf [data-l]').forEach(i => { const v = i.value.trim(); if (v) liens[i.dataset.l] = v.slice(0,200); });
-    const { data: c, error } = await sb.from('creatrices').insert({ user_id: null, nom_scene: nom, bio: $('nfBio').value.trim() || null, photo_url, liens }).select('id').single();
+    const { data: c, error } = await sb.from('creatrices').insert({ user_id: null, nom_scene: nom, bio: $('nfBio').value.trim() || null, photo_url }).select('id').single();
+    // Ses réseaux vont dans le bloc flouté (payant), jamais en public
+    if (c && Object.keys(liens).length){ const prive = {}; for (const [k,v] of Object.entries(liens)) prive[k === 'snapchat' ? 'snap' : k] = v; await sb.from('contacts_prives').upsert({ creatrice_id: c.id, liens: prive }); }
     if (error) throw error;
     const { error: e2 } = await sb.from('creatrices').update({ statut: 'validee', verifiee_le: new Date().toISOString() }).eq('id', c.id);
     if (e2) throw e2;

@@ -105,7 +105,7 @@ st_unlocks:["Unlocks", "Déblocages", "Desbloqueos", "Desbloqueios", "Freischalt
 st_earn:["Earnings", "Gains", "Ganancias", "Ganhos", "Einnahmen", "Guadagni", "الأرباح", "Доход", "Kazançlar", "収益"],
 st_soon:["Coming soon", "Bientôt dispo", "Muy pronto", "Em breve", "Bald verfügbar", "Presto disponibile", "قريبًا", "Скоро", "Yakında", "近日公開"],
 st_wait:["Your stats will show up here as soon as your profile is online.", "Tes stats apparaîtront ici dès que ta fiche sera en ligne.", "Tus estadísticas aparecerán aquí en cuanto tu perfil esté en línea.", "Suas estatísticas aparecerão aqui assim que seu perfil estiver no ar.", "Deine Statistiken erscheinen hier, sobald dein Profil online ist.", "Le tue statistiche appariranno qui appena il profilo sarà online.", "ستظهر إحصائياتك هنا بمجرد نشر ملفك.", "Статистика появится здесь, как только анкета будет опубликована.", "Profilin yayına girdiği anda istatistiklerin burada görünecek.", "プロフィールが公開されると、ここに統計が表示されます。"],
-cl_myrtille:["Grape", "Raisin", "Uva", "Uva", "Traube", "Uva", "عنب", "Виноград", "Üzüm", "ぶどう"],
+cl_myrtille:["Cheese", "Fromage", "Queso", "Queijo", "Käse", "Formaggio", "جبن", "Сыр", "Peynir", "チーズ"],
 cm_title:["💬 Comments", "💬 Commentaires", "💬 Comentarios", "💬 Comentários", "💬 Kommentare", "💬 Commenti", "💬 التعليقات", "💬 Комментарии", "💬 Yorumlar", "💬 コメント"],
 cm_ph:["Write a nice comment…", "Écris un gentil commentaire…", "Escribe un comentario amable…", "Escreva um comentário legal…", "Schreib einen netten Kommentar…", "Scrivi un commento gentile…", "اكتب تعليقًا لطيفًا…", "Напиши приятный комментарий…", "Güzel bir yorum yaz…", "優しいコメントを書いてね…"],
 cm_send:["Send", "Envoyer", "Enviar", "Enviar", "Senden", "Invia", "إرسال", "Отправить", "Gönder", "送信"],
@@ -357,7 +357,7 @@ const CLANS = {
   nature:    { nom:t('cl_nature'), emoji:'🔵', devise:'Angel Face', couleur:'#2f7fe0' },
   framboise: { nom:t('cl_cerise'), emoji:'🍒', devise:'Big Boobs',  couleur:'#e0245e' },
   banana:    { nom:t('cl_peche'),  emoji:'🍑', devise:'Big Booty',   couleur:'#ff9a52' },
-  myrtille:  { nom:t('cl_myrtille'), emoji:'🍇', devise:'Pretty Feet', couleur:'#8b5cf6' }
+  myrtille:  { nom:t('cl_myrtille'), emoji:'🧀', devise:'Pretty Feet', couleur:'#8b5cf6' }
 };
 // Tous les pays du monde (codes ISO), noms traduits automatiquement par le téléphone
 const PAYS = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');

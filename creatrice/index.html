@@ -21,6 +21,17 @@ label{display:block;font-weight:800;font-size:15px;margin:14px 0 6px}
 input[type=text],textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--navy);border-radius:12px;background:#fff;color:var(--navy)}
 textarea{min-height:90px;resize:vertical}
 .hint{font-size:13px;margin-top:4px;opacity:.8}
+.coller{margin-top:8px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:12px;padding:9px 12px;font:800 14px 'Nunito',sans-serif;cursor:pointer}
+.phantom{margin-top:10px;background:#f3ecff;border:2px solid #8b5cf6;border-radius:14px;padding:10px 12px}
+.phantom summary{font-weight:800;color:#5b3bb5;cursor:pointer;list-style:none}
+.phantom summary::-webkit-details-marker{display:none}
+.phantom summary::after{content:' ▾'}
+.phantom[open] summary::after{content:' ▴'}
+.phantom p{font-size:14px;margin:8px 0 6px}
+.phantom ol{margin:0;padding-left:20px;font-size:14px;line-height:1.45}
+.phantom li{margin:6px 0}
+.phantom .dl{display:inline-block;margin-top:6px;background:#8b5cf6;color:#fff;border-radius:10px;padding:7px 12px;font-weight:800;text-decoration:none}
+
 .photo-zone{display:flex;gap:12px;align-items:center}
 .apercu{width:96px;height:128px;border-radius:12px;border:2px solid var(--navy);background:var(--cream) center/cover no-repeat;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:28px}
 .choisir{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;padding:10px 14px;border:2px solid var(--navy);border-radius:12px;background:var(--bg);color:var(--navy);cursor:pointer}
@@ -173,6 +184,18 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
       </div>
       <div class="hint" data-t="cr_prix_hint">En USDC (≈ dollars), entre 2 et 100. Tu touches 70 %.</div>
       <div class="hint" data-t="cr_wallet_hint">Tes 70 % arrivent ici directement à chaque déblocage. Seulement ton adresse publique, jamais ta phrase secrète.</div>
+      <button type="button" class="coller" id="coller" data-t="ph_paste">📋 Coller mon adresse</button>
+      <details class="phantom">
+        <summary data-t="ph_q">👻 Pas encore Phantom ? 1 minute et c'est réglé</summary>
+        <p data-t="ph_why">Phantom, c'est ton porte-monnaie en ligne. Les fans paient en toute discrétion, et tes 70 % tombent directement chez toi, sans banque ni attente.</p>
+        <ol>
+          <li><span data-t="ph_s1">Télécharge l'appli Phantom (gratuite).</span><a class="dl" href="https://phantom.com/download" target="_blank" rel="noopener" data-t="ph_dl">📲 Télécharger Phantom</a></li>
+          <li data-t="ph_s2">Touche « Créer un portefeuille ».</li>
+          <li><b data-t="ph_s3">Note ta phrase secrète sur papier. Ne la donne jamais à personne, même pas à nous.</b></li>
+          <li data-t="ph_s4">Touche « Recevoir », choisis Solana, puis « Copier ».</li>
+          <li data-t="ph_s5">Reviens ici et touche « Coller mon adresse ». C'est fini !</li>
+        </ol>
+      </details>
     </div>
 
 
@@ -196,7 +219,7 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
 <div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
 
-<script src="/js/langue.js?v=20261213c"></script>
+<script src="/js/langue.js?v=20261213d"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
@@ -302,6 +325,13 @@ $('fichier').onchange = async () => {
     $('apercu').style.backgroundImage = 'url(' + URL.createObjectURL(nouvellePhoto) + ')';
     $('apercu').textContent = '';
   } catch(e){ msg(t('cr_e_file')); }
+};
+$('coller').onclick = async () => {
+  try {
+    const v = (await navigator.clipboard.readText()).trim();
+    if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(v)) return msg(t('cr_e_wallet'));
+    $('wallet').value = v; msg(t('ph_ok'), true);
+  } catch(e){ $('wallet').focus(); msg(t('ph_nopaste')); }
 };
 $('bio').oninput = () => $('bio-n').textContent = $('bio').value.length;
 

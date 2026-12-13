@@ -45,6 +45,7 @@ select.star,input{width:100%;font:inherit;font-size:16px;padding:11px 12px;borde
 .hide{display:none!important}
 footer{text-align:center;margin-top:20px;font-family:'Fredoka',sans-serif;font-weight:600}
 footer a{color:var(--navy)}
+.punch{font-family:'Fredoka',sans-serif;font-weight:700;font-style:italic;font-size:19px;color:#ff4f8b;text-align:center;margin:6px 0 10px}
 </style>
 </head>
 <body>
@@ -52,6 +53,7 @@ footer a{color:var(--navy)}
 <main>
   <h1 data-th="bq_title">Le maillot officiel</h1>
   <p class="sous" data-t="bq_sub">Le nom de ta star préférée dans le dos, ou le tien.</p>
+  <p class="punch" data-t="hook_bq">Elle porte son maillot. Lui ne saura jamais pourquoi.</p>
 
   <div class="vue">
     <img id="devant" class="hide" alt="">
@@ -85,7 +87,7 @@ footer a{color:var(--navy)}
 <div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
 
-<script src="/js/langue.js?v=20261213g"></script>
+<script src="/js/langue.js?v=20261213h"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });

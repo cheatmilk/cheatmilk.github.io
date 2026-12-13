@@ -89,19 +89,18 @@ footer a{color:var(--navy)}
 <div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
 
-<script src="/js/langue.js?v=20261213k"></script>
+<script src="/js/langue.js?v=20261213l"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
 sb.auth.onAuthStateChange((e, s) => { if (s) setTimeout(() => CM.parrain(sb), 0); });
 const t = CM.t, $ = id => document.getElementById(id);
 const ROSE = '#ff4f8b', BLEU = '#2f7fe0';
-// Les 4 maillots : couleur, ombre, couleur du nom, couleur du numéro (duos en miroir)
+// Les 3 maillots, aux 3 couleurs du logo. Le clan Fromage porte le crème (couleur fromage).
 const MAILLOTS = {
-  bleu:   { tissu:'#bcd9f3', ombre:'#9cc0e3', nom:ROSE, num:BLEU, clan:'nature' },
-  rose:   { tissu:'#f2508f', ombre:'#d23a76', nom:BLEU, num:ROSE, clan:'framboise' },
-  creme:  { tissu:'#f8eab8', ombre:'#e6d394', nom:BLEU, num:ROSE, clan:'banana' },
-  violet: { tissu:'#8b5cf6', ombre:'#7044e0', nom:ROSE, num:BLEU, clan:'myrtille' }
+  bleu:   { tissu:'#bcd9f3', ombre:'#9cc0e3', nom:ROSE, num:BLEU, clans:['nature'] },
+  rose:   { tissu:'#f2508f', ombre:'#d23a76', nom:BLEU, num:ROSE, clans:['framboise'] },
+  creme:  { tissu:'#f8eab8', ombre:'#e6d394', nom:BLEU, num:ROSE, clans:['banana','myrtille'] }
 };
 const TAILLES = ['S','M','L','XL','XXL'];
 let stars = [], mode = 'star', couleur = 'bleu', taille = 'M', cote = 'dos', user = null;
@@ -153,13 +152,13 @@ function maj(){
   $('devant').src = '/media/boutique/devant-' + couleur + '.webp';
   $('devant').classList.toggle('hide', cote !== 'devant');
   $('dos').classList.toggle('hide', cote !== 'dos');
-  const clanC = mode === 'star' && c.clan ? Object.keys(MAILLOTS).find(k => MAILLOTS[k].clan === c.clan) : null;
+  const clanC = mode === 'star' && c.clan ? Object.keys(MAILLOTS).find(k => MAILLOTS[k].clans.includes(c.clan)) : null;
   $('couleurs').innerHTML = Object.entries(MAILLOTS).map(([k, M]) => `<button data-c="${k}" class="${k===couleur?'on':''}" style="background:${M.tissu}" aria-label="${k}">${k===clanC ? '★' : ''}</button>`).join('');
   $('hint-clan').classList.toggle('hide', !clanC);
   $('tailles').innerHTML = TAILLES.map(s => `<button data-s="${s}" class="${s===taille?'on':''}">${s}</button>`).join('');
 }
 function couleurDuClan(){
-  const c = choix(); const k = Object.keys(MAILLOTS).find(k => MAILLOTS[k].clan === c.clan);
+  const c = choix(); const k = Object.keys(MAILLOTS).find(k => MAILLOTS[k].clans.includes(c.clan));
   if (k) couleur = k;
 }
 document.querySelector('.cote').onclick = e => { const b = e.target.closest('[data-cote]'); if (!b) return; cote = b.dataset.cote; document.querySelectorAll('[data-cote]').forEach(x => x.classList.toggle('on', x === b)); maj(); };

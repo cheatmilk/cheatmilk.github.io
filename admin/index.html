@@ -49,6 +49,7 @@ a.retour{color:var(--navy);font-weight:800}
   <button class="tab on" data-s="en_attente">⏳ En attente</button>
   <button class="tab" data-s="validee">✅ En ligne</button>
   <button class="tab" data-s="refusee">❌ Refusées</button>
+  <button class="tab" data-s="commandes">📦 Commandes</button>
 </div>
 <div class="nouvelle hide" id="nouvelle">
   <button type="button" id="ouvrirNF">➕ Créer une fiche moi-même</button>
@@ -85,6 +86,39 @@ let statut = 'en_attente';
 function esc(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function lien(v){ return /^https?:\/\//i.test(v) ? v : null; }
 
+// ---------- Commandes de maillots ----------
+const COUL = { bleu:'🔵 Bleu', rose:'🩷 Rose', creme:'🟡 Crème' };
+async function chargerCommandes(){
+  const { data, error } = await sb.from('commandes').select('*').order('created_at', { ascending: false }).limit(200);
+  if (error){ liste.innerHTML = '<div class="vide">Erreur de chargement, rafraîchis.</div>'; return; }
+  if (!data.length){ liste.innerHTML = '<div class="vide">Aucune commande pour le moment 👕</div>'; return; }
+  const aFaire = data.filter(c => c.statut === 'payee').length;
+  liste.innerHTML = `<div class="vide" style="padding:10px">${aFaire ? '📦 ' + aFaire + ' à envoyer' : '✅ Tout est envoyé'}</div>` + data.map(c => {
+    const a = c.adresse || {};
+    const paye = c.monnaie === 'sol' ? (c.montant / 1e9).toFixed(4) + ' SOL' : (c.montant / 1e6).toFixed(2) + ' USDC';
+    return `<div class="carte" data-c="${c.id}" style="${c.statut === 'envoyee' ? 'opacity:.6' : ''}">
+      <h2>#${c.numero} · ${c.statut === 'envoyee' ? '✅ Envoyée' : '📦 À envoyer'}</h2>
+      <p><b>${esc(c.nom_flocage)}${c.numero_flocage !== null ? ' ' + c.numero_flocage : ''}</b> · ${COUL[c.couleur] || esc(c.couleur)} · taille <b>${esc(c.taille)}</b></p>
+      <p style="white-space:pre-line;background:#fff;border-radius:10px;padding:8px">${esc(a.nom)}
+${esc(a.rue)}${a.complement ? '\n' + esc(a.complement) : ''}
+${esc(a.cp)} ${esc(a.ville)}
+${esc(a.pays)}
+📞 ${esc(a.contact)}</p>
+      <p style="font-size:13px">Payé ${paye} (${(c.prix_cents + c.port_cents) / 100} $ dont livraison ${c.port_cents / 100} $, zone ${esc(c.zone)}) · ${new Date(c.created_at).toLocaleString('fr-FR')} · <a href="https://solscan.io/tx/${esc(c.signature)}" target="_blank" rel="noopener">voir le paiement</a></p>
+      ${c.statut === 'payee'
+        ? `<input type="text" class="suivi" placeholder="N° de suivi (facultatif)" style="width:100%;margin:6px 0"><button class="ok" data-envoi="1">✅ Marquer envoyée</button>`
+        : `<p style="font-size:13px">Envoyée le ${c.envoyee_le ? new Date(c.envoyee_le).toLocaleDateString('fr-FR') : '—'}${c.suivi ? ' · suivi ' + esc(c.suivi) : ''}</p>`}
+    </div>`;
+  }).join('');
+  liste.querySelectorAll('[data-envoi]').forEach(b => b.onclick = async () => {
+    const carte = b.closest('[data-c]'); b.disabled = true;
+    const suivi = carte.querySelector('.suivi').value.trim().slice(0, 60) || null;
+    const { error } = await sb.from('commandes').update({ statut:'envoyee', suivi, envoyee_le: new Date().toISOString() }).eq('id', carte.dataset.c);
+    if (error){ b.disabled = false; alert('Erreur, réessaie'); return; }
+    chargerCommandes();
+  });
+}
+
 async function charger(){
   const { data: { session } } = await sb.auth.getSession();
   if (!session){ liste.innerHTML = '<div class="vide">Connecte-toi d\'abord : <a class="retour" href="/compte/?retour=/admin/">Mon compte</a></div>'; return; }
@@ -92,6 +126,7 @@ async function charger(){
   if (!p || p.role !== 'admin'){ liste.innerHTML = '<div class="vide">Page réservée à l\'administrateur.</div>'; return; }
   document.getElementById('nouvelle').classList.remove('hide');
   liste.innerHTML = '<div class="vide">Chargement…</div>';
+  if (statut === 'commandes') return chargerCommandes();
   const { data: fiches, error } = await sb.from('creatrices').select('*').eq('statut', statut).order('created_at', { ascending: false });
   if (error){ liste.innerHTML = '<div class="vide">Erreur de chargement, rafraîchis.</div>'; return; }
   const ids = (fiches||[]).map(f => f.id);

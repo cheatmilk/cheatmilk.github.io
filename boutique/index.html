@@ -42,6 +42,15 @@ select.star,input{width:100%;font:inherit;font-size:16px;padding:11px 12px;borde
 .prix{display:inline-block;margin-top:14px;background:var(--cream);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
 .btn{display:block;width:100%;margin-top:12px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:20px;padding:14px;border:none;border-radius:14px;background:var(--pink);color:#fff;box-shadow:0 4px 0 var(--navy);cursor:pointer;text-align:center;text-decoration:none}
 .btn:disabled{opacity:.6}
+.ft{font-family:'Fredoka',sans-serif;font-size:19px;margin:16px 0 8px}
+.ch{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--navy);border-radius:12px;background:#fff;color:var(--navy);margin-top:8px}
+#form .ligne{display:grid;grid-template-columns:1fr 1.6fr;gap:8px}
+.recap{margin-top:12px;background:var(--cream);border-radius:14px;padding:10px 12px;font-weight:800;line-height:1.6}
+.recap b{font-family:'Fredoka',sans-serif;font-size:20px}
+.btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy);font-size:16px;padding:10px}
+.etat{margin-top:10px;font-weight:800;text-align:center;font-size:14px;min-height:18px}
+.cmd{background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:8px;font-weight:700;font-size:14px}
+.cmd b{font-family:'Fredoka',sans-serif}
 .msg{margin-top:10px;font-weight:800;text-align:center;min-height:20px;font-size:14px}
 .msg.ok{color:#1a8a4a}.msg.ko{color:#d6245f}
 .hide{display:none!important}
@@ -80,16 +89,30 @@ footer a{color:var(--navy)}
     <div class="hint" id="hint-clan" data-t="bq_clan">★ = la couleur de son clan</div>
     <label data-t="bq_size">Taille</label>
     <div class="tailles" id="tailles"></div>
-    <span class="prix" data-t="bq_soon">Bientôt en vente</span>
-    <button class="btn" id="veux" data-t="bq_want">🔔 Je le veux</button>
+    <span class="prix" id="prixAff"></span>
+    <button class="btn" id="commander" data-t="bq_order">🛒 Commander</button>
+    <div id="form" class="hide">
+      <h3 class="ft" data-t="bq_addr">Adresse de livraison</h3>
+      <input class="ch" id="a_nom" autocomplete="name" data-tp="bq_fullname">
+      <input class="ch" id="a_rue" autocomplete="address-line1" data-tp="bq_street">
+      <input class="ch" id="a_comp" autocomplete="address-line2" data-tp="bq_street2">
+      <div class="ligne"><input class="ch" id="a_cp" autocomplete="postal-code" data-tp="bq_zip"><input class="ch" id="a_ville" autocomplete="address-level2" data-tp="bq_city"></div>
+      <select class="ch" id="a_pays" autocomplete="country"></select>
+      <input class="ch" id="a_contact" autocomplete="email" data-tp="bq_contact">
+      <div class="recap" id="recap"></div>
+      <button class="btn" id="paySol"></button>
+      <button class="btn ghost" id="payUsdc"></button>
+      <div class="etat" id="etat"></div>
+    </div>
     <div class="msg" id="msg"></div>
     <div class="hint" data-t="bq_note">Aperçu : le vrai flocage peut varier légèrement.</div>
   </div>
+  <div class="carte hide" id="mescmd"><h3 class="ft" data-t="bq_my">📦 Mes commandes</h3><div id="listecmd"></div></div>
 </main>
 <div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
 
-<script src="/js/langue.js?v=20261213m"></script>
+<script src="/js/langue.js?v=20261214a"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
@@ -169,16 +192,91 @@ $('couleurs').onclick = e => { const b = e.target.closest('[data-c]'); if (b){ c
 $('tailles').onclick = e => { const b = e.target.closest('[data-s]'); if (b){ taille = b.dataset.s; maj(); } };
 
 function msg(m, ok){ $('msg').textContent = m; $('msg').className = 'msg ' + (ok ? 'ok' : 'ko'); }
-$('veux').onclick = async () => {
+// ---------- Commande et paiement (SOL / USDC avec Phantom) ----------
+const PRIX = 3900, PORT = { france: 900, europe: 2000, monde: 4000 };
+const FRANCE = ['FR','MC','AD'], EUROPE = 'AT BE BG CY CZ DE DK EE ES FI GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK CH GB NO IS LI'.split(' ');
+const zoneDe = p => FRANCE.includes(p) ? 'france' : EUROPE.includes(p) ? 'europe' : 'monde';
+const usd = c => { const v = c % 100 ? (c / 100).toFixed(2) : String(c / 100); return ['en','ja','ar'].includes(CM.LANG) ? v : v.replace('.', ','); };
+const CHAMPS = ['a_nom','a_rue','a_comp','a_cp','a_ville','a_pays','a_contact'];
+$('prixAff').textContent = t('bq_price', { p: usd(PRIX) });
+document.querySelectorAll('[data-tp]').forEach(i => i.placeholder = t(i.dataset.tp));
+$('a_pays').innerHTML = `<option value="">${t('bq_country')}</option>` + CM.PAYS.map(c => [c, CM.nomPays(c)]).sort((a, b) => a[1].localeCompare(b[1], CM.LANG)).map(([c, n]) => `<option value="${c}">${CM.drapeau(c)} ${esc(n)}</option>`).join('');
+function recap(){
+  const p = $('a_pays').value, port = p ? PORT[zoneDe(p)] : null;
+  $('recap').innerHTML = `${t('bq_jersey')} : ${usd(PRIX)} $<br>${t('bq_ship')} : ${port === null ? '—' : usd(port) + ' $'}<br><b>${t('bq_total')} : ${port === null ? '—' : usd(PRIX + port) + ' $'}</b>`;
+  const tot = usd(PRIX + (port || 0));
+  $('paySol').textContent = t('bq_pay_sol', { p: tot }); $('payUsdc').textContent = t('bq_pay_usdc', { p: tot });
+}
+$('a_pays').onchange = recap;
+$('commander').onclick = () => {
   if (!user){ msg(t('bq_need')); setTimeout(() => location.href = '/compte/?retour=/boutique/', 1400); return; }
-  const c = choix();
-  if (!/^[A-Z0-9 ._-]{2,14}$/.test(c.nom)) return msg(t('bq_bad'));
-  $('veux').disabled = true;
-  const { error } = await sb.from('envies_maillot').insert({ membre_id:user.id, creatrice_id:c.creatrice_id, nom_flocage:c.nom, numero:c.num, couleur, taille });
-  $('veux').disabled = false;
-  if (error) return msg(t('bq_err'));
-  msg(t('bq_ok'), true);
+  const c = choix(); if (!/^[A-Z0-9 ._-]{2,14}$/.test(c.nom)) return msg(t('bq_bad'));
+  msg(''); $('form').classList.remove('hide'); $('commander').classList.add('hide'); recap(); $('a_nom').focus();
 };
+function adresse(){ const a = {}; ['nom','rue','comp','cp','ville','pays','contact'].forEach(k => a[k === 'comp' ? 'complement' : k] = $('a_' + k).value.trim()); return a; }
+function etat(x){ $('etat').textContent = x || ''; }
+function chargerScript(src){ return new Promise((ok, ko) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); }
+async function payer(monnaie){
+  const a = adresse(), c = choix();
+  if (a.nom.length < 2 || a.rue.length < 3 || a.cp.length < 2 || a.ville.length < 2 || !a.pays || a.contact.length < 5) return etat(t('bq_fill'));
+  // On garde la commande : Phantom rouvre la page dans son propre navigateur
+  try { localStorage.setItem('cmCommande', JSON.stringify({ mode, star: $('star').value, nom: $('nom').value, num: $('num').value, couleur, taille, a })); } catch(e){}
+  const ph = (window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom ? window.solana : null);
+  if (!ph){ etat(t('pay_open')); location.href = 'https://phantom.app/ul/browse/' + encodeURIComponent(location.origin + '/boutique/?commande=1') + '?ref=' + encodeURIComponent(location.origin); return; }
+  ['paySol','payUsdc'].forEach(id => $(id).disabled = true);
+  try {
+    await chargerScript('/js/vendor/solana-web3-1.99.0.min.js');
+    await chargerScript('/js/paiement-solana.js?v=20261213b');
+    const { publicKey } = await ph.connect();
+    etat(t('pay_check'));
+    const corps = { action:'preparer', monnaie, payeur: publicKey.toString(), couleur, taille, adresse: a,
+      creatrice_id: mode === 'star' ? c.creatrice_id : null, nom: c.nom, numero: c.num };
+    const d = (await sb.functions.invoke('commande-maillot', { body: corps })).data || {};
+    if (d.error === 'solde_usdc') return etat(t('pay_low_usdc', { a: usd(Math.floor(d.a / 10000)), p: usd(d.faut / 10000) }));
+    if (d.error === 'solde_sol_total') return etat(t('pay_low_soltot', { a: (Math.floor(d.a / 1e6) / 1000).toFixed(3), p: (Math.ceil(d.faut / 1e6) / 1000).toFixed(3) }));
+    if (d.error === 'solde_sol') return etat(t('pay_low_sol', { n: (Math.ceil(d.faut / 1e6) / 1000).toFixed(3) }));
+    if (d.error === 'adresse') return etat(t('bq_fill'));
+    if (!d.blockhash) throw new Error(d.error || 'prep');
+    const tx = monnaie === 'sol' ? CMSolana.construireSol(solanaWeb3, publicKey.toString(), d) : CMSolana.construire(solanaWeb3, publicKey.toString(), d);
+    etat(t('pay_sign'));
+    const signe = await ph.signTransaction(tx);
+    const o = signe.serialize(); let bin = ''; for (let i = 0; i < o.length; i++) bin += String.fromCharCode(o[i]);
+    const signature = ((await sb.functions.invoke('commande-maillot', { body: { action:'envoyer', tx: btoa(bin) } })).data || {}).signature;
+    if (!signature) throw new Error('envoi');
+    etat(t('pay_wait'));
+    for (let i = 0; i < 30; i++){
+      await new Promise(r => setTimeout(r, 3000));
+      const r = (await sb.functions.invoke('commande-maillot', { body: { action:'verifier', monnaie, signature, total: d.total, exp: d.exp, commande: d.commande } })).data || {};
+      if (r.ok){
+        try { localStorage.removeItem('cmCommande'); } catch(e){}
+        etat(''); $('form').classList.add('hide'); $('commander').classList.remove('hide');
+        msg(t('bq_done', { n: r.numero || '' }), true); mesCommandes(); return;
+      }
+      if (r.error && !['en_attente','reseau'].includes(r.error)) throw new Error(r.error);
+    }
+    throw new Error('delai');
+  } catch (err){
+    const refus = err && (err.code === 4001 || /reject|cancel|annul/i.test(String(err.message || '')));
+    etat(refus ? t('pay_cancel') : t('pay_err') + ' ' + t('pay_need'));
+  } finally { ['paySol','payUsdc'].forEach(id => $(id).disabled = false); }
+}
+$('paySol').onclick = () => payer('sol'); $('payUsdc').onclick = () => payer('usdc');
+async function mesCommandes(){
+  if (!user) return;
+  const { data } = await sb.from('commandes').select('numero,nom_flocage,numero_flocage,couleur,taille,statut,suivi,created_at').eq('membre_id', user.id).order('created_at', { ascending: false });
+  if (!data || !data.length) return;
+  $('listecmd').innerHTML = data.map(x => `<div class="cmd"><b>#${x.numero}</b> · ${esc(x.nom_flocage)}${x.numero_flocage !== null ? ' ' + x.numero_flocage : ''} · ${esc(x.taille)} · ${CM.date(x.created_at)}<br>${x.statut === 'envoyee' ? t('bq_sent') + (x.suivi ? ' · ' + t('bq_track', { s: esc(x.suivi) }) : '') : t('bq_paid')}</div>`).join('');
+  $('mescmd').classList.remove('hide');
+}
+function reprendre(){ // retour depuis Phantom : on remet la commande en place
+  let c = null; try { c = JSON.parse(localStorage.getItem('cmCommande') || 'null'); } catch(e){}
+  if (!c || !new URLSearchParams(location.search).get('commande')) return;
+  if (c.mode === 'moi') document.querySelector('[data-mode="moi"]').click();
+  if (c.star) $('star').value = c.star; $('nom').value = c.nom || ''; $('num').value = c.num || '';
+  couleur = c.couleur || couleur; taille = c.taille || taille;
+  const a = c.a || {}; ['nom','rue','cp','ville','pays','contact'].forEach(k => { if (a[k]) $('a_' + k).value = a[k]; }); if (a.complement) $('a_comp').value = a.complement;
+  maj(); if (user) $('commander').click();
+}
 
 async function charger(){
   const { data: s } = await sb.auth.getSession(); user = s.session ? s.session.user : null;
@@ -191,6 +289,7 @@ async function charger(){
   couleurDuClan();
   await document.fonts.load('900 italic 40px CMlogo'); await document.fonts.load('900 italic 40px CMnum');
   maj();
+  mesCommandes(); reprendre();
 }
 maj(); charger();
 </script>

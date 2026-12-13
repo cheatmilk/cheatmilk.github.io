@@ -76,6 +76,18 @@
     tx.add(memo(W, payeur, p.memo));
     return tx;
   }
-  racine.CMSolana = { construire, adresseJeton };
+  // Paiement en SOL : deux virements simples (70 % fille / 30 % Cheat Milk) + mémo
+  function construireSol(W, payeurStr, p) {
+    const payeur = new W.PublicKey(payeurStr);
+    const tx = new W.Transaction({ feePayer: payeur, recentBlockhash: p.blockhash });
+    tx.add(budget(W, 2, 60000, 4));
+    tx.add(budget(W, 3, 20000, 8));
+    if (p.wallet_fille && p.part_fille > 0)
+      tx.add(W.SystemProgram.transfer({ fromPubkey: payeur, toPubkey: new W.PublicKey(p.wallet_fille), lamports: p.part_fille }));
+    tx.add(W.SystemProgram.transfer({ fromPubkey: payeur, toPubkey: new W.PublicKey(p.wallet_cm), lamports: p.part_cm }));
+    tx.add(memo(W, payeur, p.memo));
+    return tx;
+  }
+  racine.CMSolana = { construire, construireSol, adresseJeton };
   if (typeof module !== 'undefined') module.exports = racine.CMSolana;
 })(typeof window !== 'undefined' ? window : globalThis);

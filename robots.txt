@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /ancien-label.html
+Sitemap: https://cheatmilk.com/sitemap.xml

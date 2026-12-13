@@ -141,7 +141,7 @@ $('save').onclick = async () => {
 };
 async function classement(){
   const { data } = await sb.rpc('classement_ambassadeurs');
-  const l = (data || []).filter(x => Number(x.creatrices) + Number(x.membres) > 0);
+  const l = data || [];
   $('classement').innerHTML = l.length
     ? l.map((x, i) => `<tr><td class="rang">${i < 3 ? ['🥇','🥈','🥉'][i] : '#' + (i + 1)}</td><td>@${esc(x.pseudo)}</td><td class="n">${x.creatrices}</td><td class="n">${x.membres}</td></tr>`).join('')
     : `<tr><td colspan="4" style="text-align:center;opacity:.8">${esc(T.rempty)}</td></tr>`;

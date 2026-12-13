@@ -89,10 +89,11 @@ footer a{color:var(--navy)}
 <div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
 
-<script src="/js/langue.js?v=20261213h"></script>
+<script src="/js/langue.js?v=20261213i"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
+sb.auth.onAuthStateChange((e, s) => { if (s) setTimeout(() => CM.parrain(sb), 0); });
 const t = CM.t, $ = id => document.getElementById(id);
 const ROSE = '#ff4f8b', BLEU = '#2f7fe0';
 // Les 4 maillots : couleur, ombre, couleur du nom, couleur du numéro (duos en miroir)

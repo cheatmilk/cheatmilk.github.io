@@ -1,4 +1,4 @@
-// Paiement USDC sur Solana avec Phantom : 70 % à la fille, 30 % à Cheat Milk, en une seule signature.
+// Paiement SOL ou USDC sur Solana avec Phantom : créatrice, ambassadeurs et Cheat Milk payés en une seule signature.
 // Utilise la bibliothèque solanaWeb3 (chargée depuis jsdelivr) et le wallet Phantom.
 (function (racine) {
   const TOKEN = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
@@ -59,32 +59,28 @@
       data: new TextEncoder().encode(texte),
     });
   }
-  // p = réponse du serveur (action « preparer »)
+  // p = réponse du serveur (action « preparer ») : p.virements = [{ w, amt, creer }]
+  // Un seul paiement du fan, partagé entre la créatrice, les ambassadeurs et Cheat Milk.
   function construire(W, payeurStr, p) {
     const payeur = new W.PublicKey(payeurStr), mint = new W.PublicKey(p.mint);
-    const cm = new W.PublicKey(p.wallet_cm);
     const tx = new W.Transaction({ feePayer: payeur, recentBlockhash: p.blockhash });
-    tx.add(budget(W, 2, 120000, 4));  // setComputeUnitLimit
-    tx.add(budget(W, 3, 20000, 8));   // setComputeUnitPrice (micro-lamports)
-    if (p.creer_cm !== false) tx.add(creerCompteSiBesoin(W, payeur, cm, mint));
-    if (p.wallet_fille && p.part_fille > 0) {
-      const fille = new W.PublicKey(p.wallet_fille);
-      if (p.creer_fille !== false) tx.add(creerCompteSiBesoin(W, payeur, fille, mint));
-      tx.add(virement(W, payeur, fille, mint, p.part_fille, p.decimales));
+    tx.add(budget(W, 2, 60000 + 45000 * p.virements.length, 4)); // setComputeUnitLimit
+    tx.add(budget(W, 3, 20000, 8));                                // setComputeUnitPrice
+    for (const v of p.virements) {
+      const dest = new W.PublicKey(v.w);
+      if (v.creer) tx.add(creerCompteSiBesoin(W, payeur, dest, mint));
+      tx.add(virement(W, payeur, dest, mint, v.amt, p.decimales));
     }
-    tx.add(virement(W, payeur, cm, mint, p.part_cm, p.decimales));
     tx.add(memo(W, payeur, p.memo));
     return tx;
   }
-  // Paiement en SOL : deux virements simples (70 % fille / 30 % Cheat Milk) + mémo
   function construireSol(W, payeurStr, p) {
     const payeur = new W.PublicKey(payeurStr);
     const tx = new W.Transaction({ feePayer: payeur, recentBlockhash: p.blockhash });
-    tx.add(budget(W, 2, 60000, 4));
+    tx.add(budget(W, 2, 40000 + 5000 * p.virements.length, 4));
     tx.add(budget(W, 3, 20000, 8));
-    if (p.wallet_fille && p.part_fille > 0)
-      tx.add(W.SystemProgram.transfer({ fromPubkey: payeur, toPubkey: new W.PublicKey(p.wallet_fille), lamports: p.part_fille }));
-    tx.add(W.SystemProgram.transfer({ fromPubkey: payeur, toPubkey: new W.PublicKey(p.wallet_cm), lamports: p.part_cm }));
+    for (const v of p.virements)
+      tx.add(W.SystemProgram.transfer({ fromPubkey: payeur, toPubkey: new W.PublicKey(v.w), lamports: v.amt }));
     tx.add(memo(W, payeur, p.memo));
     return tx;
   }

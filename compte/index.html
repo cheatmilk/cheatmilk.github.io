@@ -97,6 +97,7 @@ footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:va
   <p class="small" id="me-clan" style="font-weight:800"></p>
   <a class="btn" href="/" data-t="see_btn">Voir les créatrices et voter</a>
   <a class="btn ghost" href="/creatrice/" data-t="creator_btn">Je suis créatrice : ma fiche</a>
+  <a class="btn ghost" href="/ambassadeurs/" data-t="amb_link">🤝 Deviens ambassadeur</a>
   <a class="btn ghost hide" id="b-admin" href="/admin/">👑 Valider les fiches</a>
   <button class="link" id="b-out" type="button" data-t="logout">Se déconnecter</button>
 </div>
@@ -104,10 +105,11 @@ footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:va
 <div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer>cheatmilk.com</footer>
 
-<script src="/js/langue.js?v=20261213h"></script>
+<script src="/js/langue.js?v=20261213i"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
+sb.auth.onAuthStateChange((e, s) => { if (s) setTimeout(() => CM.parrain(sb), 0); });
 const t = CM.t;
 const $ = id => document.getElementById(id);
 const msg = (t, ok) => { $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'ko'); };

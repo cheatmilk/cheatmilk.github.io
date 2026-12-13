@@ -222,6 +222,7 @@ hook_9:["Her man pays for dinner. You get dessert.", "Son mec paie le resto. Toi
 hook_14:["She lies to him. Not to you.", "Elle lui ment. Pas à toi.", "Le miente a él. A ti no.", "Ela mente pra ele. Pra você, não.", "Sie belügt ihn. Dich nicht.", "Mente a lui. A te no.", "تكذب عليه. لا عليك.", "Ему она врёт. Тебе — нет.", "Ona yalan söylüyor. Sana değil.", "彼には嘘をつく。あなたには、つかない。"],
 hook_30:["He's at work. She's in bed, phone in hand… and she's not thinking about him.", "Il est au boulot. Elle est au lit, téléphone à la main… et elle ne pense pas à lui.", "Él está en el trabajo. Ella, en la cama, con el móvil en la mano… y no piensa en él.", "Ele está no trabalho. Ela está na cama, celular na mão… e não está pensando nele.", "Er ist bei der Arbeit. Sie liegt im Bett, das Handy in der Hand… und denkt nicht an ihn.", "Lui è al lavoro. Lei è a letto, telefono in mano… e non pensa a lui.", "هو في العمل. وهي في السرير، الهاتف في يدها… ولا تفكر فيه.", "Он на работе. Она в постели, с телефоном в руке… и думает совсем не о нём.", "O işte. O ise yatakta, telefon elinde… ve onu düşünmüyor.", "彼は仕事中。彼女はベッドでスマホを握って…彼のことなんて考えていない。"],
 hook_bq:["She wears his jersey. He'll never know why.", "Elle porte son maillot. Lui ne saura jamais pourquoi.", "Lleva su camiseta. Él nunca sabrá por qué.", "Ela veste a camisa dele. Ele nunca vai saber por quê.", "Sie trägt sein Trikot. Er wird nie erfahren, warum.", "Indossa la sua maglia. Lui non saprà mai perché.", "ترتدي قميصه. ولن يعرف أبدًا لماذا.", "Она носит его футболку. Он никогда не узнает почему.", "Onun formasını giyiyor. Nedenini asla bilmeyecek.", "彼女は彼のユニフォームを着る。彼はその理由を知らない。"],
+amb_link:["🤝 Become an ambassador", "🤝 Deviens ambassadeur", "🤝 Hazte embajador", "🤝 Seja embaixador", "🤝 Werde Botschafter", "🤝 Diventa ambasciatore", "🤝 كن سفيرًا", "🤝 Стань амбассадором", "🤝 Elçi ol", "🤝 アンバサダーになる"],
 e_captcha:["Anti-robot check didn't pass, wait a second and try again","La vérification anti-robot n'est pas passée, attends une seconde et réessaie","La verificación anti-bot no pasó, espera un segundo e inténtalo de nuevo","A verificação anti-robô não passou, espere um segundo e tente de novo","Die Anti-Bot-Prüfung hat nicht geklappt, warte kurz und versuch es nochmal","Il controllo anti-robot non è passato, aspetta un secondo e riprova","لم ينجح التحقق من أنك لست روبوتًا، انتظر ثانية وحاول مرة أخرى","Проверка на робота не пройдена, подожди секунду и попробуй ещё раз","Robot kontrolü geçilemedi, bir saniye bekle ve tekrar dene","ロボット確認が完了しませんでした。少し待ってからもう一度お試しください"],
 e_wait:["Wait a bit before asking for a new code","Attends un peu avant de redemander un code","Espera un poco antes de pedir otro código","Espere um pouco antes de pedir outro código","Warte kurz, bevor du einen neuen Code anforderst","Aspetta un po' prima di richiedere un codice","انتظر قليلًا قبل طلب رمز جديد","Подожди немного, прежде чем запрашивать новый код","Yeni kod istemeden önce biraz bekle","新しいコードをリクエストする前に少し待ってください"],
 resent:["New code sent!","Nouveau code envoyé !","¡Nuevo código enviado!","Novo código enviado!","Neuer Code gesendet!","Nuovo codice inviato!","تم إرسال رمز جديد!","Новый код отправлен!","Yeni kod gönderildi!","新しいコードを送信しました！"],
@@ -362,6 +363,23 @@ function drapeau(c){ return /^[A-Z]{2}$/.test(c||'') ? String.fromCodePoint(...[
 // Ville « normalisée » pour regrouper Paris / paris / PARIS / Pàris
 function normVille(v){ return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
 const CHEVEUX = ['blonde','brune','chatain','rousse','autre'];
-window.CM = { LANG, t, nombre, date, appliquer, CLANS, PAYS, nomPays, drapeau, normVille, CHEVEUX };
+// Programme ambassadeurs : on retient le code du lien (?ref=pseudo) pendant 30 jours
+try {
+  const r = new URLSearchParams(location.search).get('ref');
+  if (r && /^[A-Za-z0-9_.\-]{2,30}$/.test(r)) localStorage.setItem('cmRef', JSON.stringify({ c: r, t: Date.now() }));
+} catch(e){}
+// À appeler quand le membre est connecté : le relie (une seule fois) à son ambassadeur
+let _parrainEnCours = false;
+async function parrain(sb){
+  if (_parrainEnCours) return;
+  let ref = null; try { ref = JSON.parse(localStorage.getItem('cmRef') || 'null'); } catch(e){}
+  if (!ref || Date.now() - ref.t > 30 * 864e5) { try { localStorage.removeItem('cmRef'); } catch(e){} return; }
+  _parrainEnCours = true;
+  try {
+    const { data, error } = await sb.rpc('definir_parrain', { code: ref.c });
+    if (!error && data !== 'connexion') localStorage.removeItem('cmRef');
+  } catch(e){} finally { _parrainEnCours = false; }
+}
+window.CM = { LANG, t, nombre, date, appliquer, CLANS, PAYS, nomPays, drapeau, normVille, CHEVEUX, parrain };
 appliquer();
 })();

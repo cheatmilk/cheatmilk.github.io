@@ -47,6 +47,7 @@ header img{height:46px}
 /* Grille */
 #grille .case{display:flex;flex-direction:column;gap:6px;min-width:0}
 #grille .secret{border:none;border-radius:12px;background:var(--pink,#ff4f8b);color:#fff;font:800 13px 'Nunito',sans-serif;padding:8px 6px;box-shadow:0 3px 0 #123a6b;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#grille .secret.ok{background:#fff;color:#123a6b;border:2px solid #2f7fe0;box-shadow:0 3px 0 #2f7fe0}
 #grille .secret:active{transform:translateY(2px);box-shadow:0 1px 0 #123a6b}
 #grille{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:1100px;margin:0 auto;padding:0 16px 10px}
 @media(min-width:700px){#grille{grid-template-columns:repeat(3,1fr)}}
@@ -251,7 +252,7 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
 <div id="aide" hidden><span data-t="aide">✏️ Touche la note pour voter de 1 à 10</span> <button id="aideOk">OK</button></div>
 <div id="toast"></div>
 
-<script src="/js/langue.js?v=20261213b"></script>
+<script src="/js/langue.js?v=20261213c"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
@@ -266,7 +267,7 @@ const COCHE = '<svg class="coche" viewBox="0 0 24 24" aria-label="Vérifiée"><c
 const BOUTEILLE = '<svg class="bouteille" viewBox="0 0 30 40" aria-label="Star Milky Way"><rect x="9" y="1" width="12" height="7" rx="2" fill="#ff4f8b" stroke="#2f7fe0" stroke-width="2"/><path d="M10 8h10v4l5 6v16a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V18l5-6z" fill="#fff" stroke="#2f7fe0" stroke-width="2.5"/><path d="M6.5 22h17v12a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 34z" fill="#fbefc8"/></svg>';
 const CRAYON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 
-let fiches = [], mesVotes = {}, user = null, tri = 'tendance', monClan = null, clanChangeLe = null, monPseudo = '', fans = {};
+let fiches = [], mesVotes = {}, user = null, tri = 'tendance', monClan = null, clanChangeLe = null, monPseudo = '', fans = {}, mesDeb = new Set();
 // Identifiant anonyme du visiteur (pour compter 1 visite par personne et par jour)
 function visiteur(){
   let v = store.get('cmVis');
@@ -375,7 +376,9 @@ function afficher(){
         <p>${mien ? t('your_note_change',{n:mien}) : t('your_note10')}</p>
         <div class="chiffres">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
       </div>
-    </article>${(f.contact_types||[]).length ? `<button class="secret" data-id="${f.id}">${t('sec_card', { p: prixTxt(f.prix_cents) })}</button>` : ''}</div>`;
+    </article>${(f.contact_types||[]).length ? (mesDeb.has(f.id) || f.id === maFicheId
+      ? `<button class="secret ok" data-id="${f.id}">${t('sec_open')}</button>`
+      : `<button class="secret" data-id="${f.id}">${t('sec_card', { p: prixTxt(f.prix_cents) })}</button>`) : ''}</div>`;
   }).join('');
   if (store.get('cmAide') !== '1'){
     document.getElementById('aide').hidden = false;
@@ -522,7 +525,7 @@ async function payer(f, monnaie){
     etat(t('pay_check'));
     const prep = await sb.functions.invoke('paiement-solana', { body: { action:'preparer', monnaie, creatrice_id: f.id, payeur: publicKey.toString() } });
     const d = prep.data || {};
-    if (d.error === 'deja'){ etat(''); chargerPrive(f); return; }
+    if (d.error === 'deja'){ etat(''); mesDeb.add(f.id); afficher(); chargerPrive(f); return; }
     if (d.error === 'solde_usdc'){ etat(t('pay_low_usdc', { a: usdTxt(d.a / 10000), p: prixTxt(f.prix_cents) })); return; }
     if (d.error === 'solde_sol_total'){ etat(t('pay_low_soltot', { a: (Math.floor(d.a / 1e6) / 1000).toFixed(3), p: (Math.ceil(d.faut / 1e6) / 1000).toFixed(3) })); return; }
     if (d.error === 'prix'){ etat(t('pay_err')); return; }
@@ -541,7 +544,7 @@ async function payer(f, monnaie){
       await new Promise(r => setTimeout(r, 3000));
       const v = await sb.functions.invoke('paiement-solana', { body: { action:'verifier', monnaie, creatrice_id: f.id, signature, lamports: d.total, exp: d.exp } });
       const r = v.data || {};
-      if (r.ok){ etat(''); toast(t('pay_ok')); chargerPrive(f); return; }
+      if (r.ok){ etat(''); toast(t('pay_ok')); mesDeb.add(f.id); afficher(); chargerPrive(f); return; }
       if (r.error && !['en_attente','reseau'].includes(r.error)) throw new Error(r.error);
     }
     throw new Error('delai');
@@ -661,6 +664,8 @@ async function charger(){
     maFicheId = mf ? mf.id : null;
     const { data: v } = await sb.from('votes').select('creatrice_id,note').eq('membre_id', user.id);
     (v||[]).forEach(x => mesVotes[x.creatrice_id] = x.note);
+    const { data: dbq } = await sb.from('deblocages').select('creatrice_id').eq('membre_id', user.id);
+    (dbq||[]).forEach(x => mesDeb.add(x.creatrice_id));
   }
   const { data, error } = await sb.from('creatrices')
     .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan,pieds,photos,age,pays,ville,cheveux,contact_types,prix_cents,ia')

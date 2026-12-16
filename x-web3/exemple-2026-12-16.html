@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1350px;overflow:hidden;font-family:"Inter Display","Inter",sans-serif;color:#0b1733;background:#e6f1ff;position:relative}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.75}
+.b1{width:720px;height:720px;background:#ff4f8b;top:-260px;right:-220px;opacity:.45}
+.b2{width:820px;height:820px;background:#2f7fe0;bottom:-380px;left:-300px;opacity:.40}
+.b3{width:520px;height:520px;background:#fbefc8;top:420px;left:380px;opacity:.9}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(47,127,224,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(47,127,224,.07) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse at 50% 45%,#000 30%,transparent 75%)}
+.wrap{position:absolute;inset:0;padding:72px 80px;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top img{height:110px}
+.pill{display:flex;align-items:center;gap:12px;padding:14px 24px;border-radius:999px;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 30px rgba(47,127,224,.12);font:600 22px "Inter";letter-spacing:.02em}
+.dot{width:12px;height:12px;border-radius:50%;background:#14c784;box-shadow:0 0 0 6px rgba(20,199,132,.18)}
+.eyebrow{margin-top:120px;font:600 22px "Inter";letter-spacing:.32em;text-transform:uppercase;color:#2f7fe0}
+h1{margin-top:28px;font-family:"Inter Display";font-weight:600;font-size:84px;line-height:1.02;letter-spacing:-.035em}
+h1 .soft{color:rgba(11,23,51,.42);font-weight:500;display:block;font-size:64px;margin-bottom:14px;white-space:nowrap}
+h1 .grad{background:linear-gradient(95deg,#ff4f8b 0%,#2f7fe0 100%);-webkit-background-clip:text;color:transparent}
+.card{margin-top:70px;padding:40px 44px;border-radius:36px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.95);box-shadow:0 30px 80px rgba(20,40,90,.14),inset 0 1px 0 #fff;backdrop-filter:blur(20px)}
+.ch{display:flex;justify-content:space-between;align-items:center}
+.ok{display:flex;align-items:center;gap:16px;font:700 30px "Inter";letter-spacing:-.01em}
+.ok i{width:44px;height:44px;border-radius:50%;background:#14c784;display:grid;place-items:center}
+.ok i:after{content:"";width:16px;height:9px;border-left:4px solid #fff;border-bottom:4px solid #fff;transform:rotate(-45deg) translate(2px,-2px)}
+.chips{display:flex;gap:10px}
+.chip{padding:9px 18px;border-radius:12px;font:700 20px "Inter";background:#0b1733;color:#fff;letter-spacing:.04em}
+.chip.l{background:rgba(11,23,51,.06);color:#0b1733}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:24px 0;border-bottom:1px solid rgba(11,23,51,.08);font:500 28px "Inter"}
+.row:last-child{border:0;padding-bottom:0}
+.row b{font:700 44px "Inter Display";letter-spacing:-.02em}
+.row .lab{color:rgba(11,23,51,.6)}
+.pink{color:#ff4f8b}.blue{color:#2f7fe0}
+.split{margin-top:28px;height:14px;border-radius:99px;background:rgba(11,23,51,.07);overflow:hidden;display:flex}
+.split span:nth-child(1){width:70%;background:#ff4f8b}
+.split span:nth-child(2){width:15%;background:#2f7fe0}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end}
+.dom{font:800 40px "Poppins";letter-spacing:-.01em}
+.tag{font:500 22px "Inter";color:rgba(11,23,51,.55);letter-spacing:.02em;text-align:right;line-height:1.5}
+</style></head><body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div>
+<div class="wrap">
+  <div class="top"><img src="logo.png"><div class="pill"><span class="dot"></span>Built on Solana</div></div>
+  <div class="eyebrow">Private unlock · On-chain</div>
+  <h1><span class="soft">Her boyfriend checks her phone.</span>Nobody checks her <span class="grad">wallet.</span></h1>
+  <div class="card">
+    <div class="ch"><div class="ok"><i></i>Unlock confirmed</div><div class="chips"><span class="chip">SOL</span><span class="chip l">USDC</span></div></div>
+    <div class="split"><span></span><span></span></div>
+    <div class="row"><span class="lab">To the creator</span><b class="pink">70%</b></div>
+    <div class="row"><span class="lab">To the ambassador</span><b class="blue">15%</b></div>
+    <div class="row"><span class="lab">Split</span><span style="font-weight:600">Automatic · on-chain</span></div>
+  </div>
+  <div class="foot"><div class="dom"><span class="pink">cheat</span><span class="blue">milk.com</span></div><div class="tag">The cheat code<br>for creators.</div></div>
+</div>
+</body></html>

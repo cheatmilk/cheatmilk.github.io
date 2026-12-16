@@ -368,6 +368,10 @@ clan_need:["Create your free account to join a clan 🥛", "Crée ton compte gra
 clan_mine:["your clan", "ton clan", "tu clan", "seu clã", "dein Clan", "il tuo clan", "عشيرتك", "твой клан", "klanın", "あなたのクラン"],
 cr_clan:["Your clan", "Ton clan", "Tu clan", "Seu clã", "Dein Clan", "Il tuo clan", "عشيرتك", "Твой клан", "Klanın", "あなたのクラン"],
 cr_clan_hint:["Pick the one that suits you best. Every point you get makes your whole clan climb.", "Choisis celui qui te ressemble le plus. Chaque point que tu reçois fait monter tout ton clan.", "Elige el que más se te parezca. Cada punto que recibes hace subir a todo tu clan.", "Escolha o que mais combina com você. Cada ponto que você recebe faz todo o seu clã subir.", "Wähl den, der am besten zu dir passt. Jeder Punkt, den du bekommst, bringt deinen ganzen Clan nach oben.", "Scegli quello che ti somiglia di più. Ogni punto che ricevi fa salire tutto il tuo clan.", "اختاري العشيرة الأقرب إليكِ. كل نقطة تحصلين عليها ترفع عشيرتك كلها.", "Выбери тот, что подходит тебе больше всего. Каждый твой балл поднимает весь клан.", "Sana en çok benzeyeni seç. Aldığın her puan tüm klanını yükseltir.", "自分に一番合うクランを選ぼう。あなたが得たポイントでクラン全体が上がります。"],
+cl_europe:["European", "Européenne", "Europea", "Europeia", "Europäerin", "Europea", "أوروبية", "Европейка", "Avrupalı", "ヨーロッパ"],
+cl_latina:["Latina", "Latina", "Latina", "Latina", "Latina", "Latina", "لاتينية", "Латина", "Latin", "ラティーナ"],
+cl_afrique:["African", "Africaine", "Africana", "Africana", "Afrikanerin", "Africana", "أفريقية", "Африканка", "Afrikalı", "アフリカン"],
+cl_asie:["Asian", "Asiatique", "Asiática", "Asiática", "Asiatin", "Asiatica", "آسيوية", "Азиатка", "Asyalı", "アジアン"],
 cl_nature:["Natural", "Nature", "Natural", "Natural", "Natur", "Naturale", "طبيعية", "Натуральная", "Doğal", "ナチュラル"],
 cl_cerise:["Cherry", "Cerise", "Cereza", "Cereja", "Kirsche", "Ciliegia", "كرز", "Вишня", "Kiraz", "チェリー"],
 cl_peche:["Peach", "Pêche", "Melocotón", "Pêssego", "Pfirsich", "Pesca", "خوخ", "Персик", "Şeftali", "ピーチ"]
@@ -409,10 +413,10 @@ function appliquer(){
 }
 // Les 4 clans (devises en anglais, noms traduits)
 const CLANS = {
-  nature:    { nom:t('cl_nature'), emoji:'🔵', devise:'Angel Face', couleur:'#2f7fe0' },
-  framboise: { nom:t('cl_cerise'), emoji:'🍒', devise:'Big Boobs',  couleur:'#e0245e' },
-  banana:    { nom:t('cl_peche'),  emoji:'🍑', devise:'Big Booty',   couleur:'#ff9a52' },
-  myrtille:  { nom:t('cl_myrtille'), emoji:'🧀', devise:'Pretty Feet', couleur:'#f2b705' }
+  europe:  { nom:t('cl_europe'),  emoji:'🇪🇺', devise:'Team Europe', couleur:'#2f7fe0' },
+  latina:  { nom:t('cl_latina'),  emoji:'🌎', devise:'Team Latina', couleur:'#e0245e' },
+  afrique: { nom:t('cl_afrique'), emoji:'🌍', devise:'Team Africa', couleur:'#ff9a52' },
+  asie:    { nom:t('cl_asie'),    emoji:'🌏', devise:'Team Asia',   couleur:'#8b5cf6' }
 };
 // Tous les pays du monde (codes ISO), noms traduits automatiquement par le téléphone
 const PAYS = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');

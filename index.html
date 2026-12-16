@@ -327,7 +327,7 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
 <div id="aide" hidden><span data-t="aide">✏️ Touche la note pour voter de 1 à 10</span> <button id="aideOk">OK</button></div>
 <div id="toast"></div>
 
-<script src="/js/langue.js?v=20261216e"></script>
+<script src="/js/langue.js?v=20261216f"></script>
 <script>document.title = 'Cheat Milk · ' + CM.t('hook_14');</script>
 <script src="/js/supabase.js"></script>
 <script>
@@ -352,7 +352,7 @@ const COCHE = '<svg class="coche" viewBox="0 0 24 24" aria-label="Vérifiée"><c
 const BOUTEILLE = '<svg class="bouteille" viewBox="0 0 30 40" aria-label="Star Milky Way"><rect x="9" y="1" width="12" height="7" rx="2" fill="#ff4f8b" stroke="#2f7fe0" stroke-width="2"/><path d="M10 8h10v4l5 6v16a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V18l5-6z" fill="#fff" stroke="#2f7fe0" stroke-width="2.5"/><path d="M6.5 22h17v12a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 34z" fill="#fbefc8"/></svg>';
 const CRAYON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 
-let fiches = [], mesVotes = {}, user = null, tri = 'nouvelles', page = 0, monClan = null, clanChangeLe = null, monPseudo = '', fans = {}, mesDeb = new Set(), flous = {}, tousFlous = {}, seriesDe = {}, mesSeries = new Set(), etatCible = 'ctEtat';
+let fiches = [], mesVotes = {}, user = null, tri = 'nouvelles', page = 0, monClan = null, clanChangeLe = null, monPseudo = '', fans = {}, mesDeb = new Set(), flous = {}, tousFlous = {}, seriesDe = {}, mesSeries = new Set(), nbDeb = {}, etatCible = 'ctEtat';
 // Identifiant anonyme du visiteur (pour compter 1 visite par personne et par jour)
 function visiteur(){
   let v = store.get('cmVis');
@@ -379,12 +379,12 @@ function trier(liste){
   if (tri === 'nouvelles') return l.sort((a,b) => new Date(b.actif_le||b.validated_at||0) - new Date(a.actif_le||a.validated_at||0));
   if (tri === 'ia') return l.filter(f => f.ia).sort((a,b) => moy(b) - moy(a) || b.nb_votes - a.nb_votes);
   if (tri === 'ia') return l.filter(f => f.ia).sort((a,b) => ((moyenne(b)||0) - (moyenne(a)||0)) || (b.nb_votes - a.nb_votes));
-  if (tri === 'pieds') return l.filter(f => f.pieds || f.clan === 'myrtille').sort((a,b) => new Date(b.validated_at||0) - new Date(a.validated_at||0));
+  if (tri === 'pieds') return l.filter(f => f.pieds).sort((a,b) => new Date(b.validated_at||0) - new Date(a.validated_at||0));
   if (tri === 'milkyway') return l.filter(f => f.label).sort((a,b) => a.numero - b.numero);
   if (tri === 'dix') return l.sort((a,b) => ((moyenne(b) ?? -1) - (moyenne(a) ?? -1)) || (b.nb_votes-a.nb_votes));
   // Tendance : moyenne pondérée par le nombre de votes (une note sur 1 vote ne passe pas devant 50 votes)
   const score = f => (3*7 + f.somme_notes) / (3 + f.nb_votes);
-  return l.sort((a,b) => (score(b)-score(a)) || (b.nb_votes-a.nb_votes));
+  return l.sort((a,b) => ((nbDeb[b.id]||0) - (nbDeb[a.id]||0)) || (score(b)-score(a)) || (b.nb_votes-a.nb_votes));
 }
 
 // ---- Filtres : clan, âge, cheveux, pays, ville ----
@@ -550,7 +550,7 @@ function ouvrirFiche(id){
         if (f.ville || f.pays) bits.push('📍 ' + [f.ville ? esc(f.ville) : '', f.pays ? CM.drapeau(f.pays) + ' ' + CM.nomPays(f.pays) : ''].filter(Boolean).join(', '));
         if (f.cheveux) bits.push(t('hair_'+f.cheveux));
         return bits.length ? `<div class="infos">${bits.join(' · ')}</div>` : ''; })()}
-      <div class="meta">${t('star_n',{n:f.numero})}${f.label ? ' · ⭐ Milky Way' : ''}${CM.CLANS[f.clan] ? ' · '+CM.CLANS[f.clan].emoji+' '+CM.CLANS[f.clan].nom : ''}${f.pieds && f.clan !== 'myrtille' ? ' · 🦶' : ''}</div>
+      <div class="meta">${t('star_n',{n:f.numero})}${f.label ? ' · ⭐ Milky Way' : ''}${CM.CLANS[f.clan] ? ' · '+CM.CLANS[f.clan].emoji+' '+CM.CLANS[f.clan].nom : ''}${f.pieds ? ' · 🦶' : ''}</div>
       <div class="score"><b>${m===null ? '–' : fmt(m)}</b><span>${t(f.nb_votes>1?'vote_n':'vote_1',{n:f.nb_votes})}${mien ? '<br>'+t('your_note',{n:mien}) : ''}</span><button class="voter">${mien ? t('change_note') : t('vote')}</button></div>
       <div class="chiffres" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
       ${f.bio ? `<p class="bio">${esc(f.bio)}</p>` : ''}
@@ -569,7 +569,7 @@ function ouvrirFiche(id){
   sb.rpc('vue_fiche', { c: f.id, v: visiteur() }).then(() => {}, () => {});
   photosNettes(f);
   fiche.hidden = false; document.body.style.overflow = 'hidden';
-  if (location.hash !== '#star-' + f.numero) history.replaceState(null, '', '#star-' + f.numero);
+  if (location.hash !== '#star-' + f.numero){ if (history.state && history.state.fiche) history.replaceState({ fiche: 1 }, '', '#star-' + f.numero); else history.pushState({ fiche: 1 }, '', '#star-' + f.numero); }
 }
 // ---- Contact privé flouté ----
 const CT_NOMS = { instagram:'📸 Instagram', tiktok:'🎵 TikTok', snap:'👻 Snapchat', x:'✖️ X', telegram:'✈️ Telegram', whatsapp:'💬 WhatsApp',
@@ -710,7 +710,10 @@ feuille.addEventListener('submit', async e => {
   if (error){ toast((error.message||'').includes('trop_de') ? t('cm_slow') : t('cm_err')); return; }
   ta.value = ''; chargerComs(id);
 });
-function fermerFiche(){ fiche.hidden = true; document.body.style.overflow = ''; if (location.hash.startsWith('#star-')) history.replaceState(null, '', location.pathname); }
+function cacherFiche(){ fiche.hidden = true; document.body.style.overflow = ''; }
+function fermerFiche(){ if (history.state && history.state.fiche){ history.back(); return; } cacherFiche(); if (location.hash.startsWith('#star-')) history.replaceState(null, '', location.pathname + location.search); }
+window.addEventListener('pagehide', () => { try { sessionStorage.setItem('cmPos', JSON.stringify({ y: scrollY, page, tri })); } catch(e){} });
+window.addEventListener('popstate', () => { if (!fiche.hidden && !location.hash.startsWith('#star-')) cacherFiche(); });
 fiche.addEventListener('click', async e => {
   if (e.target === fiche || e.target.closest('.x')) return fermerFiche();
   if (e.target.closest('[data-secret]')){ const pv = document.getElementById('prive'); if (pv) pv.scrollIntoView({ block:'center', behavior:'smooth' }); return; }
@@ -793,9 +796,11 @@ async function charger(){
   if (error){ grille.innerHTML = `<div class="vide"><b>${t('load_err_b')}</b>${t('load_err')}</div>`; return; }
   fiches = data || [];
   flous = {}; tousFlous = {}; seriesDe = {};
-  const [{ data: pf }, { data: se }] = await Promise.all([
+  const [{ data: pf }, { data: se }, { data: td }] = await Promise.all([
     sb.from('photos_privees').select('id,creatrice_id,flou_url,serie_id').eq('statut','ok').order('id', { ascending: false }),
-    sb.from('series').select('id,creatrice_id,titre,prix_cents,created_at').order('id', { ascending: false })]);
+    sb.from('series').select('id,creatrice_id,titre,prix_cents,created_at').order('id', { ascending: false }),
+    sb.rpc('tendance_deblocages')]);
+  nbDeb = {}; (td||[]).forEach(x => nbDeb[x.creatrice_id] = Number(x.nb));
   const parSerie = {};
   (pf||[]).forEach(p => {
     (tousFlous[p.creatrice_id] = tousFlous[p.creatrice_id] || []).push(p.flou_url);
@@ -809,7 +814,11 @@ async function charger(){
     document.getElementById('vitrine').hidden = false;
   }
   dessinerFiltres();
+  let pos = null; try { pos = JSON.parse(sessionStorage.getItem('cmPos') || 'null'); } catch(e){}
+  const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
+  if (pos && nav === 'back_forward'){ tri = pos.tri || tri; page = pos.page || 0; document.querySelectorAll('.tab[data-tri]').forEach(x => x.classList.toggle('on', x.dataset.tri === tri)); }
   afficher();
+  if (pos && nav === 'back_forward') requestAnimationFrame(() => window.scrollTo(0, pos.y || 0));
   chargerFans();
   const h = location.hash.match(/^#star-(\d+)$/);
   if (h){ const f = fiches.find(x => x.numero === +h[1]); if (f) ouvrirFiche(f.id); }

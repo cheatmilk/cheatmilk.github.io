@@ -130,7 +130,7 @@ footer a{color:var(--navy)}
 <div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
 
-<script src="/js/langue.js?v=20261216e"></script>
+<script src="/js/langue.js?v=20261216f"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
@@ -139,9 +139,9 @@ const t = CM.t, $ = id => document.getElementById(id);
 const ROSE = '#ff4f8b', BLEU = '#2f7fe0';
 // Les 3 maillots, aux 3 couleurs du logo. Le clan Fromage porte le crème (couleur fromage).
 const MAILLOTS = {
-  bleu:   { tissu:'#bcd9f3', ombre:'#9cc0e3', nom:ROSE, num:BLEU, clans:['nature'] },
-  rose:   { tissu:'#f2508f', ombre:'#d23a76', nom:BLEU, num:ROSE, clans:['framboise'] },
-  creme:  { tissu:'#f8eab8', ombre:'#e6d394', nom:BLEU, num:ROSE, clans:['banana','myrtille'] }
+  bleu:   { tissu:'#bcd9f3', ombre:'#9cc0e3', nom:ROSE, num:BLEU, clans:[] },
+  rose:   { tissu:'#f2508f', ombre:'#d23a76', nom:BLEU, num:ROSE, clans:[] },
+  creme:  { tissu:'#f8eab8', ombre:'#e6d394', nom:BLEU, num:ROSE, clans:[] }
 };
 const TAILLES = ['S','M','L','XL','XXL'];
 let stars = [], mode = 'star', couleur = 'bleu', taille = 'M', cote = 'dos', user = null;

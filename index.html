@@ -230,6 +230,20 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
 .pages{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:6px auto 18px;padding:0 16px}
 .pages button{min-width:40px;height:40px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:700 16px 'Fredoka',sans-serif;box-shadow:0 3px 0 var(--navy);cursor:pointer}
 .pages button.on{background:var(--pink);color:#fff}
+.series{margin-top:16px;background:#fff0f6;border:2px solid var(--navy);border-radius:16px;padding:12px}
+.series h3{font-family:'Fredoka',sans-serif;font-size:18px;margin:0 0 8px}
+.serie{background:#fff;border-radius:14px;padding:10px;margin-top:10px}
+.s-tete{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.s-tete b{font-family:'Fredoka',sans-serif;font-size:16px}
+.s-tete i{font-style:normal;font-size:12px;font-weight:800;opacity:.7;white-space:nowrap}
+.s-photos{display:flex;gap:6px;overflow-x:auto;margin:8px 0;scrollbar-width:none}
+.s-ph{position:relative;flex:0 0 31%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--bg)}
+.s-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.s-ph.flou img{transform:scale(1.15);filter:blur(6px)}
+.s-ph span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px}
+.s-ok{font-weight:800;text-align:center;color:#1a8a4a;margin-top:4px}
+.carte .swipe{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:2;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.9);color:var(--navy);font:700 20px/24px 'Fredoka',sans-serif;text-align:center;pointer-events:none;animation:glisse 1.6s ease-in-out infinite;box-shadow:0 2px 0 var(--navy)}
+@keyframes glisse{0%,100%{transform:translate(0,-50%)}50%{transform:translate(-6px,-50%)}}
 </style>
 </head>
 <body>
@@ -313,7 +327,7 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
 <div id="aide" hidden><span data-t="aide">✏️ Touche la note pour voter de 1 à 10</span> <button id="aideOk">OK</button></div>
 <div id="toast"></div>
 
-<script src="/js/langue.js?v=20261216d"></script>
+<script src="/js/langue.js?v=20261216e"></script>
 <script>document.title = 'Cheat Milk · ' + CM.t('hook_14');</script>
 <script src="/js/supabase.js"></script>
 <script>
@@ -338,7 +352,7 @@ const COCHE = '<svg class="coche" viewBox="0 0 24 24" aria-label="Vérifiée"><c
 const BOUTEILLE = '<svg class="bouteille" viewBox="0 0 30 40" aria-label="Star Milky Way"><rect x="9" y="1" width="12" height="7" rx="2" fill="#ff4f8b" stroke="#2f7fe0" stroke-width="2"/><path d="M10 8h10v4l5 6v16a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V18l5-6z" fill="#fff" stroke="#2f7fe0" stroke-width="2.5"/><path d="M6.5 22h17v12a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 34z" fill="#fbefc8"/></svg>';
 const CRAYON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 
-let fiches = [], mesVotes = {}, user = null, tri = 'nouvelles', page = 0, monClan = null, clanChangeLe = null, monPseudo = '', fans = {}, mesDeb = new Set(), flous = {};
+let fiches = [], mesVotes = {}, user = null, tri = 'nouvelles', page = 0, monClan = null, clanChangeLe = null, monPseudo = '', fans = {}, mesDeb = new Set(), flous = {}, tousFlous = {}, seriesDe = {}, mesSeries = new Set(), etatCible = 'ctEtat';
 // Identifiant anonyme du visiteur (pour compter 1 visite par personne et par jour)
 function visiteur(){
   let v = store.get('cmVis');
@@ -441,8 +455,9 @@ function afficher(){
     const C = CM.CLANS[f.clan];
     return `<div class="case"><article class="carte${C?' cl':''}" data-id="${f.id}"${C?` style="--c:${C.couleur}"`:''}>
       ${C ? `<span class="pastille" title="${C.nom}">${C.emoji}</span>` : ''}
-      ${(flous[f.id]||[]).length ? `<div class="defile">${f.photo_url ? `<img class="photo" src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}" loading="lazy">` : '<img class="photo" alt="">'}${flous[f.id].map(u => `<div class="photo flou"><img src="${esc(u)}" alt="" loading="lazy"><span>🔒</span></div>`).join('')}</div><span class="nbph">📸 ${flous[f.id].length + 1}</span>`
-        : (f.photo_url ? `<img class="photo" src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}" loading="lazy">` : '<img class="photo" alt="">')}
+      ${(() => { const nets = [f.photo_url, ...(f.photos||[])].filter(Boolean), fl = tousFlous[f.id] || [], n = nets.length + fl.length;
+        if (n < 2) return f.photo_url ? `<img class="photo" src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}" loading="lazy">` : '<img class="photo" alt="">';
+        return `<div class="defile">${nets.map(u => `<img class="photo" src="${esc(u)}" alt="${esc(f.nom_scene)}" loading="lazy">`).join('')}${fl.map(u => `<div class="photo flou"><img src="${esc(u)}" alt="" loading="lazy"><span>🔒</span></div>`).join('')}</div><span class="nbph">📸 ${n}</span><span class="swipe" aria-hidden="true">›</span>`; })()}
       <span class="num">#${f.numero}</span>
       <div class="bas">
         <div class="nom"><span>${esc(f.nom_scene)}</span>${f.ia ? '<b class="bia">🤖</b>' : COCHE}${f.label ? BOUTEILLE : ''}</div>
@@ -526,7 +541,7 @@ function ouvrirFiche(id){
     ${(() => { const ph = [f.photo_url, ...(f.photos||[])].filter(Boolean), fl = flous[f.id] || [];
       if (!ph.length && !fl.length) return '<div class="grande"></div>';
       const n = ph.length + fl.length;
-      return `<div class="galerie" id="galerie">${ph.map(u => `<img class="grande" src="${esc(u)}" alt="${esc(f.nom_scene)}">`).join('')}${fl.map(u => `<div class="flou grande" data-secret="1"><img src="${esc(u)}" alt=""><span><b>🔒</b>${t('ps_locked')}</span></div>`).join('')}</div>` + (n > 1 ? `<div class="points" id="points">${Array.from({length:n},(_,i) => `<i class="${i?'':'on'}"></i>`).join('')}</div>` : ''); })()}
+      return `<div class="galerie" id="galerie">${ph.map(u => `<img class="grande" src="${esc(u)}" alt="${esc(f.nom_scene)}">`).join('')}${fl.map(p => `<div class="flou grande" data-secret="1" data-pid="${p.id}"><img src="${esc(p.u)}" alt=""><span><b>🔒</b>${t('ps_locked')}</span></div>`).join('')}</div>` + (n > 1 ? `<div class="points" id="points">${Array.from({length:n},(_,i) => `<i class="${i?'':'on'}"></i>`).join('')}</div>` : ''); })()}
     <div class="corps">
       <h2>${esc(f.nom_scene)} ${f.ia ? '<b class="bia">🤖</b>' : COCHE}${f.label ? BOUTEILLE : ''}</h2>
       ${f.ia ? `<div class="infos" style="color:#8b5cf6">${t('ia_note')}</div>` : ''}
@@ -539,10 +554,11 @@ function ouvrirFiche(id){
       <div class="score"><b>${m===null ? '–' : fmt(m)}</b><span>${t(f.nb_votes>1?'vote_n':'vote_1',{n:f.nb_votes})}${mien ? '<br>'+t('your_note',{n:mien}) : ''}</span><button class="voter">${mien ? t('change_note') : t('vote')}</button></div>
       <div class="chiffres" hidden>${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-n="${n}" class="${mien===n?'mien':''}">${n}</button>`).join('')}</div>
       ${f.bio ? `<p class="bio">${esc(f.bio)}</p>` : ''}
-      ${aSecret(f) ? `<div class="prive-f" id="prive"><h3>${t('ct_title_f')}</h3><p class="sous">${t('hook_14')}</p>${(flous[f.id]||[]).length ? `<div class="ct" style="font-weight:800">${t((f.contact_types||[]).length ? 'ps_inc' : 'ps_only',{n:flous[f.id].length})}</div>` : ''}<div id="ctListe">${[...(f.contact_types||[])].sort((a,b) => CT_ORDRE.indexOf(a) - CT_ORDRE.indexOf(b)).map(k => `<div class="ct">${CT_NOMS[k]||k} <span class="flou">${'x'.repeat(9)}.${'y'.repeat(4)}</span></div>`).join('')}</div>
+      ${aSecret(f) ? `<div class="prive-f" id="prive"><h3>${t('ct_title_f')}</h3><p class="sous">${t('hook_14')}</p>${(flous[f.id]||[]).length ? `<div class="ct" style="font-weight:800">${t((f.contact_types||[]).length ? 'ps_inc' : 'ps_only',{n:(flous[f.id]||[]).length})}</div>` : ''}<div id="ctListe">${[...(f.contact_types||[])].sort((a,b) => CT_ORDRE.indexOf(a) - CT_ORDRE.indexOf(b)).map(k => `<div class="ct">${CT_NOMS[k]||k} <span class="flou">${'x'.repeat(9)}.${'y'.repeat(4)}</span></div>`).join('')}</div>
         <button class="btn" id="ctBtn" data-m="sol">${t('ct_pay_sol', { p: prixTxt(f.prix_cents) })}</button>
         <button class="lienU" id="ctBtnU" data-m="usdc">${t('ct_pay_btn', { p: prixTxt(f.prix_cents) })}</button><div class="etat" id="ctEtat"></div>${CM.aideAchat()}
         <button class="lienpetit" id="ctEnvie">${t('ct_nocrypto')}</button><div class="attente" id="ctWait"></div></div>` : ''}
+      ${blocSeries(f)}
       <a class="btn ghost" href="/boutique/?star=${f.numero}" style="margin-top:14px">${t('bq_her')}</a>
     </div>`;
   chargerPrive(f);
@@ -551,6 +567,7 @@ function ouvrirFiche(id){
   const gal = document.getElementById('galerie'), pts = document.getElementById('points');
   if (gal && pts) gal.addEventListener('scroll', () => { const i = Math.round(gal.scrollLeft / gal.clientWidth); pts.querySelectorAll('i').forEach((d,j) => d.classList.toggle('on', j === i)); }, { passive:true });
   sb.rpc('vue_fiche', { c: f.id, v: visiteur() }).then(() => {}, () => {});
+  photosNettes(f);
   fiche.hidden = false; document.body.style.overflow = 'hidden';
   if (location.hash !== '#star-' + f.numero) history.replaceState(null, '', '#star-' + f.numero);
 }
@@ -566,6 +583,14 @@ function ctValeur(k, v){
   return u ? `<a class="clair" href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(v)}</a>` : `<span class="clair">${esc(v)}</span>`;
 }
 function aSecret(f){ return (f.contact_types||[]).length > 0 || (flous[f.id]||[]).length > 0; }
+function blocSeries(f){
+  const l = seriesDe[f.id] || []; if (!l.length) return '';
+  return `<div class="series" id="series"><h3>${t('se_title')}</h3>${l.map(x => { const ok = mesSeries.has(x.id) || f.id === maFicheId;
+    return `<div class="serie" data-sid="${x.id}"><div class="s-tete"><b>${esc(x.titre)}</b><i>${new Date(x.created_at).toLocaleDateString(CM.LANG,{day:'numeric',month:'short'})} · ${t('se_n',{n:x.photos.length})}</i></div>
+      <div class="s-photos">${x.photos.map(p => `<div class="s-ph flou" data-spid="${p.id}"><img src="${esc(p.u)}" alt=""><span>🔒</span></div>`).join('')}</div>
+      ${ok ? `<div class="s-ok">${t('se_open')}</div>` : `<button class="btn" data-sbtn="${x.id}" data-m="sol" id="sBtn${x.id}">${t('ct_pay_sol', { p: prixTxt(x.prix_cents) })}</button><button class="lienU" data-sbtn="${x.id}" data-m="usdc" id="sBtnU${x.id}">${t('ct_pay_btn', { p: prixTxt(x.prix_cents) })}</button><div class="etat" id="sEtat${x.id}"></div>`}
+    </div>`; }).join('')}</div>`;
+}
 async function chargerPrive(f){
   if (!aSecret(f)) return;
   const nb = await sb.rpc('nb_envies_deblocage', { c: f.id });
@@ -579,20 +604,25 @@ async function chargerPrive(f){
   photosNettes(f);
 }
 async function photosNettes(f){
-  if (!(flous[f.id]||[]).length) return;
+  if (!user || (!(flous[f.id]||[]).length && !(seriesDe[f.id]||[]).length)) return;
   const r = await sb.functions.invoke('photos-privees', { body: { creatrice_id: f.id } });
   const ph = (r.data && r.data.photos) || [];
   if (!ph.length || feuille.dataset.id !== f.id) return;
-  const cases = [...document.querySelectorAll('#galerie [data-secret]')];
-  ph.forEach((p, i) => { const c = cases[i]; if (c) c.outerHTML = `<img class="grande" src="${esc(p.url)}" alt="">`; });
+  ph.forEach(p => {
+    const g = document.querySelector(`#galerie [data-pid="${p.id}"]`); if (g) g.outerHTML = `<img class="grande" src="${esc(p.url)}" alt="">`;
+    const s = document.querySelector(`#series [data-spid="${p.id}"]`); if (s){ s.classList.remove('flou'); s.innerHTML = `<a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.url)}" alt=""></a>`; }
+  });
 }
 function usdTxt(c){ c = Math.max(0, Math.floor(c || 0)); const v = c % 100 ? (c / 100).toFixed(2) : String(c / 100); return ['en','ja','ar'].includes(CM.LANG) ? v : v.replace('.', ','); }
 function prixTxt(c){ return usdTxt(c || 500); }
 // ---- Paiement USDC sur Solana avec Phantom (70 % fille / 30 % Cheat Milk) ----
 function chargerScript(src){ return new Promise((ok, ko) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); }); }
-function etat(txt){ const el = document.getElementById('ctEtat'); if (el) el.textContent = txt || ''; if (txt && /SOL|USDC/.test(txt) && txt !== t('pay_check')) { const a = document.getElementById('aideAchat'); if (a) a.open = true; } }
-async function payer(f, monnaie){
+function etat(txt){ const el = document.getElementById(etatCible); if (el) el.textContent = txt || ''; if (txt && /SOL|USDC/.test(txt) && txt !== t('pay_check')) { const a = document.getElementById('aideAchat'); if (a) a.open = true; } }
+async function payer(f, monnaie, se){
   monnaie = monnaie === 'usdc' ? 'usdc' : 'sol';
+  se = se || null; etatCible = se ? 'sEtat' + se.id : 'ctEtat';
+  const prixC = se ? se.prix_cents : f.prix_cents, boutons = se ? ['sBtn' + se.id, 'sBtnU' + se.id] : ['ctBtn','ctBtnU'], extra = se ? { serie_id: se.id } : {};
+  const fini = () => { if (se){ mesSeries.add(se.id); const b = document.querySelector(`[data-sid="${se.id}"]`); if (b){ b.querySelectorAll('[data-sbtn], .etat').forEach(x => x.remove()); b.insertAdjacentHTML('beforeend', `<div class="s-ok">${t('se_open')}</div>`); } photosNettes(f); } else { mesDeb.add(f.id); afficher(); chargerPrive(f); } };
   const retour = location.origin + '/?payer=1#star-' + f.numero;
   const ph = (window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom ? window.solana : null);
   if (!ph){ // pas dans Phantom : on rouvre la page dans le navigateur de Phantom
@@ -601,16 +631,16 @@ async function payer(f, monnaie){
     return;
   }
   if (!user){ toast(t('pay_login')); setTimeout(() => location.href = '/compte/?retour=' + encodeURIComponent('/?payer=1#star-' + f.numero), 1500); return; }
-  ['ctBtn','ctBtnU'].forEach(id => { const x = document.getElementById(id); if (x) x.disabled = true; });
+  boutons.forEach(id => { const x = document.getElementById(id); if (x) x.disabled = true; });
   try {
     await chargerScript('/js/vendor/solana-web3-1.99.0.min.js');
     await chargerScript('/js/paiement-solana.js?v=20261213b');
     const { publicKey } = await ph.connect();
     etat(t('pay_check'));
-    const prep = await sb.functions.invoke('paiement-solana', { body: { action:'preparer', monnaie, creatrice_id: f.id, payeur: publicKey.toString() } });
+    const prep = await sb.functions.invoke('paiement-solana', { body: { action:'preparer', monnaie, creatrice_id: f.id, payeur: publicKey.toString(), ...extra } });
     const d = prep.data || {};
-    if (d.error === 'deja'){ etat(''); mesDeb.add(f.id); afficher(); chargerPrive(f); return; }
-    if (d.error === 'solde_usdc'){ etat(t('pay_low_usdc', { a: usdTxt(d.a / 10000), p: prixTxt(f.prix_cents) })); return; }
+    if (d.error === 'deja'){ etat(''); fini(); return; }
+    if (d.error === 'solde_usdc'){ etat(t('pay_low_usdc', { a: usdTxt(d.a / 10000), p: prixTxt(prixC) })); return; }
     if (d.error === 'solde_sol_total'){ etat(t('pay_low_soltot', { a: (Math.floor(d.a / 1e6) / 1000).toFixed(3), p: (Math.ceil(d.faut / 1e6) / 1000).toFixed(3) })); return; }
     if (d.error === 'prix'){ etat(t('pay_err')); return; }
     if (d.error === 'solde_sol'){ etat(t('pay_low_sol', { n: (Math.ceil(d.faut / 1e6) / 1000).toFixed(3) })); return; }
@@ -620,24 +650,26 @@ async function payer(f, monnaie){
     const signe = await ph.signTransaction(tx);
     const octets = signe.serialize();
     let bin = ''; for (let i = 0; i < octets.length; i++) bin += String.fromCharCode(octets[i]);
-    const env = await sb.functions.invoke('paiement-solana', { body: { action:'envoyer', monnaie, creatrice_id: f.id, tx: btoa(bin) } });
+    const env = await sb.functions.invoke('paiement-solana', { body: { action:'envoyer', monnaie, creatrice_id: f.id, tx: btoa(bin), ...extra } });
     const signature = (env.data || {}).signature;
     if (!signature) throw new Error((env.data || {}).error || 'envoi');
     etat(t('pay_wait'));
     for (let i = 0; i < 30; i++){
       await new Promise(r => setTimeout(r, 3000));
-      const v = await sb.functions.invoke('paiement-solana', { body: { action:'verifier', monnaie, creatrice_id: f.id, signature, total: d.total, exp: d.exp, repartition: d.repartition } });
+      const v = await sb.functions.invoke('paiement-solana', { body: { action:'verifier', monnaie, creatrice_id: f.id, signature, total: d.total, exp: d.exp, repartition: d.repartition, ...extra } });
       const r = v.data || {};
-      if (r.ok){ etat(''); toast(t('pay_ok')); mesDeb.add(f.id); afficher(); chargerPrive(f); return; }
+      if (r.ok){ etat(''); toast(t('pay_ok')); fini(); return; }
       if (r.error && !['en_attente','reseau'].includes(r.error)) throw new Error(r.error);
     }
     throw new Error('delai');
   } catch (err){
     const refus = err && (err.code === 4001 || /reject|cancel|annul/i.test(String(err.message || '')));
     etat(refus ? t('pay_cancel') : t('pay_err') + ' ' + t('pay_need'));
-  } finally { ['ctBtn','ctBtnU'].forEach(id => { const x = document.getElementById(id); if (x) x.disabled = false; }); }
+  } finally { boutons.forEach(id => { const x = document.getElementById(id); if (x) x.disabled = false; }); }
 }
 feuille.addEventListener('click', e => {
+  const sb2 = e.target.closest('[data-sbtn]');
+  if (sb2){ const f = fiches.find(x => x.id === feuille.dataset.id); const se = f && (seriesDe[f.id]||[]).find(x => x.id === +sb2.dataset.sbtn); if (se) payer(f, sb2.dataset.m, se); return; }
   const bt = e.target.closest('#ctBtn, #ctBtnU'); if (!bt) return;
   const f = fiches.find(x => x.id === feuille.dataset.id); if (f) payer(f, bt.dataset.m);
 });
@@ -752,15 +784,25 @@ async function charger(){
     (v||[]).forEach(x => mesVotes[x.creatrice_id] = x.note);
     const { data: dbq } = await sb.from('deblocages').select('creatrice_id').eq('membre_id', user.id);
     (dbq||[]).forEach(x => mesDeb.add(x.creatrice_id));
+    const { data: dsq } = await sb.from('deblocages_series').select('serie_id').eq('membre_id', user.id);
+    (dsq||[]).forEach(x => mesSeries.add(Number(x.serie_id)));
   }
   const { data, error } = await sb.from('creatrices')
     .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,actif_le,label,bio,liens,clan,pieds,photos,age,pays,ville,cheveux,contact_types,prix_cents,ia')
     .eq('statut','validee');
   if (error){ grille.innerHTML = `<div class="vide"><b>${t('load_err_b')}</b>${t('load_err')}</div>`; return; }
   fiches = data || [];
-  flous = {};
-  const { data: pf } = await sb.from('photos_privees').select('creatrice_id,flou_url').eq('statut','ok').order('id');
-  (pf||[]).forEach(p => (flous[p.creatrice_id] = flous[p.creatrice_id] || []).push(p.flou_url));
+  flous = {}; tousFlous = {}; seriesDe = {};
+  const [{ data: pf }, { data: se }] = await Promise.all([
+    sb.from('photos_privees').select('id,creatrice_id,flou_url,serie_id').eq('statut','ok').order('id', { ascending: false }),
+    sb.from('series').select('id,creatrice_id,titre,prix_cents,created_at').order('id', { ascending: false })]);
+  const parSerie = {};
+  (pf||[]).forEach(p => {
+    (tousFlous[p.creatrice_id] = tousFlous[p.creatrice_id] || []).push(p.flou_url);
+    if (p.serie_id === null) (flous[p.creatrice_id] = flous[p.creatrice_id] || []).unshift({ id: p.id, u: p.flou_url });
+    else (parSerie[p.serie_id] = parSerie[p.serie_id] || []).unshift({ id: p.id, u: p.flou_url });
+  });
+  (se||[]).forEach(x => { if (parSerie[x.id]) (seriesDe[x.creatrice_id] = seriesDe[x.creatrice_id] || []).push({ ...x, photos: parSerie[x.id] }); });
   const stars = fiches.filter(f => f.label).sort((a,b) => a.numero - b.numero);
   if (stars.length){
     document.getElementById('rail').innerHTML = stars.map(f => `<a href="#" data-mw="${f.id}"><span class="rond">${f.photo_url ? `<img src="${esc(f.photo_url)}" alt="${esc(f.nom_scene)}" loading="lazy">` : '<i></i>'}</span><b>${esc(f.nom_scene.split(' ')[0])}${BOUTEILLE}</b></a>`).join('');

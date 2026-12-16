@@ -153,6 +153,16 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
       <div class="hint" id="psMsg"></div>
       <input type="file" id="fsecret" accept="image/jpeg,image/png,image/webp" multiple class="hide">
     </div>
+    <div class="secretes" id="blocSeries">
+      <h3 data-t="se_c_t">📸 Tes séries payantes</h3>
+      <div class="hint" data-t="se_c_hint">Chaque nouvelle série se débloque à part, au prix que tu choisis : tu gagnes à chaque post, même avec tes anciens fans. Dès qu'une photo est validée, tu repasses en tête des « Nouvelles ».</div>
+      <input class="champ" id="seTitre" maxlength="60" data-tp="se_c_titre" style="margin-top:10px">
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="number" id="sePrix" min="1" max="100" step="0.5" value="5" style="max-width:120px"><b>$</b></div>
+      <button type="button" class="choisir" id="seNouvelle" style="margin-top:10px" data-t="se_c_go">➕ Choisir les photos et publier</button>
+      <input type="file" id="fserie" accept="image/jpeg,image/png,image/webp" multiple class="hide">
+      <div class="hint" id="seMsg"></div>
+      <div id="seListe"></div>
+    </div>
     <div class="deux">
       <div><label for="age" data-t="cr_age">Ton âge</label><input type="number" id="age" min="18" max="99" inputmode="numeric" placeholder="18+"></div>
       <div><label for="cheveux"><span data-t="cr_cheveux">Tes cheveux</span></label><select id="cheveux" class="champ"></select></div>
@@ -239,7 +249,7 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
 <div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
 
-<script src="/js/langue.js?v=20261216d"></script>
+<script src="/js/langue.js?v=20261216e"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
@@ -485,26 +495,63 @@ $('galp').onclick = async e => {
   if (!confirm(t('ps_del_q'))) return;
   const { error } = await sb.from('photos_privees').delete().eq('id', +s.dataset.sup);
   if (error) return msg(t('cr_e_file'));
-  chargerSecretes();
+  chargerSecretes(); chargerSeries();
 };
+async function envoyerPhotos(fichiers, serieId, msgId){
+  for (const f of fichiers){
+    $(msgId).textContent = t('ps_up');
+    const net = await reduire(f, 1600, 0.88), flou = await flouter(net);
+    const nom = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg', base = user.id + '/' + nom;
+    const e1 = (await sb.storage.from('photos-privees').upload(base, net, { contentType:'image/jpeg' })).error; if (e1) throw e1;
+    const e2 = (await sb.storage.from('photos-creatrices').upload(user.id + '/flou/' + nom, flou, { contentType:'image/jpeg' })).error; if (e2) throw e2;
+    const flou_url = sb.storage.from('photos-creatrices').getPublicUrl(user.id + '/flou/' + nom).data.publicUrl;
+    const ligne = { creatrice_id: fiche.id, chemin: base, flou_url }; if (serieId) ligne.serie_id = serieId;
+    const { error } = await sb.from('photos_privees').insert(ligne);
+    if (error) throw error;
+  }
+}
 $('fsecret').onchange = async () => {
   const fichiers = [...$('fsecret').files].slice(0, MAX_SECRETES - secretes.length); $('fsecret').value = '';
-  for (const f of fichiers){
-    $('psMsg').textContent = t('ps_up');
-    try {
-      const net = await reduire(f, 1600, 0.88), flou = await flouter(net);
-      const base = user.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
-      const e1 = (await sb.storage.from('photos-privees').upload(base, net, { contentType:'image/jpeg' })).error; if (e1) throw e1;
-      const e2 = (await sb.storage.from('photos-creatrices').upload(user.id + '/flou/' + base.split('/')[1], flou, { contentType:'image/jpeg' })).error; if (e2) throw e2;
-      const flou_url = sb.storage.from('photos-creatrices').getPublicUrl(user.id + '/flou/' + base.split('/')[1]).data.publicUrl;
-      const { error } = await sb.from('photos_privees').insert({ creatrice_id: fiche.id, chemin: base, flou_url });
-      if (error) throw error;
-    } catch(err){ $('psMsg').textContent = /trop_de/.test(String(err && err.message)) ? t('ps_max') : t('cr_e_file'); return; }
-  }
+  try { await envoyerPhotos(fichiers, null, 'psMsg'); }
+  catch(err){ $('psMsg').textContent = /trop_de/.test(String(err && err.message)) ? t('ps_max') : t('cr_e_file'); chargerSecretes(); return; }
   $('psMsg').textContent = fichiers.length ? t('ps_sent') : '';
   chargerSecretes();
 };
+// ---- Séries payantes ----
+async function chargerSeries(){
+  if (!fiche){ $('seListe').innerHTML = ''; $('seMsg').textContent = t('ps_need'); return; }
+  const [{ data: se }, { data: ph }] = await Promise.all([
+    sb.from('series').select('id,titre,prix_cents,created_at').eq('creatrice_id', fiche.id).order('id', { ascending:false }),
+    sb.from('photos_privees').select('id,flou_url,statut,serie_id').eq('creatrice_id', fiche.id).not('serie_id', 'is', null).order('id')]);
+  const lab = { attente: t('ps_wait'), ok: t('ps_ok'), refusee: t('ps_no') };
+  $('seListe').innerHTML = (se||[]).map(x => { const l = (ph||[]).filter(p => p.serie_id === x.id);
+    return `<div class="ok-net" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(x.titre)} · ${(x.prix_cents/100).toString().replace('.', ',')} $</span><button type="button" data-supse="${x.id}" style="border:0;background:none;font-size:16px;cursor:pointer">🗑️</button></div>
+      <div class="galp">${l.map(p => `<div class="ph" style="background-image:url('${esc(p.flou_url)}')"><b>${lab[p.statut] || ''}</b></div>`).join('')}</div></div>`; }).join('');
+}
+$('seNouvelle').onclick = () => {
+  if (!fiche) return $('seMsg').textContent = t('ps_need');
+  if ($('seTitre').value.trim().length < 2) return $('seMsg').textContent = t('se_c_need');
+  $('fserie').click();
+};
+$('fserie').onchange = async () => {
+  const fichiers = [...$('fserie').files].slice(0, 10); $('fserie').value = '';
+  if (!fichiers.length) return;
+  const prix = Math.round(Math.min(100, Math.max(1, parseFloat(String($('sePrix').value).replace(',', '.')) || 5)) * 100);
+  const { data: se, error } = await sb.from('series').insert({ creatrice_id: fiche.id, titre: $('seTitre').value.trim().slice(0, 60), prix_cents: prix }).select('id').single();
+  if (error || !se){ $('seMsg').textContent = t('cr_e_file'); return; }
+  try { await envoyerPhotos(fichiers, se.id, 'seMsg'); }
+  catch(err){ $('seMsg').textContent = t('cr_e_file'); chargerSeries(); return; }
+  $('seTitre').value = ''; $('seMsg').textContent = t('ps_sent'); chargerSeries();
+};
+$('seListe').onclick = async e => {
+  const b = e.target.closest('[data-supse]'); if (!b) return;
+  if (!confirm(t('se_c_del'))) return;
+  const { error } = await sb.from('series').delete().eq('id', +b.dataset.supse);
+  if (error) return $('seMsg').textContent = t('cr_e_file');
+  chargerSeries();
+};
 
+document.querySelectorAll('[data-tp]').forEach(i => i.placeholder = t(i.dataset.tp));
 async function charger(){
   const { data: { session } } = await sb.auth.getSession();
   user = session ? session.user : null;

@@ -94,6 +94,19 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
 .galp .ph b{position:absolute;left:4px;bottom:4px;font-size:11px;font-weight:800;background:#fff;border-radius:999px;padding:1px 6px}
 .galp .ph button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:2px solid var(--navy);background:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0}
 .galp .ajout{aspect-ratio:3/4;border-radius:10px;border:2px dashed var(--navy);background:#fff;font-size:28px;cursor:pointer;color:var(--navy)}
+.onglets{display:flex;gap:6px;margin:6px 0 14px;background:var(--bg);border-radius:999px;padding:4px}
+.onglets button{flex:1;border:0;background:none;border-radius:999px;padding:9px 4px;font:700 14px 'Fredoka',sans-serif;color:var(--navy);cursor:pointer}
+.onglets button.on{background:var(--pink);color:#fff;box-shadow:0 2px 0 var(--navy)}
+#form[data-vue="posts"] [data-g]:not([data-g="posts"]){display:none}
+#form[data-vue="profil"] [data-g="posts"],#form[data-vue="profil"] [data-g="reseaux"]{display:none}
+#form[data-vue="reseaux"] [data-g="posts"],#form[data-vue="reseaux"] [data-g="profil"]{display:none}
+#form.verifiee[data-vue="profil"] .verif,#form.verifiee[data-vue="reseaux"] .verif{display:none}
+#form:not([data-vue]) [data-g="posts"]{display:none}
+.nouveau{margin-top:12px;background:#fff;border-radius:14px;padding:12px}
+.poste{margin-top:12px;background:#fff;border-radius:14px;padding:10px}
+.poste .tete{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+.poste .tete b{font:700 18px 'Fredoka',sans-serif;color:var(--pink)}
+input.champ{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--navy);border-radius:12px;background:#fff;color:var(--navy)}
 </style>
 </head>
 <body>
@@ -109,26 +122,16 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
   <a class="btn ghost" href="/compte/?retour=/creatrice/" data-t="cr_have">J'ai déjà un compte</a>
 </div>
 
-<div class="card hide" id="stats">
-  <h2 class="st-h" data-t="st_title">📊 Mes stats</h2>
-  <p class="sous hide" id="st-attente" data-t="st_wait">Tes stats apparaîtront ici dès que ta fiche sera en ligne.</p>
-  <div id="st-corps">
-    <div class="tuiles">
-      <div class="tuile"><b id="st-v">0</b><span data-t="st_views">Visites de ta fiche (30 j)</span></div>
-      <div class="tuile"><b id="st-m">–</b><span data-t="st_avg">Note moyenne</span></div>
-      <div class="tuile"><b id="st-n">0</b><span data-t="st_votes">Notes reçues</span></div>
-    </div>
-    <div class="graph"><small data-t="st_chart">Visites par jour</small><svg id="st-g" viewBox="0 0 300 100" preserveAspectRatio="none"></svg><div class="axe"><span id="st-d1"></span><span id="st-d2"></span></div></div>
-    <div class="tuiles deux">
-      <div class="tuile"><b id="st-w">0</b><span data-t="st_want">Fans qui veulent ton contact</span></div>
-      <div class="tuile bientot"><b data-t="st_soon">Bientôt dispo</b><span data-t="st_earn">Gains</span></div>
-    </div>
-  </div>
-</div>
 <div class="card hide" id="fiche">
   <h1 id="titre" data-th="cr_t_new">Crée ta <span>fiche</span></h1>
   <div class="statut hide" id="statut"></div>
+  <div class="onglets hide" id="onglets">
+    <button type="button" data-og="posts" data-t="og_posts">📸 Mes posts</button>
+    <button type="button" data-og="profil" data-t="og_profil">👤 Mon profil</button>
+    <button type="button" data-og="reseaux" data-t="og_res">🔒 Réseaux</button>
+  </div>
   <form id="form" novalidate>
+    <div data-g="profil">
     <label for="nom" data-t="cr_nom">Ton nom de scène</label>
     <input type="text" id="nom" maxlength="30" placeholder="ex : Lola" data-tp="cr_nom_ph">
 
@@ -145,24 +148,6 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
     <div class="extras" id="extras"></div>
     <div class="hint" data-t="cr_photos2_hint">Les membres pourront les faire défiler sur ta fiche.</div>
     <input type="file" id="fextra" accept="image/jpeg,image/png,image/webp" class="hide">
-    <div class="secretes" id="secretes">
-      <h3 data-t="ps_t">🔒 Tes photos secrètes</h3>
-      <div class="ok-net" data-t="ps_main">✅ Ta photo principale reste visible par tout le monde, sans flou.</div>
-      <div class="hint" data-t="ps_hint">Ces photos-ci apparaissent floutées sur le site. Un membre les voit en net seulement après t'avoir débloquée, avec tes réseaux. Chaque photo est vérifiée par l'équipe avant d'apparaître. Pas de nudité.</div>
-      <div class="galp" id="galp"></div>
-      <div class="hint" id="psMsg"></div>
-      <input type="file" id="fsecret" accept="image/jpeg,image/png,image/webp" multiple class="hide">
-    </div>
-    <div class="secretes" id="blocSeries">
-      <h3 data-t="se_c_t">📸 Tes séries payantes</h3>
-      <div class="hint" data-t="se_c_hint">Chaque nouvelle série se débloque à part, au prix que tu choisis : tu gagnes à chaque post, même avec tes anciens fans. Dès qu'une photo est validée, tu repasses en tête des « Nouvelles ».</div>
-      <input class="champ" id="seTitre" maxlength="60" data-tp="se_c_titre" style="margin-top:10px">
-      <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="number" id="sePrix" min="1" max="100" step="0.5" value="5" style="max-width:120px"><b>$</b></div>
-      <button type="button" class="choisir" id="seNouvelle" style="margin-top:10px" data-t="se_c_go">➕ Choisir les photos et publier</button>
-      <input type="file" id="fserie" accept="image/jpeg,image/png,image/webp" multiple class="hide">
-      <div class="hint" id="seMsg"></div>
-      <div id="seListe"></div>
-    </div>
     <div class="deux">
       <div><label for="age" data-t="cr_age">Ton âge</label><input type="number" id="age" min="18" max="99" inputmode="numeric" placeholder="18+"></div>
       <div><label for="cheveux"><span data-t="cr_cheveux">Tes cheveux</span></label><select id="cheveux" class="champ"></select></div>
@@ -188,6 +173,37 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
     <textarea id="bio" maxlength="300" placeholder="Quelques mots sur toi…" data-tp="cr_bio_ph"></textarea>
     <div class="hint"><span id="bio-n">0</span>/300</div>
 
+    </div>
+    <div class="hide">
+    <div class="secretes" id="secretes">
+      <h3 data-t="ps_t">🔒 Tes photos secrètes</h3>
+      <div class="ok-net" data-t="ps_main">✅ Ta photo principale reste visible par tout le monde, sans flou.</div>
+      <div class="hint" data-t="ps_hint">Ces photos-ci apparaissent floutées sur le site. Un membre les voit en net seulement après t'avoir débloquée, avec tes réseaux. Chaque photo est vérifiée par l'équipe avant d'apparaître. Pas de nudité.</div>
+      <div class="galp" id="galp"></div>
+      <div class="hint" id="psMsg"></div>
+      <input type="file" id="fsecret" accept="image/jpeg,image/png,image/webp" multiple class="hide">
+    </div>
+    </div>
+    <div data-g="posts">
+    <div class="secretes" id="blocSeries">
+      <h3 data-t="se_c_t">📸 Mes posts</h3>
+      <div class="hint" data-t="se_c_hint">Ta photo principale reste visible par tout le monde. Tes posts sont floutés : chaque fan paie pour les voir.</div>
+      <button type="button" class="btn" id="seNouvelle" style="margin-top:12px" data-t="se_c_go">➕ Nouveau post</button>
+      <input type="file" id="fserie" accept="image/jpeg,image/png,image/webp" multiple class="hide">
+      <div class="nouveau hide" id="seForm">
+        <div class="galp" id="seApercu"></div>
+        <label for="sePrix" data-t="se_c_prix">Prix de ce post</label>
+        <div style="display:flex;gap:8px;align-items:center"><input type="text" inputmode="decimal" id="sePrix" value="5" style="max-width:130px"><b style="font-size:20px">$</b></div>
+        <label for="seTitre"><span data-t="se_c_nom">Petit titre</span> <span style="font-weight:500" data-t="opt">(facultatif)</span></label>
+        <input class="champ" id="seTitre" maxlength="60" data-tp="se_c_titre">
+        <button type="button" class="btn" id="sePublier" style="margin-top:12px" data-t="se_c_pub">✅ Publier</button>
+        <button type="button" class="btn ghost" id="seAnnuler" data-t="se_c_ann">Annuler</button>
+      </div>
+      <div class="hint" id="seMsg"></div>
+      <div id="seListe"></div>
+    </div>
+    </div>
+    <div data-g="reseaux">
     <div class="prive">
       <label><span data-t="ct_title">🔒 Contact privé</span> <span style="font-weight:500" data-t="opt">(facultatif)</span></label>
       <div class="hint" data-t="ct_hint">Snap, Telegram, WhatsApp… Il reste flouté : les fans paieront pour le débloquer et tu toucheras 70 %.</div>
@@ -208,7 +224,7 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
         <div class="lien"><span data-t="ct_other">Autre</span><input type="text" data-p="autre" maxlength="200" placeholder="lien complet (https://…)" data-tp="ph_full" autocapitalize="none"></div>
       </div>
       <div class="deux" style="margin-top:4px">
-        <div style="flex:0 0 110px"><label for="prix" data-t="cr_prix">Prix du déblocage</label><input type="number" id="prix" min="2" max="100" step="0.5" inputmode="decimal" value="5"></div>
+        <div style="flex:0 0 110px"><label for="prix" data-t="cr_prix">Prix du déblocage</label><input type="number" id="prix" min="1" max="100" step="0.01" inputmode="decimal" value="5"></div>
         <div><label for="wallet" data-t="cr_wallet">Ton adresse Solana (Phantom)</label><input type="text" id="wallet" maxlength="44" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ex. 7xKp…" style="width:100%;font:inherit;font-size:15px;padding:12px 12px;border:2px solid var(--navy);border-radius:12px"></div>
       </div>
       <div class="hint" data-t="cr_prix_hint">En USDC (≈ dollars), entre 2 et 100. Tu touches 70 %.</div>
@@ -228,6 +244,8 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
     </div>
 
 
+    </div>
+    <div data-g="envoi">
     <div class="verif">
       <h3 data-t="cr_verif">🔒 Vérification d'identité</h3>
       <div class="hint" data-t="cr_verif_hint">Obligatoire. Visible uniquement par l'équipe Cheat Milk, jamais publié, supprimé dès que ton profil est vérifié.</div>
@@ -242,14 +260,31 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
 
     <button class="btn" id="envoyer" type="submit" data-t="cr_send">Envoyer ma fiche</button>
     <div class="msg" id="msg"></div>
+    </div>
   </form>
   <div class="info" data-t="cr_info">🔒 Ta fiche n'apparaît sur le site qu'après validation par notre équipe. Tes papiers d'identité sont vérifiés à la main puis supprimés. Si tu modifies ta fiche plus tard, elle repassera en validation.</div>
 </div>
 
+<div class="card hide" id="stats">
+  <h2 class="st-h" data-t="st_title">📊 Mes stats</h2>
+  <p class="sous hide" id="st-attente" data-t="st_wait">Tes stats apparaîtront ici dès que ta fiche sera en ligne.</p>
+  <div id="st-corps">
+    <div class="tuiles">
+      <div class="tuile"><b id="st-v">0</b><span data-t="st_views">Visites de ta fiche (30 j)</span></div>
+      <div class="tuile"><b id="st-m">–</b><span data-t="st_avg">Note moyenne</span></div>
+      <div class="tuile"><b id="st-n">0</b><span data-t="st_votes">Notes reçues</span></div>
+    </div>
+    <div class="graph"><small data-t="st_chart">Visites par jour</small><svg id="st-g" viewBox="0 0 300 100" preserveAspectRatio="none"></svg><div class="axe"><span id="st-d1"></span><span id="st-d2"></span></div></div>
+    <div class="tuiles deux">
+      <div class="tuile"><b id="st-w">0</b><span data-t="st_want">Fans qui veulent ton contact</span></div>
+      <div class="tuile bientot"><b data-t="st_soon">Bientôt dispo</b><span data-t="st_earn">Gains</span></div>
+    </div>
+  </div>
+</div>
 <div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
 
-<script src="/js/langue.js?v=20261216g"></script>
+<script src="/js/langue.js?v=20261216h"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
@@ -517,31 +552,41 @@ $('fsecret').onchange = async () => {
   $('psMsg').textContent = fichiers.length ? t('ps_sent') : '';
   chargerSecretes();
 };
-// ---- Séries payantes ----
+document.querySelectorAll('[data-tp]').forEach(i => i.placeholder = t(i.dataset.tp));
+// ---- Posts (séries payantes), version simple ----
+let seFichiers = [];
+const lab = () => ({ attente: t('ps_wait'), ok: t('ps_ok'), refusee: t('ps_no') });
 async function chargerSeries(){
-  if (!fiche){ $('seListe').innerHTML = ''; $('seMsg').textContent = t('ps_need'); return; }
+  if (!fiche){ $('seListe').innerHTML = ''; return; }
   const [{ data: se }, { data: ph }] = await Promise.all([
     sb.from('series').select('id,titre,prix_cents,created_at').eq('creatrice_id', fiche.id).order('id', { ascending:false }),
     sb.from('photos_privees').select('id,flou_url,statut,serie_id').eq('creatrice_id', fiche.id).not('serie_id', 'is', null).order('id')]);
-  const lab = { attente: t('ps_wait'), ok: t('ps_ok'), refusee: t('ps_no') };
+  let nettes = {};
+  if ((ph||[]).length){ const r = await sb.functions.invoke('photos-privees', { body: { creatrice_id: fiche.id } }); ((r.data && r.data.photos) || []).forEach(p => nettes[p.id] = p.url); }
+  const L = lab();
   $('seListe').innerHTML = (se||[]).map(x => { const l = (ph||[]).filter(p => p.serie_id === x.id);
-    return `<div class="ok-net" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(x.titre)} · ${(x.prix_cents/100).toString().replace('.', ',')} $</span><button type="button" data-supse="${x.id}" style="border:0;background:none;font-size:16px;cursor:pointer">🗑️</button></div>
-      <div class="galp">${l.map(p => `<div class="ph" style="background-image:url('${esc(p.flou_url)}')"><b>${lab[p.statut] || ''}</b></div>`).join('')}</div></div>`; }).join('');
+    return `<div class="poste"><div class="tete"><span>${esc(x.titre)}</span><b>${(x.prix_cents/100).toFixed(2).replace('.', ',').replace(',00','')} $</b><button type="button" data-supse="${x.id}" style="border:0;background:none;font-size:18px;cursor:pointer" aria-label="Supprimer">🗑️</button></div>
+      <div class="galp">${l.map(p => `<div class="ph" style="background-image:url('${esc(nettes[p.id] || p.flou_url)}')"><b>${L[p.statut] || ''}</b></div>`).join('')}</div></div>`; }).join('') || `<div class="hint" style="text-align:center;margin-top:12px">${t('se_c_vide')}</div>`;
 }
-$('seNouvelle').onclick = () => {
-  if (!fiche) return $('seMsg').textContent = t('ps_need');
-  if ($('seTitre').value.trim().length < 2) return $('seMsg').textContent = t('se_c_need');
-  $('fserie').click();
+$('seNouvelle').onclick = () => { if (!fiche) return; $('fserie').click(); };
+$('fserie').onchange = () => {
+  seFichiers = [...$('fserie').files].slice(0, 10); $('fserie').value = '';
+  if (!seFichiers.length) return;
+  $('seApercu').innerHTML = seFichiers.map(f => `<div class="ph" style="background-image:url('${URL.createObjectURL(f)}')"></div>`).join('');
+  $('seForm').classList.remove('hide'); $('seNouvelle').classList.add('hide'); $('seMsg').textContent = '';
 };
-$('fserie').onchange = async () => {
-  const fichiers = [...$('fserie').files].slice(0, 10); $('fserie').value = '';
-  if (!fichiers.length) return;
-  const prix = Math.round(Math.min(100, Math.max(1, parseFloat(String($('sePrix').value).replace(',', '.')) || 5)) * 100);
-  const { data: se, error } = await sb.from('series').insert({ creatrice_id: fiche.id, titre: $('seTitre').value.trim().slice(0, 60), prix_cents: prix }).select('id').single();
-  if (error || !se){ $('seMsg').textContent = t('cr_e_file'); return; }
-  try { await envoyerPhotos(fichiers, se.id, 'seMsg'); }
-  catch(err){ $('seMsg').textContent = t('cr_e_file'); chargerSeries(); return; }
-  $('seTitre').value = ''; $('seMsg').textContent = t('ps_sent'); chargerSeries();
+$('seAnnuler').onclick = () => { seFichiers = []; $('seForm').classList.add('hide'); $('seNouvelle').classList.remove('hide'); };
+$('sePublier').onclick = async () => {
+  const v = parseFloat(String($('sePrix').value).replace(',', '.'));
+  if (!(v >= 1 && v <= 100)) return $('seMsg').textContent = t('se_c_bad');
+  const titre = $('seTitre').value.trim().slice(0, 60) || t('se_c_def', { d: new Date().toLocaleDateString(CM.LANG, { day:'numeric', month:'long' }) });
+  $('sePublier').disabled = true;
+  const { data: se, error } = await sb.from('series').insert({ creatrice_id: fiche.id, titre, prix_cents: Math.round(v * 100) }).select('id').single();
+  if (error || !se){ $('sePublier').disabled = false; $('seMsg').textContent = t('cr_e_file'); return; }
+  try { await envoyerPhotos(seFichiers, se.id, 'seMsg'); } catch(err){ $('seMsg').textContent = t('cr_e_file'); }
+  $('sePublier').disabled = false; seFichiers = []; $('seTitre').value = '';
+  $('seForm').classList.add('hide'); $('seNouvelle').classList.remove('hide');
+  $('seMsg').textContent = t('ps_sent'); chargerSeries();
 };
 $('seListe').onclick = async e => {
   const b = e.target.closest('[data-supse]'); if (!b) return;
@@ -550,8 +595,9 @@ $('seListe').onclick = async e => {
   if (error) return $('seMsg').textContent = t('cr_e_file');
   chargerSeries();
 };
-
-document.querySelectorAll('[data-tp]').forEach(i => i.placeholder = t(i.dataset.tp));
+// ---- Onglets (fiche existante) ----
+function vue(g){ $('form').dataset.vue = g; document.querySelectorAll('[data-og]').forEach(b => b.classList.toggle('on', b.dataset.og === g)); }
+document.querySelectorAll('[data-og]').forEach(b => b.onclick = () => vue(b.dataset.og));
 async function charger(){
   const { data: { session } } = await sb.auth.getSession();
   user = session ? session.user : null;
@@ -562,9 +608,11 @@ async function charger(){
   docsDeja = !!(l && l.filter(x => /^(recto|verso|selfie)\.jpg$/.test(x.name)).length === 3) || !!(fiche && fiche.verifiee_le);
   $('verif-etat').textContent = fiche && fiche.verifiee_le ? t('cr_verified') : (docsDeja ? t('cr_docs_ok') : '');
   if (fiche) remplir();
+  if (fiche){ $('onglets').classList.remove('hide'); vue('posts'); }
+  $('form').classList.toggle('verifiee', !!docsDeja);
   montrer('fiche');
   if (fiche) chargerStats();
-  chargerSecretes();
+  chargerSecretes(); chargerSeries();
 }
 charger();
 </script>

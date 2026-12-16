@@ -57,16 +57,23 @@ select.star,input{width:100%;font:inherit;font-size:16px;padding:11px 12px;borde
 footer{text-align:center;margin-top:20px;font-family:'Fredoka',sans-serif;font-weight:600}
 footer a{color:var(--navy)}
 .punch{font-family:'Fredoka',sans-serif;font-weight:700;font-style:italic;font-size:19px;color:#ff4f8b;text-align:center;margin:6px 0 10px}
-.achat{margin-top:12px;background:#fff;border:2px solid var(--navy);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px}
-.achat summary{font-weight:800;cursor:pointer;list-style:none;color:var(--navy)}
+.achat{margin-top:12px;border-radius:18px;overflow:hidden;border:2px solid var(--navy);box-shadow:0 4px 0 var(--navy);background:#fff;text-align:center}
+.achat summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:17px;color:var(--navy);background:var(--cream)}
 .achat summary::-webkit-details-marker{display:none}
-.achat summary::after{content:' ▾'}
-.achat[open] summary::after{content:' ▴'}
-.achat .moyens{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
-.achat .moyens span{background:var(--bg);border:1.5px solid var(--navy);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px}
-.achat ol{margin:8px 0 6px;padding-left:20px;line-height:1.5}
-.achat a{font-weight:800;color:var(--blue)}
-.achat p{margin:0;font-size:12.5px;opacity:.8}
+.achat summary i{font-style:normal;transition:transform .2s}
+.achat[open] summary i{transform:rotate(180deg)}
+.achat-in{padding:16px 14px 14px;background:linear-gradient(160deg,#ff4f8b 0%,#2f7fe0 100%);color:#fff}
+.achat-t{display:block;font-family:'Fredoka',sans-serif;font-size:22px;line-height:1.15}
+.achat-sub{margin:6px 0 12px;font-weight:700;font-size:14px;opacity:.95}
+.achat .moyens{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.achat .moyens span{background:#fff;color:var(--navy);border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px;box-shadow:0 2px 0 rgba(18,58,107,.35)}
+.achat .etapes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.achat .etapes>*{position:relative;background:rgba(255,255,255,.95);color:var(--navy);border-radius:14px;padding:16px 6px 10px;font-weight:800;font-size:13px;line-height:1.2;text-decoration:none}
+.achat .etapes big{display:block;font-size:26px;margin-bottom:4px}
+.achat .etapes em{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-style:normal;font-size:12px;line-height:22px}
+.achat .etapes a{outline:2px dashed var(--pink);outline-offset:-4px}
+.achat-note{margin:12px 0 0;font-size:11.5px;font-weight:700;opacity:.9}
+.lienU{display:block;margin:10px auto 0;background:none;border:0;font:inherit;font-size:14px;font-weight:800;color:var(--navy);text-decoration:underline;cursor:pointer;opacity:.75}
 </style>
 </head>
 <body>
@@ -111,7 +118,7 @@ footer a{color:var(--navy)}
       <input class="ch" id="a_contact" autocomplete="email" data-tp="bq_contact">
       <div class="recap" id="recap"></div>
       <button class="btn" id="paySol"></button>
-      <button class="btn ghost" id="payUsdc"></button>
+      <button class="lienU" id="payUsdc"></button>
       <div class="etat" id="etat"></div>
       <div id="aideAchatBox"></div>
     </div>
@@ -123,7 +130,7 @@ footer a{color:var(--navy)}
 <div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
 
-<script src="/js/langue.js?v=20261216a"></script>
+<script src="/js/langue.js?v=20261216b"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });

@@ -186,7 +186,7 @@ async function charger(){
         ${f.ia ? '<p style="color:#8b5cf6;font-weight:800">🤖 Créatrice IA : vérifie l\'identité de la personne derrière (18+), et que l\'image ne ressemble à personne de réel et a clairement l\'air majeure.</p>' : ''}
         <p><b>Âge déclaré : ${f.age ? f.age + ' ans' : '⚠️ non indiqué'}</b> (à comparer avec la pièce d'identité)${f.ville || f.pays ? ' · 📍 ' + esc(f.ville || '') + ' ' + (f.pays ? String.fromCodePoint(...[...f.pays].map(x => 0x1F1E6 + x.charCodeAt(0) - 65)) : '') : ''}${f.cheveux ? ' · ' + f.cheveux : ''}${(f.photos||[]).length ? ' · 🖼️ +' + f.photos.length + ' photo(s)' : ''}</p>
         ${(f.photos||[]).map(u => `<img src="${esc(u)}" alt="" style="width:70px;height:94px;object-fit:cover;border-radius:8px;margin-right:6px">`).join('')}
-        <p>Clan : <select data-clan>${[['','—'],['europe','🇪🇺 Européenne'],['latina','🌎 Latina'],['afrique','🌍 Africaine'],['asie','🌏 Asiatique']].map(([v,n]) => `<option value="${v}"${(f.clan||'')===v?' selected':''}>${n}</option>`).join('')}</select></p>
+        <p>Clan : <select data-clan>${[['','—'],['europe','🇪🇺 Européenne'],['latina','☀️ Latina'],['afrique','🦁 Africaine'],['asie','🌸 Asiatique']].map(([v,n]) => `<option value="${v}"${(f.clan||'')===v?' selected':''}>${n}</option>`).join('')}</select></p>
         <div class="actions">${boutons}</div>
       </div>
     </article>`;

@@ -227,6 +227,9 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
 .galerie .flou img{width:100%;height:100%;object-fit:cover;transform:scale(1.15);filter:blur(8px)}
 .galerie .flou span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font:800 16px 'Nunito',sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 .galerie .flou span b{font-size:40px}
+.pages{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:6px auto 18px;padding:0 16px}
+.pages button{min-width:40px;height:40px;border-radius:12px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:700 16px 'Fredoka',sans-serif;box-shadow:0 3px 0 var(--navy);cursor:pointer}
+.pages button.on{background:var(--pink);color:#fff}
 </style>
 </head>
 <body>
@@ -266,10 +269,10 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
 </section>
 
 <div class="tabs" role="tablist">
-  <button class="tab on" data-tri="tendance" data-t="tab_trend">🔥 Tendance</button>
+  <button class="tab on" data-tri="nouvelles" data-t="tab_new">✨ Nouvelles</button>
+  <button class="tab" data-tri="tendance" data-t="tab_trend">🔥 Tendance</button>
   <button class="tab" data-tri="milkyway">⭐ Milky Way</button>
   <button class="tab" data-tri="dix" data-t="tab_10">💯 Les 10/10</button>
-  <button class="tab" data-tri="nouvelles" data-t="tab_new">✨ Nouvelles</button>
   <button class="tab" data-tri="pieds" data-t="tab_feet">🦶 Pieds</button>
   <button class="tab" data-tri="ia" data-t="tab_ia">🤖 IA</button>
   <a class="tab" href="/boutique/" style="text-decoration:none" data-t="bq_link">👕 Boutique</a>
@@ -287,6 +290,7 @@ footer{text-align:center;font-size:12px;padding:26px 16px 34px;opacity:.8}
 </div></div>
 <p class="mw-sous" id="mwSous" hidden><span data-t="mw_sub">Les stars signées de l'agence Cheat Milk</span> 🥛</p>
 <main id="grille" aria-live="polite"></main>
+<div class="pages" id="pages"></div>
 
 <section id="rejoindre">
   <div class="rej">
@@ -334,7 +338,7 @@ const COCHE = '<svg class="coche" viewBox="0 0 24 24" aria-label="Vérifiée"><c
 const BOUTEILLE = '<svg class="bouteille" viewBox="0 0 30 40" aria-label="Star Milky Way"><rect x="9" y="1" width="12" height="7" rx="2" fill="#ff4f8b" stroke="#2f7fe0" stroke-width="2"/><path d="M10 8h10v4l5 6v16a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V18l5-6z" fill="#fff" stroke="#2f7fe0" stroke-width="2.5"/><path d="M6.5 22h17v12a2.5 2.5 0 0 1-2.5 2.5H9A2.5 2.5 0 0 1 6.5 34z" fill="#fbefc8"/></svg>';
 const CRAYON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 
-let fiches = [], mesVotes = {}, user = null, tri = 'tendance', monClan = null, clanChangeLe = null, monPseudo = '', fans = {}, mesDeb = new Set(), flous = {};
+let fiches = [], mesVotes = {}, user = null, tri = 'nouvelles', page = 0, monClan = null, clanChangeLe = null, monPseudo = '', fans = {}, mesDeb = new Set(), flous = {};
 // Identifiant anonyme du visiteur (pour compter 1 visite par personne et par jour)
 function visiteur(){
   let v = store.get('cmVis');
@@ -358,12 +362,12 @@ function esc(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 
 function trier(liste){
   const l = liste.slice();
-  if (tri === 'nouvelles') return l.sort((a,b) => new Date(b.validated_at||0) - new Date(a.validated_at||0));
+  if (tri === 'nouvelles') return l.sort((a,b) => new Date(b.actif_le||b.validated_at||0) - new Date(a.actif_le||a.validated_at||0));
   if (tri === 'ia') return l.filter(f => f.ia).sort((a,b) => moy(b) - moy(a) || b.nb_votes - a.nb_votes);
   if (tri === 'ia') return l.filter(f => f.ia).sort((a,b) => ((moyenne(b)||0) - (moyenne(a)||0)) || (b.nb_votes - a.nb_votes));
   if (tri === 'pieds') return l.filter(f => f.pieds || f.clan === 'myrtille').sort((a,b) => new Date(b.validated_at||0) - new Date(a.validated_at||0));
   if (tri === 'milkyway') return l.filter(f => f.label).sort((a,b) => a.numero - b.numero);
-  if (tri === 'dix') return l.filter(f => f.nb_votes > 0).sort((a,b) => (moyenne(b)-moyenne(a)) || (b.nb_votes-a.nb_votes));
+  if (tri === 'dix') return l.sort((a,b) => ((moyenne(b) ?? -1) - (moyenne(a) ?? -1)) || (b.nb_votes-a.nb_votes));
   // Tendance : moyenne pondérée par le nombre de votes (une note sur 1 vote ne passe pas devant 50 votes)
   const score = f => (3*7 + f.somme_notes) / (3 + f.nb_votes);
   return l.sort((a,b) => (score(b)-score(a)) || (b.nb_votes-a.nb_votes));
@@ -410,8 +414,13 @@ document.getElementById('filtres').addEventListener('change', e => {
 });
 document.getElementById('fReset').onclick = () => { fClan = fAge = fCheveux = fPays = fVille = fType = ''; dessinerFiltres(); afficher(); };
 
+const PAR_PAGE = 20;
 function afficher(){
-  const l = filtrer(trier(fiches));
+  const tout = filtrer(trier(fiches)), nbPages = Math.max(1, Math.ceil(tout.length / PAR_PAGE));
+  if (page >= nbPages) page = nbPages - 1;
+  const l = tout.slice(page * PAR_PAGE, (page + 1) * PAR_PAGE);
+  const pg = document.getElementById('pages');
+  if (pg) pg.innerHTML = nbPages > 1 ? Array.from({length: nbPages}, (_, i) => `<button class="${i === page ? 'on' : ''}" data-page="${i}">${i + 1}</button>`).join('') : '';
   if (!l.length && (fClan || nbFiltres()) && fiches.length){
     grille.innerHTML = `<div class="vide"><b>${t('f_none_b')}</b>${t('f_none')}</div>`; return;
   }
@@ -724,9 +733,10 @@ document.getElementById('rail').addEventListener('click', e => {
   ouvrirFiche(a.dataset.mw);
 });
 
+document.getElementById('pages').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (!b) return; page = +b.dataset.page; afficher(); document.querySelector('.tabs').scrollIntoView({ behavior:'smooth', block:'start' }); });
 document.querySelectorAll('.tab[data-tri]').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab[data-tri]').forEach(x => x.classList.toggle('on', x === t));
-  tri = t.dataset.tri; document.getElementById('mwSous').hidden = tri !== 'milkyway'; afficher();
+  tri = t.dataset.tri; page = 0; document.getElementById('mwSous').hidden = tri !== 'milkyway'; afficher();
 });
 
 async function charger(){
@@ -744,7 +754,7 @@ async function charger(){
     (dbq||[]).forEach(x => mesDeb.add(x.creatrice_id));
   }
   const { data, error } = await sb.from('creatrices')
-    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,label,bio,liens,clan,pieds,photos,age,pays,ville,cheveux,contact_types,prix_cents,ia')
+    .select('id,numero,nom_scene,photo_url,nb_votes,somme_notes,validated_at,actif_le,label,bio,liens,clan,pieds,photos,age,pays,ville,cheveux,contact_types,prix_cents,ia')
     .eq('statut','validee');
   if (error){ grille.innerHTML = `<div class="vide"><b>${t('load_err_b')}</b>${t('load_err')}</div>`; return; }
   fiches = data || [];

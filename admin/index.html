@@ -50,6 +50,7 @@ a.retour{color:var(--navy);font-weight:800}
   <button class="tab" data-s="validee">✅ En ligne</button>
   <button class="tab" data-s="refusee">❌ Refusées</button>
   <button class="tab" data-s="commandes">📦 Commandes</button>
+  <button class="tab" data-s="photos">📸 Photos</button>
 </div>
 <div class="nouvelle hide" id="nouvelle">
   <button type="button" id="ouvrirNF">➕ Créer une fiche moi-même</button>
@@ -88,6 +89,23 @@ function lien(v){ return /^https?:\/\//i.test(v) ? v : null; }
 
 // ---------- Commandes de maillots ----------
 const COUL = { bleu:'🔵 Bleu', rose:'🩷 Rose', creme:'🟡 Crème' };
+// ---------- Photos secrètes à valider ----------
+async function chargerPhotos(){
+  const r = await sb.functions.invoke('photos-privees', { body: { action: 'attente' } });
+  const ph = (r.data && r.data.photos) || [];
+  if (!ph.length){ liste.innerHTML = '<div class="vide">Aucune photo à vérifier ✅</div>'; return; }
+  liste.innerHTML = `<div class="vide" style="padding:10px">📸 ${ph.length} photo(s) à vérifier — nette ici, floutée sur le site. Pas de nudité.</div>` + ph.map(p => `<div class="carte" data-p="${p.id}">
+    <h2>${esc((p.creatrice||{}).nom_scene || '?')} · #${(p.creatrice||{}).numero || '?'}</h2>
+    ${p.url ? `<img src="${esc(p.url)}" alt="" style="width:100%;max-width:340px;border-radius:12px;display:block;margin:8px 0">` : '<p>Image introuvable</p>'}
+    <button class="ok" data-v="ok">✅ Valider</button> <button data-v="refusee">❌ Refuser</button>
+  </div>`).join('');
+  liste.querySelectorAll('[data-v]').forEach(b => b.onclick = async () => {
+    const c = b.closest('[data-p]'); b.disabled = true;
+    const { error } = await sb.from('photos_privees').update({ statut: b.dataset.v }).eq('id', +c.dataset.p);
+    if (error){ b.disabled = false; alert('Erreur, réessaie'); return; }
+    c.remove(); if (!liste.querySelector('[data-p]')) chargerPhotos();
+  });
+}
 async function chargerCommandes(){
   const { data, error } = await sb.from('commandes').select('*').order('created_at', { ascending: false }).limit(200);
   if (error){ liste.innerHTML = '<div class="vide">Erreur de chargement, rafraîchis.</div>'; return; }
@@ -127,6 +145,7 @@ async function charger(){
   document.getElementById('nouvelle').classList.remove('hide');
   liste.innerHTML = '<div class="vide">Chargement…</div>';
   if (statut === 'commandes') return chargerCommandes();
+  if (statut === 'photos') return chargerPhotos();
   const { data: fiches, error } = await sb.from('creatrices').select('*').eq('statut', statut).order('created_at', { ascending: false });
   if (error){ liste.innerHTML = '<div class="vide">Erreur de chargement, rafraîchis.</div>'; return; }
   const ids = (fiches||[]).map(f => f.id);

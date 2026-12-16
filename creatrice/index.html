@@ -86,6 +86,14 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
 .graph svg{width:100%;height:110px;display:block;margin-top:4px}
 .graph .axe{display:flex;justify-content:space-between;font-size:10px;font-weight:700;opacity:.6}
 .tuiles.deux{grid-template-columns:1fr 1fr;margin-top:8px}
+.secretes{margin-top:18px;border:2px solid var(--navy);border-radius:16px;background:linear-gradient(160deg,#fff0f6,#e6f1ff);padding:14px}
+.secretes h3{font-family:'Fredoka',sans-serif;font-size:19px;margin:0 0 6px}
+.secretes .ok-net{background:#fff;border-radius:12px;padding:8px 10px;font-weight:800;font-size:14px;margin:8px 0}
+.galp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.galp .ph{position:relative;aspect-ratio:3/4;border-radius:10px;border:2px solid var(--navy);background:var(--bg) center/cover no-repeat;overflow:hidden}
+.galp .ph b{position:absolute;left:4px;bottom:4px;font-size:11px;font-weight:800;background:#fff;border-radius:999px;padding:1px 6px}
+.galp .ph button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:2px solid var(--navy);background:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0}
+.galp .ajout{aspect-ratio:3/4;border-radius:10px;border:2px dashed var(--navy);background:#fff;font-size:28px;cursor:pointer;color:var(--navy)}
 </style>
 </head>
 <body>
@@ -137,6 +145,14 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
     <div class="extras" id="extras"></div>
     <div class="hint" data-t="cr_photos2_hint">Les membres pourront les faire défiler sur ta fiche.</div>
     <input type="file" id="fextra" accept="image/jpeg,image/png,image/webp" class="hide">
+    <div class="secretes" id="secretes">
+      <h3 data-t="ps_t">🔒 Tes photos secrètes</h3>
+      <div class="ok-net" data-t="ps_main">✅ Ta photo principale reste visible par tout le monde, sans flou.</div>
+      <div class="hint" data-t="ps_hint">Ces photos-ci apparaissent floutées sur le site. Un membre les voit en net seulement après t'avoir débloquée, avec tes réseaux. Chaque photo est vérifiée par l'équipe avant d'apparaître. Pas de nudité.</div>
+      <div class="galp" id="galp"></div>
+      <div class="hint" id="psMsg"></div>
+      <input type="file" id="fsecret" accept="image/jpeg,image/png,image/webp" multiple class="hide">
+    </div>
     <div class="deux">
       <div><label for="age" data-t="cr_age">Ton âge</label><input type="number" id="age" min="18" max="99" inputmode="numeric" placeholder="18+"></div>
       <div><label for="cheveux"><span data-t="cr_cheveux">Tes cheveux</span></label><select id="cheveux" class="champ"></select></div>
@@ -223,7 +239,7 @@ select.champ,input[type=number]{width:100%;font:inherit;font-size:16px;padding:1
 <div class="langue" style="text-align:center;margin-top:16px"></div>
 <footer><a href="/" data-t="cr_back">← Retour aux créatrices</a></footer>
 
-<script src="/js/langue.js?v=20261216b"></script>
+<script src="/js/langue.js?v=20261216c"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
@@ -423,6 +439,72 @@ function remplir(){
   else { s.className = 'statut attente'; s.textContent = t('cr_pending'); }
 }
 
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// ---- Photos secrètes : l'originale va au coffre privé, une version floutée est publiée ----
+const MAX_SECRETES = 8;
+function flouter(blob){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(blob);
+    img.onload = () => {
+      const W = 360, H = Math.round(img.height * W / img.width);
+      let src = img;
+      for (const w of [48, 14]) { // on réduit fort puis on agrandit : flou impossible à annuler
+        const c = document.createElement('canvas'); c.width = w; c.height = Math.max(1, Math.round(H * w / W));
+        const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height); src = c;
+      }
+      const out = document.createElement('canvas'); out.width = W; out.height = H;
+      const o = out.getContext('2d'); o.imageSmoothingEnabled = true; o.imageSmoothingQuality = 'high';
+      o.drawImage(src, 0, 0, W, H);
+      const mid = document.createElement('canvas'); mid.width = 90; mid.height = Math.round(H / 4);
+      mid.getContext('2d').drawImage(out, 0, 0, mid.width, mid.height); o.drawImage(mid, 0, 0, W, H);
+      URL.revokeObjectURL(url);
+      out.toBlob(b => b ? res(b) : rej(new Error('flou')), 'image/jpeg', 0.7);
+    };
+    img.onerror = () => rej(new Error('photo')); img.src = url;
+  });
+}
+let secretes = [];
+async function chargerSecretes(){
+  if (!fiche){ $('galp').innerHTML = ''; $('psMsg').textContent = t('ps_need'); return; }
+  $('psMsg').textContent = '';
+  const { data } = await sb.from('photos_privees').select('id, flou_url, statut').eq('creatrice_id', fiche.id).order('id');
+  secretes = data || [];
+  let nettes = {};
+  if (secretes.length){
+    const r = await sb.functions.invoke('photos-privees', { body: { creatrice_id: fiche.id } });
+    ((r.data && r.data.photos) || []).forEach(p => nettes[p.id] = p.url);
+  }
+  const lab = { attente: t('ps_wait'), ok: t('ps_ok'), refusee: t('ps_no') };
+  $('galp').innerHTML = secretes.map(p => `<div class="ph" style="background-image:url('${esc(nettes[p.id] || p.flou_url)}')"><b>${lab[p.statut] || ''}</b><button type="button" data-sup="${p.id}" aria-label="Supprimer">✕</button></div>`).join('')
+    + (secretes.length < MAX_SECRETES ? `<button type="button" class="ajout" id="psAjout">＋</button>` : '');
+}
+$('galp').onclick = async e => {
+  if (e.target.closest('#psAjout')) return $('fsecret').click();
+  const s = e.target.closest('[data-sup]'); if (!s) return;
+  if (!confirm(t('ps_del_q'))) return;
+  const { error } = await sb.from('photos_privees').delete().eq('id', +s.dataset.sup);
+  if (error) return msg(t('cr_e_file'));
+  chargerSecretes();
+};
+$('fsecret').onchange = async () => {
+  const fichiers = [...$('fsecret').files].slice(0, MAX_SECRETES - secretes.length); $('fsecret').value = '';
+  for (const f of fichiers){
+    $('psMsg').textContent = t('ps_up');
+    try {
+      const net = await reduire(f, 1600, 0.88), flou = await flouter(net);
+      const base = user.id + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+      const e1 = (await sb.storage.from('photos-privees').upload(base, net, { contentType:'image/jpeg' })).error; if (e1) throw e1;
+      const e2 = (await sb.storage.from('photos-creatrices').upload(user.id + '/flou/' + base.split('/')[1], flou, { contentType:'image/jpeg' })).error; if (e2) throw e2;
+      const flou_url = sb.storage.from('photos-creatrices').getPublicUrl(user.id + '/flou/' + base.split('/')[1]).data.publicUrl;
+      const { error } = await sb.from('photos_privees').insert({ creatrice_id: fiche.id, chemin: base, flou_url });
+      if (error) throw error;
+    } catch(err){ $('psMsg').textContent = /trop_de/.test(String(err && err.message)) ? t('ps_max') : t('cr_e_file'); return; }
+  }
+  $('psMsg').textContent = fichiers.length ? t('ps_sent') : '';
+  chargerSecretes();
+};
+
 async function charger(){
   const { data: { session } } = await sb.auth.getSession();
   user = session ? session.user : null;
@@ -435,6 +517,7 @@ async function charger(){
   if (fiche) remplir();
   montrer('fiche');
   if (fiche) chargerStats();
+  chargerSecretes();
 }
 charger();
 </script>

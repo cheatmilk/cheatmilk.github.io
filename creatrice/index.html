@@ -105,7 +105,7 @@ h1{font-size:32px;margin-top:26px}
 
 <footer><div class="wrap"><div class="rs" data-reseaux></div><div>© Cheat Milk · Réservé aux 18 ans et plus</div></div></footer>
 
-<script src="/js/cm.js?v=20270102a"></script>
+<script src="/js/cm.js?v=20270102b"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient(CMK.SB_URL, CMK.SB_KEY, { auth: { lock: async (n, d, fn) => await fn() } });
@@ -116,7 +116,7 @@ const docs = { recto:null, verso:null, selfie:null }; let docCible = null;
 const msg = (t, ok) => { $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'ko'); };
 const montrer = id => ['chargement','invite','form'].forEach(x => $(x).classList.toggle('hide', x !== id));
 
-$('res').innerHTML = ORDRE.map(k => '<div class="r"><span class="i" style="background:' + RES[k].c + '">' + icone(k, 20) + '</span><input class="champ" data-r="' + k + '" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="' + RES[k].n + '"></div>').join('');
+$('res').innerHTML = ORDRE.map(k => '<div class="r"><span class="i" style="background:' + RES[k].c + '">' + icone(k, 20) + '</span><input class="champ" data-r="' + k + '" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="' + (k === 'lien' ? 'Autre lien (Linktree, Beacons…)' : RES[k].n) + '"></div>').join('');
 
 function reduire(file, max = 1400, q = 0.86){
   return new Promise((res, rej) => {

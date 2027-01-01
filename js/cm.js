@@ -11,8 +11,10 @@ const RES = {
   x:        { n:'X',        u:h => 'https://x.com/' + h, c:'#111' },
   telegram: { n:'Telegram', u:h => 'https://t.me/' + h, c:'#229ed9' },
   snap:     { n:'Snapchat', u:h => 'https://www.snapchat.com/add/' + h, c:'#f7c600' },
+  lien:     { n:'Ses liens', u:h => h, c:'#0b0b0f', brut:true },
 };
-const ORDRE = ['onlyfans','mym','instagram','tiktok','x','telegram','snap'];
+const ORDRE = ['onlyfans','mym','instagram','tiktok','x','telegram','snap','lien'];
+IC.lien = 'M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z';
 function icone(k, taille){
   const r = RES[k]; if (!r) return '';
   if (r.txt) return '<span class="cm-txt" style="font-size:' + Math.round(taille*0.5) + 'px">' + r.txt + '</span>';
@@ -22,6 +24,11 @@ function icone(k, taille){
 function pseudo(k, v){
   v = String(v || '').trim();
   if (!v) return '';
+  if (k === 'lien'){
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    v = v.replace(/^http:/i, 'https:').replace(/[?#].*$/, '').replace(/\/$/, '');
+    return /^https:\/\/[A-Za-z0-9.\-]{3,60}(\/[A-Za-z0-9_.~%+\-\/]{0,120})?$/.test(v) ? v : null;
+  }
   v = v.replace(/^https?:\/\/(www\.)?/i, '');
   v = v.replace(/^(onlyfans\.com|mym\.fans|mym\.me|instagram\.com|tiktok\.com|x\.com|twitter\.com|t\.me|telegram\.me|snapchat\.com\/add|snapchat\.com)\//i, '');
   v = v.replace(/^@/, '').split(/[/?#\s]/)[0];

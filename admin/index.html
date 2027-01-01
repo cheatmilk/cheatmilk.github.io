@@ -49,7 +49,6 @@ a.retour{color:var(--navy);font-weight:800}
   <button class="tab on" data-s="en_attente">⏳ En attente</button>
   <button class="tab" data-s="validee">✅ En ligne</button>
   <button class="tab" data-s="refusee">❌ Refusées</button>
-  <button class="tab" data-s="commandes">📦 Commandes</button>
 </div>
 <div class="nouvelle hide" id="nouvelle">
   <button type="button" id="ouvrirNF">➕ Créer une fiche moi-même</button>
@@ -57,20 +56,14 @@ a.retour{color:var(--navy);font-weight:800}
     <label>Nom de scène</label><input type="text" id="nfNom" maxlength="30">
     <label>Photo</label><input type="file" id="nfPhoto" accept="image/jpeg,image/png,image/webp">
     <label>Présentation (facultatif)</label><textarea id="nfBio" maxlength="300" rows="3"></textarea>
-    <label>Réseaux (facultatif, floutés sur sa fiche)</label>
-    <input type="text" data-l="instagram" placeholder="Instagram" style="margin-top:6px">
-    <input type="text" data-l="tiktok" placeholder="TikTok" style="margin-top:6px">
-    <input type="text" data-l="snapchat" placeholder="Snapchat" style="margin-top:6px">
-    <input type="text" data-l="x" placeholder="X" style="margin-top:6px">
-    <input type="text" data-l="telegram" placeholder="Telegram" style="margin-top:6px">
-    <input type="text" data-l="youtube" placeholder="YouTube" style="margin-top:6px">
-    <input type="text" data-l="twitch" placeholder="Twitch" style="margin-top:6px">
-    <input type="text" data-l="reddit" placeholder="Reddit" style="margin-top:6px">
-    <input type="text" data-l="onlyfans" placeholder="OnlyFans" style="margin-top:6px">
-    <input type="text" data-l="mym" placeholder="MYM" style="margin-top:6px">
-    <input type="text" data-l="fansly" placeholder="Fansly" style="margin-top:6px">
-    <input type="text" data-l="fanvue" placeholder="Fanvue" style="margin-top:6px">
-    <input type="text" data-l="autre" placeholder="Autre lien" style="margin-top:6px">
+    <label>Réseaux (facultatif, affichés sous sa photo)</label>
+    <input type="text" data-l="onlyfans" placeholder="OnlyFans (pseudo ou lien)" style="margin-top:6px">
+    <input type="text" data-l="mym" placeholder="MYM (pseudo ou lien)" style="margin-top:6px">
+    <input type="text" data-l="instagram" placeholder="Instagram (pseudo ou lien)" style="margin-top:6px">
+    <input type="text" data-l="tiktok" placeholder="TikTok (pseudo ou lien)" style="margin-top:6px">
+    <input type="text" data-l="x" placeholder="X (pseudo ou lien)" style="margin-top:6px">
+    <input type="text" data-l="telegram" placeholder="Telegram (pseudo ou lien)" style="margin-top:6px">
+    <input type="text" data-l="snap" placeholder="Snapchat (pseudo ou lien)" style="margin-top:6px">
     <label class="ck"><input type="checkbox" id="nfAge"> J'ai vérifié qu'elle a 18 ans ou plus.</label>
     <label class="ck"><input type="checkbox" id="nfAccord"> Elle est d'accord pour apparaître sur Cheat Milk avec cette photo et être notée par les membres.</label>
     <button class="go" type="submit" id="nfGo">Mettre sa fiche en ligne</button>
@@ -79,6 +72,7 @@ a.retour{color:var(--navy);font-weight:800}
 <div id="photosAtt" style="max-width:720px;margin:0 auto"></div>
 <main id="liste"><div class="vide">Chargement…</div></main>
 
+<script src="/js/cm.js?v=20270101a"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
@@ -167,11 +161,11 @@ async function charger(){
   }));
   if (!fiches.length){ liste.innerHTML = '<div class="vide">Rien ici pour le moment 🥛</div>'; return; }
   liste.innerHTML = fiches.map(f => {
-    const L = Object.entries(f.liens||{}).map(([k,v]) => lien(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(k)}</a>` : `<span style="font-size:13px;margin-right:6px"><b>${esc(k)}</b> ${esc(v)}</span>`).join('');
+    const L = Object.entries(f.liens||{}).filter(([k]) => CMK.RES[k]).map(([k,v]) => `<a href="${esc(CMK.RES[k].u(v))}" target="_blank" rel="noopener">${CMK.RES[k].n} : ${esc(v)}</a>`).join('') || '<span style="font-size:13px">Aucun réseau</span>';
     const boutons = statut === 'en_attente'
       ? `<button class="ok" data-a="validee">✅ Valider</button><button class="non" data-a="refusee">❌ Refuser</button>`
       : statut === 'validee'
-        ? `<button class="${f.label ? 'att' : 'ok'}" data-label="${f.label ? '0' : '1'}">${f.label ? 'Retirer de Milky Way' : '⭐ Ajouter à Milky Way'}</button><button class="att" data-a="en_attente">Retirer du site</button>`
+        ? `<button class="${f.label ? 'att' : 'ok'}" data-label="${f.label ? '0' : '1'}">${f.label ? 'Retirer du label' : '⭐ Ajouter au label'}</button><button class="att" data-a="en_attente">Retirer du site</button>`
         : `<button class="ok" data-a="validee">✅ Valider</button>`;
     return `<article class="f" data-id="${f.id}">
       ${f.photo_url ? `<a href="${esc(f.photo_url)}" target="_blank" rel="noopener"><img src="${esc(f.photo_url)}" alt=""></a>` : '<img alt="">'}
@@ -186,7 +180,6 @@ async function charger(){
         ${f.ia ? '<p style="color:#8b5cf6;font-weight:800">🤖 Créatrice IA : vérifie l\'identité de la personne derrière (18+), et que l\'image ne ressemble à personne de réel et a clairement l\'air majeure.</p>' : ''}
         <p><b>Âge déclaré : ${f.age ? f.age + ' ans' : '⚠️ non indiqué'}</b> (à comparer avec la pièce d'identité)${f.ville || f.pays ? ' · 📍 ' + esc(f.ville || '') + ' ' + (f.pays ? String.fromCodePoint(...[...f.pays].map(x => 0x1F1E6 + x.charCodeAt(0) - 65)) : '') : ''}${f.cheveux ? ' · ' + f.cheveux : ''}${(f.photos||[]).length ? ' · 🖼️ +' + f.photos.length + ' photo(s)' : ''}</p>
         ${(f.photos||[]).map(u => `<img src="${esc(u)}" alt="" style="width:70px;height:94px;object-fit:cover;border-radius:8px;margin-right:6px">`).join('')}
-        <p>Clan : <select data-clan>${[['','—'],['europe','🇪🇺 Européenne'],['latina','☀️ Latina'],['afrique','🦁 Africaine'],['asie','🌸 Asiatique']].map(([v,n]) => `<option value="${v}"${(f.clan||'')===v?' selected':''}>${n}</option>`).join('')}</select></p>
         <div class="actions">${boutons}</div>
       </div>
     </article>`;
@@ -204,7 +197,7 @@ liste.addEventListener('click', async e => {
   if (bl){
     const on = bl.dataset.label === '1';
     if (on && !confirm('Elle a signé le contrat d\'agence et a sa photo avec le vrai maillot ?')) return;
-    if (!on && !confirm('Retirer cette fille de Milky Way ?')) return;
+    if (!on && !confirm('Retirer cette fille du label ?')) return;
     bl.disabled = true;
     const { error } = await sb.from('creatrices').update({ label: on }).eq('id', bl.closest('.f').dataset.id);
     if (error){ alert('Erreur, réessaie'); bl.disabled = false; return; }
@@ -254,10 +247,8 @@ document.getElementById('nf').addEventListener('submit', async e => {
     const { error: eUp } = await sb.storage.from('photos-creatrices').upload(chemin, blob, { contentType: 'image/jpeg' });
     if (eUp) throw eUp;
     const photo_url = sb.storage.from('photos-creatrices').getPublicUrl(chemin).data.publicUrl;
-    const liens = {}; document.querySelectorAll('#nf [data-l]').forEach(i => { const v = i.value.trim(); if (v) liens[i.dataset.l] = v.slice(0,200); });
-    const { data: c, error } = await sb.from('creatrices').insert({ user_id: null, nom_scene: nom, bio: $('nfBio').value.trim() || null, photo_url }).select('id').single();
-    // Ses réseaux vont dans le bloc flouté (payant), jamais en public
-    if (c && Object.keys(liens).length){ const prive = {}; for (const [k,v] of Object.entries(liens)) prive[k === 'snapchat' ? 'snap' : k] = v; await sb.from('contacts_prives').upsert({ creatrice_id: c.id, liens: prive }); }
+    const liens = {}; document.querySelectorAll('#nf [data-l]').forEach(i => { const v = CMK.pseudo(i.dataset.l, i.value); if (v) liens[i.dataset.l] = v; });
+    const { data: c, error } = await sb.from('creatrices').insert({ user_id: null, nom_scene: nom, bio: $('nfBio').value.trim() || null, photo_url, liens }).select('id').single();
     if (error) throw error;
     const { error: e2 } = await sb.from('creatrices').update({ statut: 'validee', verifiee_le: new Date().toISOString() }).eq('id', c.id);
     if (e2) throw e2;

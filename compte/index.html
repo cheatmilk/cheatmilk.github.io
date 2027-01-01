@@ -9,49 +9,50 @@
 <link rel="apple-touch-icon" href="/media/icone-180.png">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Inter+Tight:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg1:#e6f1ff;--bg2:#e6f1ff;--pink:#ff4f8b;--navy:#123a6b;--white:#fff}
+:root{--ink:#0b0b0f;--pink:#ff4f8b;--grey:#f2f2f4;--line:#e7e7ea;--mute:#6b6b75}
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;font-family:'Nunito',sans-serif;color:var(--navy);background:linear-gradient(180deg,var(--bg1),var(--bg2));display:flex;flex-direction:column;align-items:center;padding:28px 18px 40px}
+body{min-height:100vh;font-family:'Inter',system-ui,sans-serif;color:var(--ink);background:#fff;display:flex;flex-direction:column;align-items:center;padding:26px 18px 40px;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.logo{width:min(300px,80vw);margin:8px 0 18px}
-.card{width:100%;max-width:420px;background:#fff;border:3px solid var(--navy);border-radius:22px;padding:22px 20px;box-shadow:0 6px 0 var(--navy)}
-.tabs{display:flex;gap:8px;margin-bottom:18px}
-.tab{flex:1;font-family:'Fredoka',sans-serif;font-weight:600;font-size:17px;padding:10px;border-radius:12px;border:2px solid var(--navy);background:#eaf6ff;color:var(--navy);cursor:pointer}
-.tab.on{background:var(--pink);color:#fff}
-label{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}
-input[type=text],input[type=email],input[type=password]{width:100%;font-size:16px;font-family:inherit;padding:12px 14px;border:2px solid var(--navy);border-radius:12px;outline:none}
-input:focus{border-color:var(--pink)}
-.hint{font-size:13px;margin-top:6px;min-height:18px}
-.ok{color:#1a8a4a}.ko{color:#d6245f}
-.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;font-weight:700}
-.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--pink)}
-.btn{width:100%;margin-top:18px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:19px;padding:13px;border:none;border-radius:14px;background:var(--pink);color:#fff;box-shadow:0 4px 0 var(--navy);cursor:pointer}
-.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--navy)}
+.marque{display:flex;align-items:center;gap:10px;font-family:'Inter Tight',sans-serif;font-weight:800;font-size:26px;letter-spacing:-.04em;text-decoration:none;margin:6px 0 22px}
+.marque span{width:36px;height:36px;display:block}.marque svg{width:100%;height:100%;display:block}
+.card{width:100%;max-width:420px;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:22px 20px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;background:var(--grey);padding:5px;border-radius:14px}
+.tab{flex:1;font-family:inherit;font-weight:800;font-size:15px;padding:10px;border-radius:10px;border:none;background:none;color:var(--mute);cursor:pointer}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+label{display:block;font-weight:700;font-size:14px;margin:14px 0 7px}
+input[type=text],input[type=email],input[type=password]{width:100%;font-size:16px;font-family:inherit;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;outline:none}
+input:focus{border-color:var(--ink)}
+.hint{font-size:13px;margin-top:6px;min-height:18px;color:var(--mute)}
+.ok{color:#15803d}.ko{color:#e11d48}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14px;font-weight:500}
+.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--pink);flex:none}
+.btn{width:100%;margin-top:16px;font-family:inherit;font-weight:800;font-size:17px;padding:15px;border:none;border-radius:16px;background:var(--pink);color:#fff;cursor:pointer}
+.btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.6}
-.btn.ghost{background:#eaf6ff;color:var(--navy);border:2px solid var(--navy);box-shadow:none;font-size:16px}
+.btn.ghost{background:var(--grey);color:var(--ink);font-size:16px}
 .msg{margin-top:14px;font-weight:700;font-size:15px;text-align:center;min-height:20px}
 .welcome{text-align:center}
-.welcome h1{font-family:'Fredoka',sans-serif;font-size:30px;line-height:1.1}
+.welcome h1{font-family:'Inter Tight',sans-serif;font-weight:800;letter-spacing:-.035em;font-size:30px;line-height:1.1}
 .welcome .pseudo{color:var(--pink)}
-.badge{display:inline-block;margin:16px 0 6px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:#fff;background:var(--navy);padding:8px 18px;border-radius:999px}
-.small{font-size:13px;opacity:.85;margin-top:10px}
+.badge{display:none}
+.small{font-size:13px;color:var(--mute);margin-top:10px}
 .hide{display:none!important}
 a.btn{display:block;text-decoration:none;text-align:center}
 .pw{position:relative}.pw input{padding-right:52px}
-.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;background:none;cursor:pointer;color:var(--navy);display:flex;align-items:center;justify-content:center}
-.eye svg{width:24px;height:24px}
-.code{letter-spacing:10px;text-align:center;font-family:'Fredoka',sans-serif;font-size:26px!important}
-.link{background:none;border:none;color:var(--navy);text-decoration:underline;font-weight:800;font-size:14px;margin-top:12px;cursor:pointer;width:100%}
-.langue select{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;padding:8px 12px;border:2px solid var(--navy);border-radius:999px;background:#fff;color:var(--navy);-webkit-appearance:none;appearance:none}
-.punch{font-family:'Fredoka',sans-serif;font-weight:700;font-size:24px;color:#ff4f8b;text-align:center;margin:4px 0 14px;font-style:italic}
-footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:var(--navy);font-size:15px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;background:none;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.eye svg{width:22px;height:22px}
+.code{letter-spacing:10px;text-align:center;font-size:26px!important;font-weight:800}
+.link{background:none;border:none;color:var(--mute);text-decoration:underline;font-weight:700;font-size:14px;margin-top:12px;cursor:pointer;width:100%}
+.langue select{font-family:inherit;font-weight:700;font-size:14px;padding:8px 12px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+footer{margin-top:22px;font-size:13px;color:var(--mute)}
+.cm-rs{display:none!important}
 </style>
 </head>
 <body>
-<a href="/"><img class="logo" src="/media/logo.png" alt="Cheat Milk"></a>
-<p class="punch" data-t="hook_7">Il croit qu'elle est sage.</p>
+<a class="marque" href="/"><span data-logo></span>Cheat Milk</a>
 
 <div class="card" id="auth">
   <div class="tabs">
@@ -67,7 +68,7 @@ footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:va
     <input type="email" id="email" autocomplete="email" placeholder="toi@email.com" data-tp="email_ph">
     <label for="pass" data-t="pass_lbl">Mot de passe</label>
     <div class="pw"><input type="password" id="pass" autocomplete="new-password" placeholder="6 caractères minimum" data-tp="pass_ph"><button class="eye" type="button" aria-label="Afficher le mot de passe" data-for="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-    <label class="check"><input type="checkbox" id="adult"> <span data-t="adult_chk">J'ai 18 ans ou plus et j'accepte les règles de Cheat Milk</span> <a href="/regles/" target="_blank" data-t="regles" style="color:#ff4f8b;font-weight:800">Règles</a></label>
+    <label class="check"><input type="checkbox" id="adult"> <span>J'ai 18 ans ou plus / I am 18 or older</span></label>
     <button class="btn" id="b-up" type="submit" data-t="b_up">Créer mon compte</button>
   </form>
 
@@ -94,10 +95,8 @@ footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:va
   <h1><span data-t="welcome">Bienvenue</span><br><span class="pseudo" id="me-pseudo"></span></h1>
   <div class="badge" id="me-num"></div>
   <p class="small" id="me-date"></p>
-  <p class="small" id="me-clan" style="font-weight:800"></p>
-  <a class="btn" href="/" data-t="see_btn">Voir les créatrices et voter</a>
-  <a class="btn ghost" href="/creatrice/" data-t="creator_btn">Je suis créatrice : ma fiche</a>
-  <a class="btn ghost" href="/ambassadeurs/" data-t="amb_link">🤝 Deviens ambassadeur</a>
+  <a class="btn" href="/creatrice/">Mon profil créatrice</a>
+  <a class="btn ghost" href="/">Voir le site</a>
   <a class="btn ghost hide" id="b-admin" href="/admin/">👑 Valider les fiches</a>
   <button class="link" id="b-out" type="button" data-t="logout">Se déconnecter</button>
 </div>
@@ -106,10 +105,10 @@ footer{margin-top:22px;font-family:'Fredoka',sans-serif;font-weight:600;color:va
 <footer>cheatmilk.com</footer>
 
 <script src="/js/langue.js?v=20261223a"></script>
+<script src="/js/cm.js?v=20270101a"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient('https://fvrmucnpjrxypwoepzqh.supabase.co', 'sb_publishable_clhF40dt68md-Ubmogz53w_Zj3IJ1_V', { auth: { lock: async (nom, delai, fn) => await fn() } });
-sb.auth.onAuthStateChange((e, s) => { if (s) setTimeout(() => CM.parrain(sb), 0); });
 const t = CM.t;
 const $ = id => document.getElementById(id);
 const msg = (t, ok) => { $('msg').textContent = t; $('msg').className = 'msg ' + (ok ? 'ok' : 'ko'); };
@@ -252,19 +251,15 @@ async function render(){
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { $('auth').classList.remove('hide'); $('me').classList.add('hide'); return; }
   $('f-code').classList.add('hide'); document.querySelector('.tabs').classList.remove('hide'); showTab(true);
-  const { data: p } = await sb.from('profiles').select('pseudo, numero, created_at, role, clan, clan_change_le').eq('id', session.user.id).single();
+  const { data: p } = await sb.from('profiles').select('pseudo, numero, created_at, role').eq('id', session.user.id).single();
   $('auth').classList.add('hide'); $('me').classList.remove('hide');
   $('me-pseudo').textContent = p ? '@' + p.pseudo : '';
   $('me-num').textContent = p ? t('member_n',{n:p.numero}) : '';
   $('b-admin').classList.toggle('hide', !(p && p.role === 'admin'));
   $('me-date').textContent = p ? t('joined',{d:CM.date(p.created_at)}) : '';
-  const C = p && CM.CLANS[p.clan];
-  if (C){
-    const fin = p.clan_change_le ? new Date(new Date(p.clan_change_le).getTime() + 30*864e5) : null;
-    $('me-clan').innerHTML = t('me_clan',{c:C.emoji + ' ' + C.nom}) + (fin && fin > new Date() ? '<br><span style="font-weight:600">' + t('clan_locked',{d:CM.date(fin)}) + '</span>' : '');
-  } else $('me-clan').textContent = p ? t('me_noclan') : '';
 }
 sb.auth.onAuthStateChange(() => { setTimeout(render, 0); });
+if (new URLSearchParams(location.search).get('connexion')) showTab(false);
 render();
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>

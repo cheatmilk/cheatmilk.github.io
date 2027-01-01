@@ -122,13 +122,13 @@
     <h2 data-i="lab_t">Rejoins le label</h2>
     <div class="zero"><span data-i="zero1">Tu gagnes 0 €.</span><span data-i="zero2">Tu me payes 0 €.</span></div>
     <ul>
-      <li><b>1</b><span data-i="p1">On te met en avant sur notre site et nos 6 réseaux.</span></li>
+      <li><b>1</b><span data-i="p1">On te met en avant sur notre site et nos réseaux.</span></li>
       <li><b>2</b><span data-i="p2">On gère ton OnlyFans et ton MYM, toi tu crées.</span></li>
       <li><b>3</b><span data-i="p3">En secret, sans montrer ton visage si tu veux.</span></li>
     </ul>
     <div class="btns">
       <a class="btn rose large" href="/creatrice/" data-i="lab_cta">Créer mon profil</a>
-      <a class="btn large" href="https://ig.me/m/cheatmilkcom" target="_blank" rel="noopener" data-i="lab_dm">Nous écrire sur Instagram</a>
+      <a class="btn large" href="mailto:contact@cheatmilk.com?subject=Rejoindre%20le%20label" data-i="lab_dm">Nous écrire par e-mail</a>
     </div>
   </section>
 </main>
@@ -137,26 +137,26 @@
   <div class="wrap">
     <div class="rs" data-reseaux></div>
     <div>© Cheat Milk · <span data-i="f_18">Réservé aux 18 ans et plus</span></div>
-    <div class="liens"><a href="/creatrice/" data-i="f_crea">Espace créatrice</a></div>
+    <div class="liens"><a href="mailto:contact@cheatmilk.com">contact@cheatmilk.com</a><a href="/creatrice/" data-i="f_crea">Espace créatrice</a></div>
   </div>
 </footer>
 
 <div class="fiche hide" id="fiche"><div class="boite" id="boite"></div></div>
 
-<script src="/js/cm.js?v=20270101a"></script>
+<script src="/js/cm.js?v=20270102a"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const TX = {
   fr: { age_t:'Réservé aux 18 ans et plus', age_p:'Ce site présente des créatrices majeures. Confirme que tu as 18 ans ou plus.', age_ok:"J'ai 18 ans ou plus", age_no:'Quitter',
     nav_join:'Rejoindre le label', tg_live:'Telegram privé', tg_t:'Le Telegram privé', tg_p:'Les photos exclusives de nos stars, toutes au même endroit.', tg_btn:'Rejoindre le Telegram', tg_free:'Gratuit pour le moment',
     stars_t:'Nos stars', stars_p:'Touche une photo pour voir son profil.', vide:'Nos premières stars arrivent très bientôt.', lab_k:'Pour les créatrices', lab_t:'Rejoins le label',
-    zero1:'Tu gagnes 0 €.', zero2:'Tu me payes 0 €.', p1:'On te met en avant sur notre site et nos 6 réseaux.', p2:'On gère ton OnlyFans et ton MYM, toi tu crées.', p3:'En secret, sans montrer ton visage si tu veux.',
-    lab_cta:'Créer mon profil', lab_dm:'Nous écrire sur Instagram', f_18:'Réservé aux 18 ans et plus', f_crea:'Espace créatrice', label:'Label', fermer:'Fermer', aucun:'Ses réseaux arrivent bientôt.' },
+    zero1:'Tu gagnes 0 €.', zero2:'Tu me payes 0 €.', p1:'On te met en avant sur notre site et nos réseaux.', p2:'On gère ton OnlyFans et ton MYM, toi tu crées.', p3:'En secret, sans montrer ton visage si tu veux.',
+    lab_cta:'Créer mon profil', lab_dm:'Nous écrire par e-mail', f_18:'Réservé aux 18 ans et plus', f_crea:'Espace créatrice', label:'Label', fermer:'Fermer', aucun:'Ses réseaux arrivent bientôt.' },
   en: { age_t:'18+ only', age_p:'This site features adult creators. Please confirm you are 18 or older.', age_ok:"I'm 18 or older", age_no:'Leave',
     nav_join:'Join the label', tg_live:'Private Telegram', tg_t:'The private Telegram', tg_p:'Exclusive photos of our stars, all in one place.', tg_btn:'Join the Telegram', tg_free:'Free for now',
     stars_t:'Our stars', stars_p:'Tap a photo to see her profile.', vide:'Our first stars are coming very soon.', lab_k:'For creators', lab_t:'Join the label',
-    zero1:'You earn $0.', zero2:'You pay me $0.', p1:'We promote you on our website and our 6 social accounts.', p2:'We manage your OnlyFans and MYM, you create.', p3:"Stay anonymous, no face needed if you don't want to.",
-    lab_cta:'Create my profile', lab_dm:'Message us on Instagram', f_18:'18+ only', f_crea:'Creator space', label:'Label', fermer:'Close', aucun:'Her socials are coming soon.' }
+    zero1:'You earn $0.', zero2:'You pay me $0.', p1:'We promote you on our website and our social accounts.', p2:'We manage your OnlyFans and MYM, you create.', p3:"Stay anonymous, no face needed if you don't want to.",
+    lab_cta:'Create my profile', lab_dm:'Email us', f_18:'18+ only', f_crea:'Creator space', label:'Label', fermer:'Close', aucun:'Her socials are coming soon.' }
 };
 const L = /^fr\b/i.test(navigator.language || '') ? 'fr' : 'en';
 document.documentElement.lang = L;

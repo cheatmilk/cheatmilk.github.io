@@ -105,7 +105,7 @@ h1{font-size:32px;margin-top:26px}
 
 <footer><div class="wrap"><div class="rs" data-reseaux></div><div>© Cheat Milk · Réservé aux 18 ans et plus</div></div></footer>
 
-<script src="/js/cm.js?v=20270101a"></script>
+<script src="/js/cm.js?v=20270102a"></script>
 <script src="/js/supabase.js"></script>
 <script>
 const sb = supabase.createClient(CMK.SB_URL, CMK.SB_KEY, { auth: { lock: async (n, d, fn) => await fn() } });
@@ -197,7 +197,7 @@ function remplir(){
   $('envoyer').textContent = 'Enregistrer';
   const s = $('statut'); s.classList.remove('hide');
   if (fiche.statut === 'validee'){ s.className = 'statut ok'; s.textContent = '✓ Ton profil est en ligne'; }
-  else if (fiche.statut === 'refusee'){ s.className = 'statut non'; s.textContent = "Ton profil n'a pas été accepté. Change ta photo ou écris-nous sur Instagram."; }
+  else if (fiche.statut === 'refusee'){ s.className = 'statut non'; s.textContent = "Ton profil n'a pas été accepté. Change ta photo ou écris-nous à contact@cheatmilk.com."; }
   else { s.className = 'statut att'; s.textContent = 'En cours de vérification, il sera en ligne très vite.'; }
 }
 async function charger(){

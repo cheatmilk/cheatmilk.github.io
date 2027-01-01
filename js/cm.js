@@ -29,7 +29,7 @@ function pseudo(k, v){
 }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Réseaux officiels de Cheat Milk (pied de page)
-const NOS_RESEAUX = [['tiktok','TikTok','https://www.tiktok.com/@cheatmilk'],['instagram','Instagram','https://instagram.com/cheatmilkcom'],['facebook','Facebook','https://facebook.com/cheatmilk'],['youtube','YouTube','https://youtube.com/@cheatmilk'],['telegram','Telegram','https://t.me/cheatmilk']];
+const NOS_RESEAUX = [['x','X','https://x.com/cheatmilkx'],['tiktok','TikTok','https://www.tiktok.com/@cheatmilk'],['youtube','YouTube','https://youtube.com/@cheatmilk'],['telegram','Telegram','https://t.me/cheatmilk']];
 function piedDePage(){
   document.querySelectorAll('[data-reseaux]').forEach(el => {
     el.innerHTML = NOS_RESEAUX.map(([k,n,u]) => '<a href="' + u + '" target="_blank" rel="noopener" aria-label="' + n + '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="' + IC[k] + '"/></svg></a>').join('');

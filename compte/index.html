@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mon compte — Cheat Milk</title>
+<title>Espace créatrice — Cheat Milk</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/media/icone-192.png">
 <link rel="apple-touch-icon" href="/media/icone-180.png">
@@ -47,6 +47,11 @@ a.btn{display:block;text-decoration:none;text-align:center}
 .code{letter-spacing:10px;text-align:center;font-size:26px!important;font-weight:800}
 .link{background:none;border:none;color:var(--mute);text-decoration:underline;font-weight:700;font-size:14px;margin-top:12px;cursor:pointer;width:100%}
 .langue select{font-family:inherit;font-weight:700;font-size:14px;padding:8px 12px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none}
+.intro{width:100%;max-width:420px;text-align:center;margin:-6px 0 16px}
+.badge2{display:inline-block;background:#0b0b0f;color:#fff;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:7px 14px;border-radius:999px}
+.intro p{margin-top:10px;font-size:15px;font-weight:600}
+.intro .petit{font-size:13px;color:var(--mute);font-weight:500}
+.intro .petit a{color:var(--ink);font-weight:800}
 footer{margin-top:22px;font-size:13px;color:var(--mute)}
 .cm-rs{display:none!important}
 </style>
@@ -54,6 +59,11 @@ footer{margin-top:22px;font-size:13px;color:var(--mute)}
 <body>
 <a class="marque" href="/"><span data-logo></span>Cheat Milk</a>
 
+<div class="intro" id="intro">
+  <span class="badge2" id="i1">Espace créatrice</span>
+  <p id="i2">Réservé aux créatrices : crée ton compte pour publier ton profil sur Cheat Milk.</p>
+  <p class="petit"><span id="i3">Tu veux juste voir les stars ? Pas besoin de compte.</span> <a href="/" id="i4">Voir les stars</a></p>
+</div>
 <div class="card" id="auth">
   <div class="tabs">
     <button class="tab on" id="t-up" type="button" data-t="signup">Inscription</button>
@@ -263,5 +273,14 @@ if (new URLSearchParams(location.search).get('connexion')) showTab(false);
 render();
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit" async defer></script>
+<script>
+(function(){
+  const T = {"fr": ["Espace créatrice", "Réservé aux créatrices : crée ton compte pour publier ton profil sur Cheat Milk.", "Tu veux juste voir les stars ? Pas besoin de compte.", "Voir les stars"], "en": ["Creator space", "For creators only: create your account to publish your profile on Cheat Milk.", "Just want to see the stars? No account needed.", "See the stars"], "es": ["Espacio creadora", "Solo para creadoras: crea tu cuenta para publicar tu perfil en Cheat Milk.", "¿Solo quieres ver a las estrellas? No necesitas cuenta.", "Ver las estrellas"], "pt": ["Espaço da criadora", "Só para criadoras: crie sua conta para publicar seu perfil na Cheat Milk.", "Só quer ver as estrelas? Não precisa de conta.", "Ver as estrelas"], "de": ["Creator-Bereich", "Nur für Creatorinnen: Erstelle dein Konto, um dein Profil auf Cheat Milk zu veröffentlichen.", "Du willst nur die Stars sehen? Kein Konto nötig.", "Stars ansehen"], "it": ["Area creator", "Solo per creator: crea il tuo account per pubblicare il tuo profilo su Cheat Milk.", "Vuoi solo vedere le star? Non serve un account.", "Vedi le star"], "ar": ["مساحة صانعة المحتوى", "لصانعات المحتوى فقط: أنشئي حسابك لنشر ملفك على Cheat Milk.", "تريد فقط رؤية النجمات؟ لا حاجة لحساب.", "شاهد النجمات"], "ru": ["Кабинет автора", "Только для авторов: создай аккаунт, чтобы опубликовать свой профиль на Cheat Milk.", "Хочешь просто посмотреть звёзд? Аккаунт не нужен.", "Смотреть звёзд"], "tr": ["Üretici alanı", "Sadece içerik üreticileri için: profilini Cheat Milk'te yayınlamak için hesabını oluştur.", "Sadece yıldızları mı görmek istiyorsun? Hesaba gerek yok.", "Yıldızları gör"], "ja": ["クリエイター専用", "クリエイター専用：アカウントを作成してCheat Milkにプロフィールを公開しよう。", "スターを見るだけならアカウントは不要です。", "スターを見る"]};
+  let l = null; try { l = localStorage.getItem('cmLang'); } catch(e){}
+  if (!T[l]) l = ((navigator.languages || [navigator.language || 'en']).map(x => String(x).slice(0,2).toLowerCase()).find(x => T[x])) || 'en';
+  ['i1','i2','i3','i4'].forEach((id, i) => { const el = document.getElementById(id); if (el) el.textContent = T[l][i]; });
+  document.title = T[l][0] + ' — Cheat Milk';
+})();
+</script>
 </body>
 </html>
